@@ -30,3 +30,5 @@ Thumbs.db
 error_log
 /.htaccess
 /public/.well-known/
+/public/server-check*.php
+/public/server-check-rw/

@@ -1,0 +1,17 @@
+{
+    "name": "elkhodary/system",
+    "description": "System module (core): settings, health, maintenance",
+    "type": "laravel-module",
+    "autoload": {
+        "psr-4": {
+            "Modules\\System\\": "app/",
+            "Modules\\System\\Database\\Factories\\": "database/factories/",
+            "Modules\\System\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\System\\Tests\\": "tests/"
+        }
+    }
+}

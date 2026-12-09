@@ -24,7 +24,7 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+            $panel = $panel
             ->default()
             ->id('admin')
             ->path(config('app.admin_path'))
@@ -59,5 +59,23 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+            
+        // الموديولات المفعّلة بس: Filament يلاقي شاشاتها (لو موديول اتقفل، شاشاته بتختفي)
+        foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {
+            $name = $module->getName();
+            $base = $module->getPath() . '/app/Filament';
+
+            if (is_dir($base . '/Resources')) {
+                $panel->discoverResources(in: $base . '/Resources', for: "Modules\\{$name}\\Filament\\Resources");
+            }
+            if (is_dir($base . '/Pages')) {
+                $panel->discoverPages(in: $base . '/Pages', for: "Modules\\{$name}\\Filament\\Pages");
+            }
+            if (is_dir($base . '/Widgets')) {
+                $panel->discoverWidgets(in: $base . '/Widgets', for: "Modules\\{$name}\\Filament\\Widgets");
+            }
+        }
+
+        return $panel;
     }
 }

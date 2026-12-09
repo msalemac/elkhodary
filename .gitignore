@@ -28,3 +28,5 @@ Thumbs.db
 
 # server PHP logs
 error_log
+/.htaccess
+/public/.well-known/

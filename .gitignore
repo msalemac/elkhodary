@@ -32,3 +32,9 @@ error_log
 /public/.well-known/
 /public/server-check*.php
 /public/server-check-rw/
+
+# editor backups of secrets
+.env.*
+!.env.example
+*.save
+*.save.*

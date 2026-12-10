@@ -12,11 +12,13 @@ use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\ContactSettings;
 
 class ManageContact extends SettingsPage
 {
     use HasPageShield;
+    use LogsSettingsChanges;
 
     protected static string $settings = ContactSettings::class;
 
@@ -141,13 +143,5 @@ class ManageContact extends SettingsPage
                     TextInput::make('hours_note')->label('ملاحظة على المواعيد')->placeholder('مثال: المواعيد بتتغيّر في رمضان')->maxLength(200),
                 ]),
         ]);
-    }
-
-    protected function afterSave(): void
-    {
-        activity('settings')
-            ->causedBy(auth()->user())
-            ->withProperties(['group' => 'contact'])
-            ->log('تعديل إعدادات التواصل');
     }
 }

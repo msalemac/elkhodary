@@ -1,0 +1,176 @@
+<?php
+
+namespace Modules\System\Support;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Modules\System\Settings\AppearanceSettings;
+use Modules\System\Settings\ContactSettings;
+use Modules\System\Settings\GeneralSettings;
+use Modules\System\Settings\SeoSettings;
+use Modules\System\Settings\SocialSettings;
+use Modules\System\Settings\VideoSettings;
+
+/**
+ * كل بيانات الموقع العام من الإعدادات — مجهّزة للعرض ومتحفوظة طول الطلب.
+ * الـ views بتاخدها كـ $site (View composer في SystemServiceProvider).
+ */
+final class Site
+{
+    private static ?array $data = null;
+
+    public const DAYS = [
+        'saturday' => 'السبت', 'sunday' => 'الأحد', 'monday' => 'الاثنين', 'tuesday' => 'الثلاثاء',
+        'wednesday' => 'الأربعاء', 'thursday' => 'الخميس', 'friday' => 'الجمعة',
+    ];
+
+    /** فونتات Google لكل اختيار في المظهر */
+    public const FONTS = [
+        'cairo' => ['Cairo', 'Cairo:wght@400;600;700'],
+        'tajawal' => ['Tajawal', 'Tajawal:wght@400;500;700'],
+        'ibm-plex-sans-arabic' => ['IBM Plex Sans Arabic', 'IBM+Plex+Sans+Arabic:wght@400;500;700'],
+        'almarai' => ['Almarai', 'Almarai:wght@400;700'],
+        'noto-kufi-arabic' => ['Noto Kufi Arabic', 'Noto+Kufi+Arabic:wght@400;600;700'],
+        'readex-pro' => ['Readex Pro', 'Readex+Pro:wght@400;500;700'],
+    ];
+
+    /** أيقونات السوشيال (blade-simple-icons) — اللي مش موجود بياخد أيقونة لينك */
+    public const SOCIAL_ICONS = [
+        'facebook' => 'si-facebook', 'instagram' => 'si-instagram', 'tiktok' => 'si-tiktok',
+        'youtube' => 'si-youtube', 'x' => 'si-x', 'snapchat' => 'si-snapchat',
+        'telegram' => 'si-telegram', 'whatsapp_channel' => 'si-whatsapp', 'threads' => 'si-threads',
+    ];
+
+    public static function data(): array
+    {
+        return self::$data ??= self::build();
+    }
+
+    public static function flush(): void
+    {
+        self::$data = null;
+    }
+
+    private static function settings(string $class): ?object
+    {
+        return rescue(fn () => app($class), null, false);
+    }
+
+    private static function url(?string $path): ?string
+    {
+        return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    private static function build(): array
+    {
+        /** @var GeneralSettings|null $g */ $g = self::settings(GeneralSettings::class);
+        /** @var AppearanceSettings|null $a */ $a = self::settings(AppearanceSettings::class);
+        /** @var ContactSettings|null $c */ $c = self::settings(ContactSettings::class);
+        /** @var SeoSettings|null $s */ $s = self::settings(SeoSettings::class);
+        /** @var SocialSettings|null $so */ $so = self::settings(SocialSettings::class);
+        /** @var VideoSettings|null $v */ $v = self::settings(VideoSettings::class);
+
+        $visible = fn (array $rows, string $field) => array_values(array_filter($rows,
+            fn ($r) => ! empty($r['visible']) && ! empty($r[$field])));
+
+        $whatsapp = array_map(fn ($w) => $w + [
+            'link' => 'https://wa.me/' . preg_replace('/\D/', '', $w['number'])
+                . (! empty($w['default_message']) ? '?text=' . rawurlencode($w['default_message']) : ''),
+        ], $visible($c?->whatsapp_numbers ?? [], 'number'));
+
+        $font = self::FONTS[$a?->font ?? 'cairo'] ?? self::FONTS['cairo'];
+        $logo = self::url($g?->logo_light);
+
+        return [
+            'name' => $g?->site_name ?: config('app.name'),
+            'tagline' => $g?->tagline,
+            'description' => $g?->description,
+            'logo' => $logo,
+            'logo_dark' => self::url($g?->logo_dark) ?: $logo,
+            'favicon' => self::url($g?->favicon),
+
+            'look' => [
+                'primary' => Brand::hex($a?->primary_color, Brand::DEFAULT_PRIMARY),
+                'secondary' => Brand::hex($a?->secondary_color, Brand::DEFAULT_SECONDARY),
+                'font_family' => $font[0],
+                'font_url' => 'https://fonts.googleapis.com/css2?family=' . $font[1] . '&display=swap',
+                'theme_mode' => in_array($a?->theme_mode, ['light', 'dark', 'system'], true) ? $a->theme_mode : 'system',
+                'theme_toggle' => (bool) ($a?->theme_toggle ?? true),
+                'top_bar' => ($a?->top_bar_enabled && $a?->top_bar_text)
+                    ? ['text' => $a->top_bar_text, 'link' => $a->top_bar_link] : null,
+                'footer_social' => (bool) ($a?->footer_show_social ?? true),
+                'footer_hours' => (bool) ($a?->footer_show_hours ?? true),
+                'footer_map' => (bool) ($a?->footer_show_map ?? false),
+                'copyright' => $a?->copyright_text,
+            ],
+
+            'contact' => [
+                'phones' => $visible($c?->phones ?? [], 'number'),
+                'whatsapp' => $whatsapp,
+                'whatsapp_float' => (bool) ($c?->whatsapp_button_enabled ?? false) && $whatsapp !== [],
+                'emails' => $visible($c?->emails ?? [], 'email'),
+                'address' => $c?->address,
+                'map_url' => $c?->map_url,
+                'map_embed' => $c?->map_embed_url,
+                'hours' => self::hours($c?->working_hours ?? []),
+                'hours_note' => $c?->hours_note,
+            ],
+
+            'social' => array_map(fn ($l) => $l + [
+                'icon' => self::SOCIAL_ICONS[$l['platform'] ?? ''] ?? null,
+                'name' => ($l['label'] ?? null) ?: (SocialSettings::platforms()[$l['platform'] ?? ''] ?? $l['url']),
+            ], $so?->visibleLinks() ?? []),
+
+            'videos' => [
+                'title' => $v?->section_title,
+                'items' => $v?->visibleItems() ?? [],
+            ],
+
+            'seo' => $s,
+            // نسخة التطوير (أو الأرشفة مقفولة من اللوحة) ← noindex
+            'indexable' => app()->isProduction() && (bool) ($s?->indexing_enabled ?? false),
+            'og_image' => self::url($s?->og_image) ?: $logo,
+        ];
+    }
+
+    /** مواعيد العمل بالترتيب + النهارده + مفتوح دلوقتي؟ */
+    private static function hours(array $rows): array
+    {
+        $now = Carbon::now();
+        $today = strtolower($now->englishDayOfWeek);
+        $time = $now->format('H:i');
+        $openNow = false;
+        $list = [];
+
+        foreach ($rows as $row) {
+            $day = $row['day'] ?? null;
+            if (! isset(self::DAYS[$day])) {
+                continue;
+            }
+            $open = ! empty($row['open']) && ! empty($row['from']) && ! empty($row['to']);
+            $from = $open ? substr($row['from'], 0, 5) : null;
+            $to = $open ? substr($row['to'], 0, 5) : null;
+
+            if ($open && $day === $today) {
+                $openNow = $from <= $to ? ($time >= $from && $time < $to) : ($time >= $from || $time < $to);
+            }
+
+            $list[] = [
+                'day' => self::DAYS[$day],
+                'today' => $day === $today,
+                'open' => $open,
+                'from' => $open ? self::time12($from) : null,
+                'to' => $open ? self::time12($to) : null,
+            ];
+        }
+
+        return ['list' => $list, 'open_now' => $list !== [] ? $openNow : null];
+    }
+
+    private static function time12(string $hm): string
+    {
+        $t = Carbon::createFromFormat('H:i', $hm);
+
+        return $t->format('g:i') . ' ' . ($t->hour < 12 ? 'ص' : 'م');
+    }
+}

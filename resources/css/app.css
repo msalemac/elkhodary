@@ -1,9 +1,35 @@
+/*
+ * الموقع العام (Tailwind v4). لوحة التحكم ليها CSS بتاعها (Filament).
+ * الألوان والخط بييجوا من الإعدادات ← المظهر كمتغيرات CSS في <head>
+ * (--brand-primary · --brand-secondary · --site-font) ← أي تغيير من غير build.
+ * بعد أي تعديل هنا أو في الـ views:  php artisan assets:build   (docs/05 #31)
+ */
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../Modules/**/resources/views/**/*.blade.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* الوضع الليلي بالكلاس .dark على <html> (مش بس إعداد الجهاز) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-brand: var(--brand-primary, #C8102E);
+    --color-navy: var(--brand-secondary, #1B2A4A);
+    --font-sans: var(--site-font, 'Cairo'), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+    }
+    [id] {
+        scroll-margin-top: 5rem;
+    }
 }

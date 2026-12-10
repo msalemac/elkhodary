@@ -6,11 +6,13 @@ use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\View;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\ServiceProvider;
 use Modules\System\Console\SyncTextsCommand;
 use Modules\System\Support\Brand;
+use Modules\System\Support\Site;
 use Modules\System\Settings\GeneralSettings;
 use Modules\System\Settings\MailSettings;
 use Symfony\Component\Mime\Address;
@@ -25,6 +27,9 @@ class SystemServiceProvider extends ServiceProvider
     {
         // قوالب الموديول: view('system::...')
         $this->loadViewsFrom(dirname(__DIR__, 2) . '/resources/views', 'system');
+
+        // الموقع العام: كل views الموقع بتاخد $site (الإعدادات مجهّزة للعرض)
+        View::composer(['layouts.site', 'site.*'], fn ($view) => $view->with('site', Site::data()));
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncTextsCommand::class]);

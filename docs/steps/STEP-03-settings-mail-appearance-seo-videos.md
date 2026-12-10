@@ -39,3 +39,8 @@ php artisan config:show mail.default; php artisan config:show mail.mailers.smtp.
 
 ## الرجوع
 `git revert <commit>` + `php artisan migrate:rollback` مش هيمسح الإعدادات — امسحها يدوي لو لزم (`settings` where group in mail/appearance/seo/videos).
+
+## تعديل 03a (بطلب صاحب المشروع)
+- صفحة البريد: **اتشال** قسم "اتصال السيرفر" — بيانات السيرفر والعنوان وطريقة الإرسال **ما بتظهرش لأي حد**.
+- فشل الإرسال: رسالة عامة في اللوحة، والتفاصيل في `storage/logs/laravel.log` بس.
+- سجل العمليات: رسالة التجربة بتتسجّل بالمستلم بس.

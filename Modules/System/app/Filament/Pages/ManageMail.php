@@ -6,13 +6,11 @@ use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\MailSettings;
 
@@ -71,20 +69,19 @@ class ManageMail extends SettingsPage
                         );
 
                         activity('mail')->causedBy(auth()->user())
-                            ->withProperties(['to' => $data['to'], 'mailer' => config('mail.default')])
+                            ->withProperties(['to' => $data['to']])
                             ->log('رسالة تجربة');
 
                         Notification::make()->success()
                             ->title('اتبعتت ✓')
-                            ->body(config('mail.default') === 'log'
-                                ? 'الإرسال على log — الرسالة اتكتبت في storage/logs ومش هتوصل. راجع MAIL_MAILER في .env'
-                                : 'شوف الـ Inbox (والـ Spam) لـ ' . $data['to'])
+                            ->body('شوف الـ Inbox (والـ Spam) لـ ' . $data['to'])
                             ->send();
                     } catch (\Throwable $e) {
+                        // التفاصيل الفنية (السيرفر، البورت…) في storage/logs بس — ما بتظهرش في اللوحة لأي حد
                         report($e);
                         Notification::make()->danger()->persistent()
                             ->title('فشل الإرسال')
-                            ->body(Str::limit($e->getMessage(), 300))
+                            ->body('البريد مش قادر يبعت دلوقتي — بلّغ المطوّر (التفاصيل في سجل الأخطاء على السيرفر).')
                             ->send();
                     }
                 }),
@@ -93,9 +90,6 @@ class ManageMail extends SettingsPage
 
     public function form(Schema $schema): Schema
     {
-        $mailer = (string) config('mail.default');
-        $smtp = config('mail.mailers.smtp', []);
-
         return $schema->components([
             Section::make('الإرسال')
                 ->columns(2)
@@ -112,20 +106,6 @@ class ManageMail extends SettingsPage
                         ->columnSpanFull(),
                 ]),
 
-            Section::make('اتصال السيرفر (من .env — للعرض بس)')
-                ->description('بيانات SMTP والباسورد بتتغيّر من ملف .env بس (docs/03 — الإيميل)، ومش بتظهر هنا')
-                ->collapsible()
-                ->collapsed($mailer === 'smtp')
-                ->columns(3)
-                ->schema([
-                    TextEntry::make('env_mailer')->label('طريقة الإرسال')
-                        ->state($mailer === 'smtp' ? 'smtp ✓' : $mailer . ' — الرسايل مش بتتبعت فعلًا (لازم MAIL_MAILER=smtp)')
-                        ->badge()->color($mailer === 'smtp' ? 'success' : 'danger'),
-                    TextEntry::make('env_host')->label('السيرفر')
-                        ->state(fn () => ($smtp['host'] ?? '—') . ':' . ($smtp['port'] ?? '—') . ' (' . ($smtp['scheme'] ?? 'smtp') . ')'),
-                    TextEntry::make('env_from')->label('عنوان الإرسال')
-                        ->state(fn () => (string) config('mail.from.address')),
-                ]),
         ]);
     }
 }

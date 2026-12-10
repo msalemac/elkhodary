@@ -1,0 +1,140 @@
+<?php
+
+namespace Modules\Content\Filament\Resources\StaticPages;
+
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Modules\Content\Filament\Resources\StaticPages\Pages\CreateStaticPage;
+use Modules\Content\Filament\Resources\StaticPages\Pages\EditStaticPage;
+use Modules\Content\Filament\Resources\StaticPages\Pages\ListStaticPages;
+use Modules\Content\Models\Page;
+
+/** الصفحات الثابتة: من نحن، الضمان، الخصوصية… — الرابط: /{slug} */
+class StaticPageResource extends Resource
+{
+    protected static ?string $model = Page::class;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    protected static ?string $slug = 'pages';
+
+    public static function getNavigationLabel(): string
+    {
+        return 'الصفحات';
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'المحتوى';
+    }
+
+    public static function getNavigationIcon(): ?string
+    {
+        return 'heroicon-o-document-text';
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 1;
+    }
+
+    public static function getModelLabel(): string
+    {
+        return 'صفحة';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'الصفحات';
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(3)->components([
+            Section::make()
+                ->columnSpan(2)
+                ->schema([
+                    TextInput::make('title')->label('العنوان')->required()->maxLength(150)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function (Get $get, Set $set, ?string $state, string $operation) {
+                            if ($operation === 'create' && blank($get('slug'))) {
+                                $set('slug', Page::makeSlug($state));
+                            }
+                        }),
+                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)
+                        ->prefix(fn () => rtrim(url('/'), '/') . '/')
+                        ->dehydrateStateUsing(fn (?string $state) => Page::makeSlug($state))
+                        ->unique(ignoreRecord: true)
+                        ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                            if (in_array(Page::makeSlug($value), Page::reservedSlugs(), true)) {
+                                $fail('الرابط ده محجوز لجزء تاني في الموقع — اختار غيره.');
+                            }
+                        })
+                        ->helperText('عربي أو إنجليزي — المسافات بتبقى شرطة. لو غيّرته بعد النشر، اعمل تحويل من الرابط القديم'),
+                    RichEditor::make('content')->label('المحتوى')
+                        ->fileAttachmentsDisk('public')
+                        ->fileAttachmentsDirectory('pages')
+                        ->fileAttachmentsVisibility('public')
+                        ->columnSpanFull(),
+                ]),
+
+            Grid::make(1)
+                ->columnSpan(1)
+                ->schema([
+                    Section::make('النشر')->schema([
+                        Toggle::make('is_published')->label('منشورة')->default(true),
+                    ]),
+                    Section::make('السيو')
+                        ->collapsible()
+                        ->schema([
+                            TextInput::make('meta_title')->label('عنوان جوجل')->maxLength(70)
+                                ->placeholder('لو فاضي ← عنوان الصفحة'),
+                            Textarea::make('meta_description')->label('وصف جوجل')->rows(3)->maxLength(300)
+                                ->helperText('120–160 حرف'),
+                        ]),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('title')->label('العنوان')->searchable()->sortable(),
+                TextColumn::make('slug')->label('الرابط')->prefix('/')->searchable()->color('gray'),
+                IconColumn::make('is_published')->label('منشورة')->boolean(),
+                TextColumn::make('updated_at')->label('آخر تعديل')->since()->sortable(),
+            ])
+            ->recordActions([
+                Action::make('view')->label('عرض')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                    ->url(fn (Page $record) => $record->url(), shouldOpenInNewTab: true)
+                    ->visible(fn (Page $record) => $record->is_published),
+                EditAction::make(),
+                DeleteAction::make(),
+            ])
+            ->defaultSort('id');
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListStaticPages::route('/'),
+            'create' => CreateStaticPage::route('/create'),
+            'edit' => EditStaticPage::route('/{record}/edit'),
+        ];
+    }
+}

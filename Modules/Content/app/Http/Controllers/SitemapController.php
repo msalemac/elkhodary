@@ -1,0 +1,29 @@
+<?php
+
+namespace Modules\Content\Http\Controllers;
+
+use Modules\Content\Models\Page;
+
+/** /sitemap.xml — الرئيسية + الصفحات المنشورة (الكتالوج هيتضاف من موديوله) */
+class SitemapController
+{
+    public function __invoke()
+    {
+        $urls = [['loc' => route('home'), 'lastmod' => null]];
+
+        Page::published()->orderBy('id')->get(['slug', 'updated_at'])
+            ->each(function (Page $page) use (&$urls) {
+                $urls[] = ['loc' => $page->url(), 'lastmod' => $page->updated_at?->toAtomString()];
+            });
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            $xml .= '  <url><loc>' . e($u['loc']) . '</loc>'
+                . ($u['lastmod'] ? '<lastmod>' . $u['lastmod'] . '</lastmod>' : '') . "</url>\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+}

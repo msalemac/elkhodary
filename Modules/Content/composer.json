@@ -1,0 +1,12 @@
+{
+    "name": "elkhodary/content",
+    "description": "المحتوى: الصفحات الثابتة، القوائم، التحويلات",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Content\\": "app/",
+            "Modules\\Content\\Database\\Factories\\": "database/factories/",
+            "Modules\\Content\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

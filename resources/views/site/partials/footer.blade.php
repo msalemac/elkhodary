@@ -40,8 +40,16 @@
             </ul>
         </div>
 
-        {{-- المواعيد / الخريطة --}}
+        {{-- المواعيد / الخريطة + روابط الفوتر (المحتوى ← القوائم ← الفوتر) --}}
         <div>
+            @if (! empty($menus['footer']))
+                <p class="mb-4 font-bold text-white">{{ t('footer.links', 'روابط مهمة') }}</p>
+                <ul class="mb-8 space-y-2 text-sm">
+                    @foreach ($menus['footer'] as $link)
+                        <li><a href="{{ $link['url'] }}" class="hover:text-white" @if ($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
             @if ($look['footer_hours'] && $contact['hours']['list'])
                 <p class="mb-4 font-bold text-white">{{ t('footer.hours', 'مواعيد العمل') }}</p>
                 @include('site.partials.hours', ['dark' => true])

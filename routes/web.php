@@ -18,7 +18,7 @@ Route::get('/robots.txt', function () {
     $allow = app()->isProduction() && (bool) rescue(fn () => app(SeoSettings::class)->indexing_enabled, false, false);
     // مسار اللوحة مش بيتكتب هنا عن قصد (ما نعلنش عنه) — اللوحة نفسها noindex
     $body = $allow
-        ? "User-agent: *\nDisallow: /livewire\n"
+        ? "User-agent: *\nDisallow: /livewire\n" . (Route::has('sitemap') ? "\nSitemap: " . route('sitemap') . "\n" : '')
         : "User-agent: *\nDisallow: /\n";
 
     return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

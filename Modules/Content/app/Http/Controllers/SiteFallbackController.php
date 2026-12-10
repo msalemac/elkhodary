@@ -1,0 +1,42 @@
+<?php
+
+namespace Modules\Content\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Modules\Content\Models\Page;
+use Modules\Content\Models\Redirect;
+
+/**
+ * أي رابط مالوش Route: تحويل (لو متسجّل) ← صفحة ثابتة بنفس الرابط ← 404.
+ * عشان كده أي Route حقيقي (الكتالوج وغيره) دايمًا بيكسب على الصفحات.
+ */
+class SiteFallbackController
+{
+    public function __invoke(Request $request)
+    {
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
+            abort(404);
+        }
+
+        $path = Redirect::normalizePath('/' . $request->path());
+
+        $redirect = Redirect::active()->where('from_path', $path)->first();
+        if ($redirect && Redirect::normalizePath($redirect->to_url) !== $path) {
+            // العدّاد من غير ما يتسجّل كتعديل في السجل
+            DB::table('redirects')->where('id', $redirect->id)
+                ->update(['hits' => DB::raw('hits + 1'), 'last_hit_at' => now()]);
+
+            $to = str_starts_with($redirect->to_url, '/') ? url($redirect->to_url) : $redirect->to_url;
+
+            return redirect()->to($to, in_array($redirect->status_code, [301, 302], true) ? $redirect->status_code : 301);
+        }
+
+        $page = Page::published()->where('slug', ltrim($path, '/'))->first();
+        if ($page) {
+            return view('site.page', ['page' => $page]);
+        }
+
+        abort(404);
+    }
+}

@@ -29,7 +29,7 @@ class SystemServiceProvider extends ServiceProvider
         $this->loadViewsFrom(dirname(__DIR__, 2) . '/resources/views', 'system');
 
         // الموقع العام: كل views الموقع بتاخد $site (الإعدادات مجهّزة للعرض)
-        View::composer(['layouts.site', 'site.*'], fn ($view) => $view->with('site', Site::data()));
+        View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncTextsCommand::class]);

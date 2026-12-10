@@ -25,6 +25,9 @@ class ActivityLogResource extends Resource
             'users' => 'المستخدمين',
             'mail' => 'البريد',
             'texts' => 'النصوص',
+            'pages' => 'الصفحات',
+            'menus' => 'القوائم',
+            'redirects' => 'التحويلات',
             'default' => 'عام',
         ];
     }

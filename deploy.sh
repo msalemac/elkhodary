@@ -35,10 +35,10 @@ else
     $COMPOSER install --no-interaction
 fi
 
-if [ -f package-lock.json ]; then
-    echo "▶ الواجهة (npm)"
-    npm ci --no-audit --no-fund
-    npm run build
+if [ -f package.json ]; then
+    # npm بيقع في الترمينال (حدود الذاكرة، docs/05 #31) ← طلب بناء بيتنفّذ من الـ cron خلال دقيقة
+    echo "▶ الواجهة: طلب بناء (cron) — المتابعة: tail -f storage/logs/build-assets.log"
+    date -Iseconds > storage/app/build-assets.request
 fi
 
 echo "▶ الجداول"

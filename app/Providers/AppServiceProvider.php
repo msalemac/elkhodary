@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Policies\ActivityPolicy;
 use App\Policies\RolePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // موديل الأدوار من spatie (بره app/Models) — لازم يتربط بالـ Policy يدويًا
         Gate::policy(Role::class, RolePolicy::class);
+        // سجل العمليات (موديل spatie) — الـ Policy عملها shield:generate
+        Gate::policy(Activity::class, ActivityPolicy::class);
 
         $developer = static fn (): string => (string) config('filament-shield.super_admin.name', 'developer');
 

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * حالة النظام — أول جزء من "صحة النظام":
- * PHP و Laravel · البيئة و Debug · هل الـ cron شغال · الطابور
+ * PHP و Laravel · البيئة و Debug · هل الـ cron شغال · الطابور · آخر بناء للواجهة
  */
 class SystemStatusWidget extends StatsOverviewWidget
 {
@@ -30,6 +30,8 @@ class SystemStatusWidget extends StatsOverviewWidget
         $debugOn = (bool) config('app.debug');
         $debugDanger = $debugOn && app()->isProduction();
 
+        [$buildValue, $buildDesc, $buildColor] = $this->assetsBuild();
+
         return [
             Stat::make('PHP', PHP_VERSION)
                 ->description('Laravel ' . app()->version()),
@@ -45,6 +47,30 @@ class SystemStatusWidget extends StatsOverviewWidget
             Stat::make('الطابور', $pending . ' مستنية')
                 ->description($failed . ' فاشلة')
                 ->color($failed > 0 ? 'warning' : 'success'),
+
+            Stat::make('الواجهة (build)', $buildValue)
+                ->description($buildDesc)
+                ->color($buildColor),
         ];
+    }
+
+    /** آخر بناء للواجهة — من scripts/build-assets.sh (docs/05 #31) */
+    protected function assetsBuild(): array
+    {
+        if (is_file(storage_path('app/build-assets.request'))) {
+            return ['في الانتظار', 'هيبدأ من الـ cron خلال دقيقة', 'warning'];
+        }
+
+        $file = storage_path('app/build-assets.status');
+        if (! is_file($file)) {
+            return [is_dir(public_path('build')) ? 'موجودة' : 'ما اتبنتش', 'php artisan assets:build', 'gray'];
+        }
+
+        [$state, $at] = array_pad(explode('|', trim((string) file_get_contents($file))), 2, null);
+        $when = $at ? Carbon::parse($at)->format('Y-m-d H:i') : '';
+
+        return $state === 'ok'
+            ? ['تمام ✓', $when, 'success']
+            : ['فشل', $when . ' — storage/logs/build-assets.log', 'danger'];
     }
 }

@@ -1,0 +1,68 @@
+<?php
+
+namespace Modules\System\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * مظهر الموقع العام — الألوان والخط والوضع وأجزاء الهيدر والفوتر.
+ * الموقع (المرحلة 4) بيقرا القيم دي ويحوّلها لـ CSS variables، فمفيش build عند أي تغيير.
+ */
+class AppearanceSettings extends Settings
+{
+    public string $primary_color;
+
+    public string $secondary_color;
+
+    /** مفتاح من fonts() */
+    public string $font;
+
+    /** light | dark | system */
+    public string $theme_mode;
+
+    /** زرار تبديل فاتح/غامق للزائر */
+    public bool $theme_toggle;
+
+    // شريط علوي (عرض، إعلان، مواعيد…)
+    public bool $top_bar_enabled;
+
+    public ?string $top_bar_text;
+
+    public ?string $top_bar_link;
+
+    // الفوتر
+    public bool $footer_show_social;
+
+    public bool $footer_show_hours;
+
+    public bool $footer_show_map;
+
+    /** لو فاضي ← © السنة + اسم الموقع */
+    public ?string $copyright_text;
+
+    public static function fonts(): array
+    {
+        return [
+            'cairo' => 'Cairo',
+            'tajawal' => 'Tajawal',
+            'ibm-plex-sans-arabic' => 'IBM Plex Sans Arabic',
+            'almarai' => 'Almarai',
+            'noto-kufi-arabic' => 'Noto Kufi Arabic',
+            'readex-pro' => 'Readex Pro',
+        ];
+    }
+
+    public static function themeModes(): array
+    {
+        return [
+            'system' => 'حسب جهاز الزائر',
+            'light' => 'فاتح',
+            'dark' => 'غامق',
+        ];
+    }
+
+    public static function group(): string
+    {
+        return 'appearance';
+    }
+}

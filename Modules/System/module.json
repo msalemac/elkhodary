@@ -1,9 +1,11 @@
 {
     "name": "System",
     "alias": "system",
-    "description": "",
+    "description": "النواة: الإعدادات، حالة النظام، سجل العمليات، البريد",
     "keywords": [],
     "priority": 0,
-    "providers": [],
+    "providers": [
+        "Modules\\System\\Providers\\SystemServiceProvider"
+    ],
     "files": []
 }

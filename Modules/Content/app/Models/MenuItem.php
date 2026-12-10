@@ -32,37 +32,6 @@ class MenuItem extends Model
         return ['home' => 'الرئيسية', 'page' => 'صفحة من الصفحات', 'url' => 'رابط (داخلي أو خارجي)'];
     }
 
-    /** الأيقونات المتاحة للقوائم (Heroicons) — أي أيقونة جديدة تتضاف هنا */
-    public static function icons(): array
-    {
-        return [
-            'heroicon-o-home' => 'الرئيسية',
-            'heroicon-o-information-circle' => 'معلومات / من نحن',
-            'heroicon-o-shield-check' => 'ضمان',
-            'heroicon-o-lock-closed' => 'خصوصية',
-            'heroicon-o-document-text' => 'صفحة / شروط',
-            'heroicon-o-question-mark-circle' => 'أسئلة شائعة',
-            'heroicon-o-phone' => 'اتصال',
-            'heroicon-o-chat-bubble-left-right' => 'تواصل / رسائل',
-            'heroicon-o-map-pin' => 'الموقع / الفروع',
-            'heroicon-o-clock' => 'المواعيد',
-            'heroicon-o-truck' => 'الشحن والتوصيل',
-            'heroicon-o-credit-card' => 'الدفع',
-            'heroicon-o-arrow-path' => 'الاستبدال والاسترجاع',
-            'heroicon-o-wrench-screwdriver' => 'الخدمات / الصيانة',
-            'heroicon-o-cog-6-tooth' => 'ضبط الزوايا',
-            'heroicon-o-tag' => 'العروض / الأسعار',
-            'heroicon-o-sparkles' => 'جديد',
-            'heroicon-o-star' => 'مميز / التقييمات',
-            'heroicon-o-user-group' => 'فريقنا',
-            'heroicon-o-photo' => 'معرض الصور',
-            'heroicon-o-play-circle' => 'فيديوهات',
-            'heroicon-o-newspaper' => 'مقالات',
-            'heroicon-o-briefcase' => 'وظائف',
-            'heroicon-o-link' => 'رابط',
-        ];
-    }
-
     public function page(): BelongsTo
     {
         return $this->belongsTo(Page::class);

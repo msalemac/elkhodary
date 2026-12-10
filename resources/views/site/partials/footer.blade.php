@@ -1,77 +1,89 @@
 @php($look = $site['look'])
 @php($contact = $site['contact'])
-<footer class="bg-navy text-gray-200">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-3">
+@php($chip = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition group-hover:bg-brand group-hover:shadow-lg group-hover:shadow-brand/30 group-hover:scale-105')
+<footer class="relative overflow-hidden bg-navy text-gray-300">
+    {{-- لمسة لونية خفيفة --}}
+    <div class="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full opacity-20 blur-3xl" style="background: var(--brand-primary)"></div>
+
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
         {{-- عن المركز --}}
-        <div>
-            <p class="text-lg font-bold text-white">{{ $site['name'] }}</p>
-            @if ($site['tagline'])<p class="mt-1 text-sm text-gray-300">{{ $site['tagline'] }}</p>@endif
-            @if ($site['description'])<p class="mt-4 text-sm leading-7 text-gray-300">{{ $site['description'] }}</p>@endif
+        <div class="lg:col-span-1">
+            <p class="text-xl font-bold text-white">{{ $site['name'] }}</p>
+            @if ($site['tagline'])<p class="mt-1 text-sm font-semibold text-brand">{{ $site['tagline'] }}</p>@endif
+            @if ($site['description'])<p class="mt-4 text-sm leading-7">{{ $site['description'] }}</p>@endif
             @if ($look['footer_social'] && $site['social'])
-                <div class="mt-5">@include('site.partials.social-icons')</div>
+                <div class="mt-6">@include('site.partials.social-icons')</div>
             @endif
         </div>
 
-        {{-- التواصل --}}
-        <div>
-            <p class="mb-4 font-bold text-white">{{ t('footer.contact', 'تواصل معانا') }}</p>
-            <ul class="space-y-3 text-sm">
-                @foreach ($contact['phones'] as $phone)
-                    <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone['number']) }}" class="flex items-center gap-2 hover:text-white">
-                        <x-heroicon-o-phone class="h-4 w-4 shrink-0" /><span>{{ $phone['label'] }}:</span> <span dir="ltr">{{ $phone['number'] }}</span></a></li>
-                @endforeach
-                @foreach ($contact['whatsapp'] as $wa)
-                    <li><a href="{{ $wa['link'] }}" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-white">
-                        @svg('si-whatsapp', 'h-4 w-4 shrink-0 fill-current')<span>{{ $wa['label'] }}</span></a></li>
-                @endforeach
-                @foreach ($contact['emails'] as $email)
-                    <li><a href="mailto:{{ $email['email'] }}" class="flex items-center gap-2 hover:text-white">
-                        <x-heroicon-o-envelope class="h-4 w-4 shrink-0" /><span dir="ltr">{{ $email['email'] }}</span></a></li>
-                @endforeach
-                @if ($contact['address'])
-                    <li class="flex items-start gap-2"><x-heroicon-o-map-pin class="mt-1 h-4 w-4 shrink-0" />
-                        @if ($contact['map_url'])
-                            <a href="{{ $contact['map_url'] }}" target="_blank" rel="noopener" class="hover:text-white">{{ $contact['address'] }}</a>
-                        @else
-                            <span>{{ $contact['address'] }}</span>
-                        @endif
-                    </li>
-                @endif
-            </ul>
-        </div>
-
-        {{-- المواعيد / الخريطة + روابط الفوتر (المحتوى ← القوائم ← الفوتر) --}}
-        <div>
-            @if (! empty($menus['footer']))
-                <p class="mb-4 font-bold text-white">{{ t('footer.links', 'روابط مهمة') }}</p>
-                <ul class="mb-8 grid gap-2 sm:grid-cols-2 md:grid-cols-1">
+        {{-- روابط مهمة (المحتوى ← القوائم ← الفوتر) --}}
+        @if (! empty($menus['footer']))
+            <div>
+                <p class="mb-5 text-base font-bold text-white">{{ t('footer.links', 'روابط مهمة') }}</p>
+                <ul class="space-y-2.5">
                     @foreach ($menus['footer'] as $link)
                         <li>
                             <a href="{{ $link['url'] }}" @if ($link['new_tab']) target="_blank" rel="noopener" @endif
-                               class="group flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 text-sm font-semibold text-gray-100 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-brand hover:text-white hover:ring-brand hover:shadow-lg">
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand transition group-hover:bg-white/20 group-hover:text-white">
-                                    @svg($link['icon'] ?: 'heroicon-o-link', 'h-5 w-5')
-                                </span>
-                                <span class="flex-1">{{ $link['label'] }}</span>
-                                <x-heroicon-m-chevron-left class="h-4 w-4 opacity-40 transition group-hover:-translate-x-1 group-hover:opacity-100" />
+                               class="group flex items-center gap-3 text-sm font-semibold transition hover:text-white">
+                                @if ($link['icon'])
+                                    <span class="{{ $chip }}"><x-site-icon :name="$link['icon']" class="h-5 w-5" /></span>
+                                @else
+                                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition group-hover:scale-150"></span>
+                                @endif
+                                <span class="transition group-hover:-translate-x-1">{{ $link['label'] }}</span>
                             </a>
                         </li>
                     @endforeach
                 </ul>
-            @endif
+            </div>
+        @endif
+
+        {{-- التواصل --}}
+        <div>
+            <p class="mb-5 text-base font-bold text-white">{{ t('footer.contact', 'تواصل معانا') }}</p>
+            <ul class="space-y-2.5 text-sm">
+                @foreach ($contact['phones'] as $phone)
+                    <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone['number']) }}" class="group flex items-center gap-3 hover:text-white">
+                        <span class="{{ $chip }}"><x-site-icon name="phone" class="h-5 w-5" /></span>
+                        <span><span class="block text-xs opacity-70">{{ $phone['label'] }}</span><span dir="ltr" class="font-bold text-white">{{ $phone['number'] }}</span></span></a></li>
+                @endforeach
+                @foreach ($contact['whatsapp'] as $wa)
+                    <li><a href="{{ $wa['link'] }}" target="_blank" rel="noopener" class="group flex items-center gap-3 hover:text-white">
+                        <span class="{{ $chip }}"><x-site-icon name="whatsapp-logo" class="h-5 w-5" /></span>
+                        <span class="font-semibold">{{ $wa['label'] }}</span></a></li>
+                @endforeach
+                @foreach ($contact['emails'] as $email)
+                    <li><a href="mailto:{{ $email['email'] }}" class="group flex items-center gap-3 hover:text-white">
+                        <span class="{{ $chip }}"><x-site-icon name="envelope" class="h-5 w-5" /></span>
+                        <span dir="ltr" class="font-semibold">{{ $email['email'] }}</span></a></li>
+                @endforeach
+                @if ($contact['address'])
+                    <li><a @if ($contact['map_url']) href="{{ $contact['map_url'] }}" target="_blank" rel="noopener" @endif class="group flex items-center gap-3 hover:text-white">
+                        <span class="{{ $chip }}"><x-site-icon name="map-pin" class="h-5 w-5" /></span>
+                        <span class="font-semibold">{{ $contact['address'] }}</span></a></li>
+                @endif
+            </ul>
+        </div>
+
+        {{-- المواعيد / الخريطة --}}
+        <div>
             @if ($look['footer_hours'] && $contact['hours']['list'])
-                <p class="mb-4 font-bold text-white">{{ t('footer.hours', 'مواعيد العمل') }}</p>
-                @include('site.partials.hours', ['dark' => true])
+                <p class="mb-5 flex items-center gap-2 text-base font-bold text-white">
+                    <x-site-icon name="clock" class="h-5 w-5 text-brand" /> {{ t('footer.hours', 'مواعيد العمل') }}
+                </p>
+                <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                    @include('site.partials.hours', ['dark' => true])
+                </div>
             @endif
             @if ($look['footer_map'] && $contact['map_embed'])
-                <iframe src="{{ $contact['map_embed'] }}" class="mt-5 h-40 w-full rounded-lg border-0" loading="lazy"
+                <iframe src="{{ $contact['map_embed'] }}" class="mt-5 h-40 w-full rounded-2xl border-0" loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade" title="{{ t('footer.map', 'الخريطة') }}"></iframe>
             @endif
         </div>
     </div>
 
-    <div class="border-t border-white/10">
-        <p class="mx-auto max-w-7xl px-4 py-4 text-center text-xs text-gray-400">
+    <div class="relative border-t border-white/10">
+        <p class="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-gray-400">
             {{ $look['copyright'] ?: '© ' . now()->year . ' ' . $site['name'] . ' — ' . t('footer.rights', 'جميع الحقوق محفوظة') }}
         </p>
     </div>

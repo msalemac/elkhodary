@@ -18,14 +18,14 @@
             <div class="mt-8 flex flex-wrap gap-3">
                 @if ($contact['whatsapp'])
                     <a href="{{ $contact['whatsapp'][0]['link'] }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-bold text-white shadow hover:opacity-90">
-                        @svg('si-whatsapp', 'h-5 w-5 fill-current') {{ t('home.cta_whatsapp', 'اسأل على القطعة واتساب') }}
+                       class="inline-flex items-center gap-2 rounded-2xl bg-brand px-6 py-3.5 font-bold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5">
+                        <x-site-icon name="whatsapp-logo" weight="fill" class="h-6 w-6" /> {{ t('home.cta_whatsapp', 'اسأل على القطعة واتساب') }}
                     </a>
                 @endif
                 @if ($contact['phones'])
                     <a href="tel:{{ preg_replace('/[^\d+]/', '', $contact['phones'][0]['number']) }}"
-                       class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-bold text-white ring-1 ring-white/30 hover:bg-white/20">
-                        <x-heroicon-o-phone class="h-5 w-5" /> {{ t('home.cta_call', 'اتصل بينا') }}
+                       class="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-bold text-navy shadow-xl transition hover:-translate-y-0.5">
+                        <x-site-icon name="phone" class="h-6 w-6" /> {{ t('home.cta_call', 'اتصل بينا') }}
                     </a>
                 @endif
             </div>
@@ -34,8 +34,8 @@
 
     {{-- الكتالوج (المرحلة 2) --}}
     <section class="mx-auto max-w-7xl px-4 py-14">
-        <div class="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-900">
-            <x-heroicon-o-wrench-screwdriver class="mx-auto h-10 w-10 text-brand" />
+        <div class="rounded-3xl bg-white p-10 text-center shadow-sm ring-1 ring-gray-200/70 dark:bg-gray-900 dark:ring-white/10">
+            <span class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-brand/10 text-brand"><x-site-icon name="wrench" class="h-9 w-9" /></span>
             <h2 class="mt-4 text-2xl font-bold">{{ t('home.catalog_soon_title', 'الكتالوج قريبًا') }}</h2>
             <p class="mx-auto mt-2 max-w-xl text-gray-600 dark:text-gray-400">
                 {{ t('home.catalog_soon_body', 'بنجهّز كل الكاوتش والجنوط والقطع بالمقاسات والموديلات. لحد ما يخلص، ابعتلنا على واتساب ونقولك المتاح.') }}
@@ -61,23 +61,23 @@
     <section id="contact" class="mx-auto max-w-7xl px-4 py-14">
         <h2 class="mb-8 text-2xl font-bold">{{ t('home.contact_title', 'تواصل معانا') }}</h2>
         <div class="grid gap-6 lg:grid-cols-3">
-            <div class="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-900 lg:col-span-1">
+            <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-200/70 dark:bg-gray-900 dark:ring-white/10 lg:col-span-1">
                 <ul class="space-y-4">
                     @foreach ($contact['phones'] as $phone)
                         <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone['number']) }}" class="flex items-center gap-3 hover:text-brand">
-                            <x-heroicon-o-phone class="h-5 w-5 text-brand" /><span class="text-gray-500">{{ $phone['label'] }}</span>
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand"><x-site-icon name="phone" class="h-5 w-5" /></span><span class="text-gray-500">{{ $phone['label'] }}</span>
                             <span dir="ltr" class="font-semibold">{{ $phone['number'] }}</span></a></li>
                     @endforeach
                     @foreach ($contact['whatsapp'] as $wa)
                         <li><a href="{{ $wa['link'] }}" target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-brand">
-                            @svg('si-whatsapp', 'h-5 w-5 fill-current text-[#25D366]')<span class="font-semibold">{{ $wa['label'] }}</span></a></li>
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#25D366]/10 text-[#25D366]"><x-site-icon name="whatsapp-logo" class="h-5 w-5" /></span><span class="font-semibold">{{ $wa['label'] }}</span></a></li>
                     @endforeach
                     @foreach ($contact['emails'] as $email)
                         <li><a href="mailto:{{ $email['email'] }}" class="flex items-center gap-3 hover:text-brand">
-                            <x-heroicon-o-envelope class="h-5 w-5 text-brand" /><span dir="ltr">{{ $email['email'] }}</span></a></li>
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand"><x-site-icon name="envelope" class="h-5 w-5" /></span><span dir="ltr">{{ $email['email'] }}</span></a></li>
                     @endforeach
                     @if ($contact['address'])
-                        <li class="flex items-start gap-3"><x-heroicon-o-map-pin class="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                        <li class="flex items-start gap-3"><span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"><x-site-icon name="map-pin" class="h-5 w-5" /></span>
                             <div>
                                 <p>{{ $contact['address'] }}</p>
                                 @if ($contact['map_url'])

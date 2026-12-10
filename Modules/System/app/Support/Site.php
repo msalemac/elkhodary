@@ -34,11 +34,12 @@ final class Site
         'readex-pro' => ['Readex Pro', 'Readex+Pro:wght@400;500;700'],
     ];
 
-    /** أيقونات السوشيال (blade-simple-icons) — اللي مش موجود بياخد أيقونة لينك */
+    /** أيقونات السوشيال (Phosphor — نفس ستايل باقي الموقع) — اللي مش موجود بياخد أيقونة لينك */
     public const SOCIAL_ICONS = [
-        'facebook' => 'si-facebook', 'instagram' => 'si-instagram', 'tiktok' => 'si-tiktok',
-        'youtube' => 'si-youtube', 'x' => 'si-x', 'snapchat' => 'si-snapchat',
-        'telegram' => 'si-telegram', 'whatsapp_channel' => 'si-whatsapp', 'threads' => 'si-threads',
+        'facebook' => 'facebook-logo', 'instagram' => 'instagram-logo', 'tiktok' => 'tiktok-logo',
+        'youtube' => 'youtube-logo', 'x' => 'x-logo', 'snapchat' => 'snapchat-logo',
+        'telegram' => 'telegram-logo', 'whatsapp_channel' => 'whatsapp-logo', 'threads' => 'threads-logo',
+        'linkedin' => 'linkedin-logo', 'other' => 'link',
     ];
 
     public static function data(): array
@@ -117,7 +118,7 @@ final class Site
             ],
 
             'social' => array_map(fn ($l) => $l + [
-                'icon' => self::SOCIAL_ICONS[$l['platform'] ?? ''] ?? null,
+                'icon' => self::SOCIAL_ICONS[$l['platform'] ?? ''] ?? 'link',
                 'name' => ($l['label'] ?? null) ?: (SocialSettings::platforms()[$l['platform'] ?? ''] ?? $l['url']),
             ], $so?->visibleLinks() ?? []),
 

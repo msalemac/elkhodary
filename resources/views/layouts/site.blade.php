@@ -45,7 +45,7 @@
     @include('site.partials.tracking-head')
     @stack('head')
 </head>
-<body class="min-h-screen flex flex-col pb-16 md:pb-0">
+<body class="min-h-screen flex flex-col pb-24 md:pb-0">
     @include('site.partials.tracking-body')
 
     @if ($look['top_bar'])

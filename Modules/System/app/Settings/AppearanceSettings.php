@@ -17,6 +17,9 @@ class AppearanceSettings extends Settings
     /** تطبيق اللون الأساسي على لوحة التحكم كمان */
     public bool $panel_brand_colors;
 
+    /** شكل كل الأيقونات في الموقع: duotone | fill | regular | bold | light (Icons::WEIGHTS) */
+    public string $icon_style;
+
     /** مفتاح من fonts() */
     public string $font;
 

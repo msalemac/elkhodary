@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\AppearanceSettings;
+use Modules\System\Support\Icons;
 
 class ManageAppearance extends SettingsPage
 {
@@ -59,6 +60,9 @@ class ManageAppearance extends SettingsPage
                     ColorPicker::make('secondary_color')->label('اللون الثانوي')->required()->rules($hex),
                     Select::make('font')->label('الخط')->options(AppearanceSettings::fonts())
                         ->required()->native(false),
+                    Select::make('icon_style')->label('شكل الأيقونات في الموقع')->native(false)->required()
+                        ->options(Icons::WEIGHTS)
+                        ->helperText('بيغيّر كل الأيقونات مرة واحدة (القوائم، الفوتر، التواصل، الموبايل…)'),
                     Toggle::make('panel_brand_colors')->label('نفس اللون الأساسي في لوحة التحكم')->inline(false)
                         ->helperText('الأزرار والروابط في اللوحة بتاخد اللون الأساسي (بيبان بعد الحفظ + Refresh)'),
                 ]),

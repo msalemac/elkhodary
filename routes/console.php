@@ -58,3 +58,58 @@ Schedule::exec('bash ' . base_path('scripts/build-assets.sh'))
     ->withoutOverlapping(30)
     ->runInBackground()
     ->name('system:build-assets');
+
+/*
+|--------------------------------------------------------------------------
+| مطوّر من الترمينال — أول تركيب، أو استرجاع لو الدخول اتقفل
+|--------------------------------------------------------------------------
+|   php artisan app:create-developer you@example.com
+| لو الإيميل موجود: بيدّيله دور المطوّر ويفعّله (وتغيير الباسورد اختياري).
+| لو مش موجود: بيعمل مستخدم جديد. الباسورد بيتكتب مخفي، ومش بيتسجّل في أي مكان.
+*/
+Artisan::command('app:create-developer {email}', function (string $email) {
+    if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $this->error('الإيميل مش صحيح');
+
+        return 1;
+    }
+
+    $role = \Spatie\Permission\Models\Role::firstOrCreate([
+        'name' => \Modules\System\Support\Roles::developer(),
+        'guard_name' => config('auth.defaults.guard', 'web'),
+    ]);
+
+    $user = \App\Models\User::where('email', $email)->first();
+    $isNew = ! $user;
+
+    if ($isNew) {
+        $name = \Laravel\Prompts\text('الاسم', required: true);
+        $username = \Laravel\Prompts\text('اسم المستخدم (اختياري)');
+        $user = new \App\Models\User(['email' => $email, 'name' => $name, 'username' => $username ?: null]);
+    }
+
+    if ($isNew || \Laravel\Prompts\confirm('تغيير الباسورد؟', default: false)) {
+        $password = \Laravel\Prompts\password('الباسورد (8 على الأقل)', required: true,
+            validate: fn (string $v) => mb_strlen($v) < 8 ? 'أقل من 8' : null);
+        $again = \Laravel\Prompts\password('تأكيد الباسورد', required: true);
+        if ($password !== $again) {
+            $this->error('الباسورد مش متطابق');
+
+            return 1;
+        }
+        $user->password = $password;
+    }
+
+    $user->is_active = true;
+    $user->save();
+    $user->assignRole($role);
+    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+    activity('users')->performedOn($user)
+        ->withProperties(['via' => 'artisan app:create-developer', 'new' => $isNew])
+        ->log(($isNew ? 'إضافة مطوّر من الترمينال: ' : 'تفعيل مطوّر من الترمينال: ') . $user->name);
+
+    $this->info(($isNew ? '✔ اتعمل' : '✔ اتفعّل') . " — {$user->email} (مطوّر)");
+
+    return 0;
+})->purpose('إنشاء/استرجاع مستخدم مطوّر (root)');

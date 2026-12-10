@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Policies\ActivityPolicy;
 use App\Policies\RolePolicy;
+use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
@@ -16,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // موديل الصلاحيات بتاعنا (بيصحّح الحارس) بدل موديل spatie — docs/05 #34
+        config(['permission.models.permission' => \App\Models\Permission::class]);
     }
 
     /**
@@ -48,6 +50,27 @@ class AppServiceProvider extends ServiceProvider
         Role::updating(function (Role $role) use ($developer) {
             if ($role->getOriginal('name') === $developer() && $role->isDirty('name')) {
                 return false;
+            }
+        });
+
+        // خانة "اسم الحارس" في فورم الأدوار (Shield): ثابتة على web ومقفولة
+        TextInput::configureUsing(function (TextInput $input): void {
+            if ($input->getName() === 'guard_name') {
+                $guard = (string) config('auth.defaults.guard', 'web');
+                $input->default($guard)
+                    ->readOnly()
+                    ->formatStateUsing(fn () => $guard)
+                    ->dehydrateStateUsing(fn () => $guard)
+                    ->helperText('ثابت — ما يتغيّرش');
+            }
+        });
+
+        // اسم الحارس (guard_name) لازم يكون حارس حقيقي من config/auth.php (web).
+        // أي قيمة تانية (زي اسم عربي اتكتب بالغلط في الخانة) بتبوّظ الدور ومفيش حذف له
+        // (Class name must be a valid object or a string) — docs/05 #34
+        Role::saving(function (Role $role) {
+            if (! array_key_exists((string) $role->guard_name, (array) config('auth.guards'))) {
+                $role->guard_name = (string) config('auth.defaults.guard', 'web');
             }
         });
 

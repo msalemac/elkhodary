@@ -2,6 +2,7 @@
 
 namespace Modules\System\Filament\Widgets;
 
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\DB;
  */
 class SystemStatusWidget extends StatsOverviewWidget
 {
+    // بيظهر بس لأصحاب صلاحية View:SystemStatusWidget (المطوّر والمدير افتراضيًا)
+    use HasWidgetShield;
+
     protected static ?int $sort = 1;
 
     protected ?string $pollingInterval = '60s';

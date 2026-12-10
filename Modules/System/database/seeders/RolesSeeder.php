@@ -1,0 +1,81 @@
+<?php
+
+namespace Modules\System\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Modules\System\Support\Roles;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/**
+ * الأدوار الأساسية وصلاحياتها الافتراضية.
+ *
+ *   php artisan db:seed --class="Modules\System\Database\Seeders\RolesSeeder"
+ *
+ * آمن تشغّله أكتر من مرة (بعد أي shield:generate لصفحات جديدة):
+ *  - بيعمل الأدوار لو مش موجودة.
+ *  - بيـ"ضيف" الصلاحيات الافتراضية الناقصة بس — **عمره ما بيشيل** صلاحية
+ *    اتضافت أو اتعدّلت من اللوحة.
+ *  - دور المطوّر ما بيتلمسش (بيعدّي كل حاجة من Gate::before).
+ */
+class RolesSeeder extends Seeder
+{
+    /**
+     * القواعد: الصلاحية شكلها "Action:Subject" (زي Update:User أو View:ManageMail).
+     *   include: Subjects مسموحة ('*' = كله) · exclude: Subjects ممنوعة
+     *   deny_actions: أفعال ممنوعة حتى لو الـ Subject مسموح
+     */
+    public static function defaults(): array
+    {
+        return [
+            Roles::MANAGER => [
+                'include' => ['*'],
+                'exclude' => ['Role'],                       // الأدوار والصلاحيات: للمطوّر بس
+                'deny_actions' => [],
+            ],
+            Roles::DATA_ENTRY => [
+                // الكتالوج (المرحلة 2) — الأسماء هتتضاف هنا أول ما الـ Resources تتعمل
+                'include' => ['Product', 'Category', 'Brand', 'Attribute', 'Vehicle', 'Fitment', 'Media'],
+                'exclude' => [],
+                'deny_actions' => ['Delete', 'DeleteAny', 'ForceDelete', 'ForceDeleteAny', 'Restore', 'RestoreAny'],
+            ],
+        ];
+    }
+
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $guard = config('auth.defaults.guard', 'web');
+        $all = Permission::where('guard_name', $guard)->pluck('name');
+
+        foreach (static::defaults() as $roleName => $rule) {
+            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => $guard]);
+
+            $wanted = $all->filter(function (string $permission) use ($rule) {
+                [$action, $subject] = array_pad(explode(':', $permission, 2), 2, '');
+
+                $included = in_array('*', $rule['include'], true) || in_array($subject, $rule['include'], true);
+                $excluded = in_array($subject, $rule['exclude'], true);
+                $denied = in_array($action, $rule['deny_actions'], true);
+
+                return $included && ! $excluded && ! $denied;
+            });
+
+            $missing = $wanted->diff($role->permissions()->pluck('name'));
+            if ($missing->isNotEmpty()) {
+                $role->givePermissionTo($missing->all());
+            }
+
+            $this->command?->info(sprintf(
+                '%s (%s): %d صلاحية — اتضاف %d',
+                Roles::label($roleName),
+                $roleName,
+                $role->permissions()->count(),
+                $missing->count()
+            ));
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

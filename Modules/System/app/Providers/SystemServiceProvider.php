@@ -2,6 +2,8 @@
 
 namespace Modules\System\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +19,23 @@ class SystemServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // آخر دخول (من غير ما يتسجّل كتعديل ولا يغيّر updated_at)
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->user instanceof User) {
+                rescue(fn () => User::withoutTimestamps(
+                    fn () => $event->user->forceFill(['last_login_at' => now()])->saveQuietly()
+                ), report: false);
+            }
+        });
+
+        // حذف أي مستخدم (من اللوحة، الحذف الجماعي، أو الكود) بيتسجّل
+        User::deleted(function (User $user): void {
+            activity('users')
+                ->causedBy(auth()->user())
+                ->withProperties(['user' => $user->only(['id', 'name', 'username', 'email'])])
+                ->log('حذف مستخدم: ' . $user->name);
+        });
+
         // إعدادات البريد من اللوحة بتتطبّق لحظة الإرسال (مش وقت تشغيل التطبيق)
         // ← مفيش استعلام زيادة في كل طلب، ومفيش مشكلة لو جدول الإعدادات لسه مش موجود
         Event::listen(MessageSending::class, function (MessageSending $event): void {

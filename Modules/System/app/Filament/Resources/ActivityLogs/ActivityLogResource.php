@@ -22,6 +22,8 @@ class ActivityLogResource extends Resource
     {
         return [
             'settings' => 'إعدادات',
+            'users' => 'المستخدمين',
+            'mail' => 'البريد',
             'default' => 'عام',
         ];
     }

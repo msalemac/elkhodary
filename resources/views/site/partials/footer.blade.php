@@ -44,9 +44,18 @@
         <div>
             @if (! empty($menus['footer']))
                 <p class="mb-4 font-bold text-white">{{ t('footer.links', 'روابط مهمة') }}</p>
-                <ul class="mb-8 space-y-2 text-sm">
+                <ul class="mb-8 grid gap-2 sm:grid-cols-2 md:grid-cols-1">
                     @foreach ($menus['footer'] as $link)
-                        <li><a href="{{ $link['url'] }}" class="hover:text-white" @if ($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a></li>
+                        <li>
+                            <a href="{{ $link['url'] }}" @if ($link['new_tab']) target="_blank" rel="noopener" @endif
+                               class="group flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 text-sm font-semibold text-gray-100 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-brand hover:text-white hover:ring-brand hover:shadow-lg">
+                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand transition group-hover:bg-white/20 group-hover:text-white">
+                                    @svg($link['icon'] ?: 'heroicon-o-link', 'h-5 w-5')
+                                </span>
+                                <span class="flex-1">{{ $link['label'] }}</span>
+                                <x-heroicon-m-chevron-left class="h-4 w-4 opacity-40 transition group-hover:-translate-x-1 group-hover:opacity-100" />
+                            </a>
+                        </li>
                     @endforeach
                 </ul>
             @endif

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Content\Models\MenuItem;
 
 /**
- * القوائم الجاهزة للعرض: ['header' => [['label','url','new_tab'], …], 'footer' => […]]
+ * القوائم الجاهزة للعرض: ['header' => [['label','url','new_tab','icon'], …], 'footer' => […]]
  * في الكاش لحد أي تعديل (عنصر أو صفحة).
  */
 final class Menus
@@ -23,7 +23,7 @@ final class Menus
             MenuItem::query()->with('page')->where('is_visible', true)->orderBy('sort')->orderBy('id')->get()
                 ->each(function (MenuItem $item) use (&$out) {
                     if ($href = $item->href()) {
-                        $out[$item->menu][] = ['label' => $item->label, 'url' => $href, 'new_tab' => $item->new_tab];
+                        $out[$item->menu][] = ['label' => $item->label, 'url' => $href, 'new_tab' => $item->new_tab, 'icon' => $item->icon];
                     }
                 });
 

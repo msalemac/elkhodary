@@ -62,6 +62,14 @@ class MenuItemResource extends Resource
             Select::make('menu')->label('القائمة')->options(MenuItem::menus())->required()->native(false)
                 ->default(fn ($livewire) => $livewire->activeTab ?? 'header'),
             TextInput::make('label')->label('الاسم الظاهر')->required()->maxLength(100),
+            Select::make('icon')->label('الأيقونة')->native(false)->searchable()->allowHtml()
+                ->options(fn () => collect(MenuItem::icons())->mapWithKeys(fn (string $label, string $icon) => [
+                    $icon => '<span style="display:inline-flex;align-items:center;gap:.5rem">'
+                        . svg($icon, 'h-5 w-5', ['style' => 'width:1.25rem;height:1.25rem'])->toHtml()
+                        . e($label) . '</span>',
+                ])->all())
+                ->placeholder('من غير أيقونة')
+                ->helperText('بتظهر في الفوتر وقائمة الموبايل'),
             Select::make('type')->label('النوع')->options(MenuItem::types())->required()->native(false)
                 ->default('page')->live(),
             Select::make('page_id')->label('الصفحة')
@@ -86,7 +94,8 @@ class MenuItemResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('label')->label('الاسم')->weight('bold'),
+                TextColumn::make('label')->label('الاسم')->weight('bold')
+                    ->icon(fn (MenuItem $record) => $record->icon),
                 TextColumn::make('type')->label('النوع')->badge()
                     ->formatStateUsing(fn (string $state) => MenuItem::types()[$state] ?? $state),
                 TextColumn::make('target')->label('بيروح على')->color('gray')

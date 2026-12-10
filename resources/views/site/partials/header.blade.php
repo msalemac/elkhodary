@@ -31,8 +31,11 @@
     </div>
 
     <nav id="mobile-menu" class="hidden md:hidden border-t border-gray-200 dark:border-gray-800">
-        <div class="mx-auto flex max-w-7xl flex-col px-4 py-2 text-base font-semibold">
-            @include('site.partials.nav-links', ['class' => 'py-3 border-b border-gray-100 last:border-0 dark:border-gray-800'])
+        <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 text-base font-semibold">
+            @include('site.partials.nav-links', [
+                'icons' => true,
+                'class' => 'flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-800',
+            ])
         </div>
     </nav>
 </header>

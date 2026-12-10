@@ -15,7 +15,7 @@ class MenuItem extends Model
 
     protected static string $logLabel = 'عنصر قائمة';
 
-    protected $fillable = ['menu', 'label', 'type', 'page_id', 'url', 'new_tab', 'is_visible', 'sort'];
+    protected $fillable = ['menu', 'label', 'icon', 'type', 'page_id', 'url', 'new_tab', 'is_visible', 'sort'];
 
     protected function casts(): array
     {
@@ -30,6 +30,37 @@ class MenuItem extends Model
     public static function types(): array
     {
         return ['home' => 'الرئيسية', 'page' => 'صفحة من الصفحات', 'url' => 'رابط (داخلي أو خارجي)'];
+    }
+
+    /** الأيقونات المتاحة للقوائم (Heroicons) — أي أيقونة جديدة تتضاف هنا */
+    public static function icons(): array
+    {
+        return [
+            'heroicon-o-home' => 'الرئيسية',
+            'heroicon-o-information-circle' => 'معلومات / من نحن',
+            'heroicon-o-shield-check' => 'ضمان',
+            'heroicon-o-lock-closed' => 'خصوصية',
+            'heroicon-o-document-text' => 'صفحة / شروط',
+            'heroicon-o-question-mark-circle' => 'أسئلة شائعة',
+            'heroicon-o-phone' => 'اتصال',
+            'heroicon-o-chat-bubble-left-right' => 'تواصل / رسائل',
+            'heroicon-o-map-pin' => 'الموقع / الفروع',
+            'heroicon-o-clock' => 'المواعيد',
+            'heroicon-o-truck' => 'الشحن والتوصيل',
+            'heroicon-o-credit-card' => 'الدفع',
+            'heroicon-o-arrow-path' => 'الاستبدال والاسترجاع',
+            'heroicon-o-wrench-screwdriver' => 'الخدمات / الصيانة',
+            'heroicon-o-cog-6-tooth' => 'ضبط الزوايا',
+            'heroicon-o-tag' => 'العروض / الأسعار',
+            'heroicon-o-sparkles' => 'جديد',
+            'heroicon-o-star' => 'مميز / التقييمات',
+            'heroicon-o-user-group' => 'فريقنا',
+            'heroicon-o-photo' => 'معرض الصور',
+            'heroicon-o-play-circle' => 'فيديوهات',
+            'heroicon-o-newspaper' => 'مقالات',
+            'heroicon-o-briefcase' => 'وظائف',
+            'heroicon-o-link' => 'رابط',
+        ];
     }
 
     public function page(): BelongsTo

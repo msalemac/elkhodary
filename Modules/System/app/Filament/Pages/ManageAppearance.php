@@ -59,6 +59,8 @@ class ManageAppearance extends SettingsPage
                     ColorPicker::make('secondary_color')->label('اللون الثانوي')->required()->rules($hex),
                     Select::make('font')->label('الخط')->options(AppearanceSettings::fonts())
                         ->required()->native(false),
+                    Toggle::make('panel_brand_colors')->label('نفس اللون الأساسي في لوحة التحكم')->inline(false)
+                        ->helperText('الأزرار والروابط في اللوحة بتاخد اللون الأساسي (بيبان بعد الحفظ + Refresh)'),
                 ]),
 
             Section::make('الوضع الفاتح والغامق')

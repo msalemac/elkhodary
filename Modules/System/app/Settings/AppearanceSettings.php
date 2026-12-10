@@ -14,6 +14,9 @@ class AppearanceSettings extends Settings
 
     public string $secondary_color;
 
+    /** تطبيق اللون الأساسي على لوحة التحكم كمان */
+    public bool $panel_brand_colors;
+
     /** مفتاح من fonts() */
     public string $font;
 

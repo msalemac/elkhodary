@@ -7,5 +7,7 @@
     "providers": [
         "Modules\\System\\Providers\\SystemServiceProvider"
     ],
-    "files": []
+    "files": [
+        "app/helpers.php"
+    ]
 }

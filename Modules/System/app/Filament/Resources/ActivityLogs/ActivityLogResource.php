@@ -24,6 +24,7 @@ class ActivityLogResource extends Resource
             'settings' => 'إعدادات',
             'users' => 'المستخدمين',
             'mail' => 'البريد',
+            'texts' => 'النصوص',
             'default' => 'عام',
         ];
     }

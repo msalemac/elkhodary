@@ -12,6 +12,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Mail;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
+use Modules\System\Mail\SystemMessage;
+use Modules\System\Support\Brand;
 use Modules\System\Settings\MailSettings;
 
 class ManageMail extends SettingsPage
@@ -61,12 +63,14 @@ class ManageMail extends SettingsPage
                 ])
                 ->action(function (array $data): void {
                     try {
-                        Mail::raw(
-                            "دي رسالة تجربة من لوحة تحكم " . config('app.name') . ".\n"
-                            . 'وقت الإرسال: ' . now()->format('Y-m-d H:i') . "\n"
-                            . 'لو وصلتك في الـ Inbox يبقى البريد شغال ✓',
-                            fn ($m) => $m->to($data['to'])->subject('رسالة تجربة — ' . config('app.name'))
-                        );
+                        Mail::to($data['to'])->send(new SystemMessage(
+                            subjectLine: t('mail.test.subject', 'رسالة تجربة — :site', ['site' => Brand::data()['name']]),
+                            heading: t('mail.test.heading', 'البريد شغال ✓'),
+                            lines: [
+                                t('mail.test.body', 'دي رسالة تجربة من لوحة التحكم. لو وصلتك في البريد الوارد يبقى الإرسال والتوثيق مظبوطين.'),
+                                t('mail.test.time', 'وقت الإرسال: :time', ['time' => now()->format('Y-m-d H:i')]),
+                            ],
+                        ));
 
                         activity('mail')->causedBy(auth()->user())
                             ->withProperties(['to' => $data['to']])

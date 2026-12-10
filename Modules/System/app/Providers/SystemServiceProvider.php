@@ -6,7 +6,11 @@ use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Support\ServiceProvider;
+use Modules\System\Console\SyncTextsCommand;
+use Modules\System\Support\Brand;
 use Modules\System\Settings\GeneralSettings;
 use Modules\System\Settings\MailSettings;
 use Symfony\Component\Mime\Address;
@@ -19,6 +23,16 @@ class SystemServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // قوالب الموديول: view('system::...')
+        $this->loadViewsFrom(dirname(__DIR__, 2) . '/resources/views', 'system');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncTextsCommand::class]);
+        }
+
+        // ألوان اللوحة من الإعدادات ← المظهر (آخر الـ head، فبتكسب على ألوان الـ Panel)
+        FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => Brand::panelStyle());
+
         // آخر دخول (من غير ما يتسجّل كتعديل ولا يغيّر updated_at)
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {

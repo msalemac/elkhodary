@@ -20,9 +20,16 @@ final class Brand
 
     public static function data(): array
     {
-        $general = rescue(fn () => app(GeneralSettings::class), null, false);
-        $look = rescue(fn () => app(AppearanceSettings::class), null, false);
-        $contact = rescue(fn () => app(ContactSettings::class), null, false);
+        // تحميل فعلي جوه rescue (#36): إعداد ناقص ← القيم الافتراضية بدل ما الإيميل يقع
+        $load = fn (string $class) => rescue(function () use ($class) {
+            $settings = app($class);
+            $settings->toArray();
+
+            return $settings;
+        }, null, true);
+        $general = $load(GeneralSettings::class);
+        $look = $load(AppearanceSettings::class);
+        $contact = $load(ContactSettings::class);
 
         $logo = $general?->logo_light;
 

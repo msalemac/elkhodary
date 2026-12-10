@@ -1,0 +1,169 @@
+<?php
+
+namespace Modules\Catalog\Filament\Resources\Categories;
+
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Modules\Catalog\Filament\Resources\Categories\Pages\CreateCategory;
+use Modules\Catalog\Filament\Resources\Categories\Pages\EditCategory;
+use Modules\Catalog\Filament\Resources\Categories\Pages\ListCategories;
+use Modules\Catalog\Filament\Resources\Categories\RelationManagers\AttributesRelationManager;
+use Modules\Catalog\Filament\Resources\Categories\RelationManagers\ConditionsRelationManager;
+use Modules\Catalog\Models\Category;
+use Modules\System\Filament\Forms\IconPicker;
+use Modules\System\Support\Icons;
+
+/** الأقسام: شجرة مفتوحة المستويات · الحالات والخصائص لكل قسم (تابات تحت فورم التعديل) */
+class CategoryResource extends Resource
+{
+    protected static ?string $model = Category::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getNavigationLabel(): string
+    {
+        return 'الأقسام';
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'الكتالوج';
+    }
+
+    public static function getNavigationIcon(): ?string
+    {
+        return 'heroicon-o-squares-2x2';
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 1;
+    }
+
+    public static function getModelLabel(): string
+    {
+        return 'قسم';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'الأقسام';
+    }
+
+    /** 🔒 الأساسي واللي تحته أقسام ما يتمسحش */
+    public static function canDelete($record): bool
+    {
+        return $record instanceof Category && ! $record->isSystem() && ! $record->children()->exists()
+            && parent::canDelete($record);
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(3)->components([
+            Section::make()
+                ->columnSpan(2)
+                ->columns(2)
+                ->schema([
+                    TextInput::make('name')->label('اسم القسم')->required()->maxLength(100)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function (Get $get, Set $set, ?string $state, string $operation) {
+                            if ($operation === 'create' && blank($get('slug'))) {
+                                $set('slug', Category::makeSlug($state));
+                            }
+                        }),
+                    Select::make('parent_id')->label('تحت قسم')->native(false)->searchable()
+                        ->options(fn (?Category $record) => Category::treeOptions(
+                            $record ? array_merge([$record->id], $record->descendantIds()) : []
+                        ))
+                        ->placeholder('قسم رئيسي')
+                        ->disabled(fn (?Category $record) => $record?->isSystem() ?? false)
+                        ->helperText(fn (?Category $record) => $record?->isSystem() ? '🔒 قسم أساسي — مكانه ثابت' : 'اللي تحته بياخد خصائصه وحالاته'),
+                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrateStateUsing(fn (?string $state) => Category::makeSlug($state))
+                        ->helperText('عربي أو إنجليزي — بيظهر في رابط القسم على الموقع'),
+                    IconPicker::make('icon'),
+                    Textarea::make('description')->label('وصف القسم')->rows(3)->maxLength(1000)->columnSpanFull()
+                        ->helperText('بيظهر فوق المنتجات في صفحة القسم، وبيفيد في جوجل'),
+                ]),
+            Section::make()
+                ->columnSpan(1)
+                ->schema([
+                    FileUpload::make('image')->label('صورة القسم')->image()
+                        ->disk('public')->directory('categories')->visibility('public')
+                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048),
+                    Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
+                    TextInput::make('sort_order')->label('الترتيب')->numeric()->minValue(0)->default(0)
+                        ->helperText('الأصغر الأول (جوه نفس الأب)'),
+                    TextInput::make('key')->label('المفتاح 🔒')->disabled()->dehydrated(false)
+                        ->visible(fn (?Category $record) => $record?->isSystem() ?? false),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn ($query) => $query->withCount(['children', 'catalogAttributes'])->with('conditions'))
+            ->columns([
+                TextColumn::make('name')->label('القسم')->searchable()->weight('bold')
+                    ->icon(fn (Category $record) => Icons::component($record->icon))
+                    ->formatStateUsing(fn (string $state, Category $record) => ($record->depth ? str_repeat('　', $record->depth) . '↳ ' : '') . $state)
+                    ->description(fn (Category $record) => $record->isSystem() ? '🔒 أساسي' : null),
+                TextColumn::make('conditions.name')->label('الحالات')->badge()->color('gray'),
+                TextColumn::make('catalog_attributes_count')->label('خصائص خاصة')->badge()->color('info'),
+                TextColumn::make('children_count')->label('أقسام فرعية')->color('gray'),
+                IconColumn::make('is_visible')->label('ظاهر')->boolean(),
+                TextColumn::make('sort_order')->label('ترتيب')->color('gray')->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('tree_path')
+            ->filters([
+                SelectFilter::make('root')->label('القسم الرئيسي')
+                    ->options(fn () => Category::whereNull('parent_id')->orderBy('sort_order')->pluck('name', 'id'))
+                    ->query(function ($query, array $data) {
+                        if (! $data['value']) {
+                            return $query;
+                        }
+                        $root = Category::find($data['value']);
+
+                        return $root ? $query->where('tree_path', 'like', $root->tree_path . '%') : $query;
+                    }),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()->visible(fn (Category $record) => static::canDelete($record)),
+            ])
+            ->paginated([50, 100]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            AttributesRelationManager::class,
+            ConditionsRelationManager::class,
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListCategories::route('/'),
+            'create' => CreateCategory::route('/create'),
+            'edit' => EditCategory::route('/{record}/edit'),
+        ];
+    }
+}

@@ -1,0 +1,14 @@
+<?php
+
+namespace Modules\Catalog\Providers;
+
+use Illuminate\Support\ServiceProvider;
+
+/** موديول الكتالوج — متسجّل في Modules/Catalog/module.json */
+class CatalogServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(dirname(__DIR__, 2) . '/database/migrations');
+    }
+}

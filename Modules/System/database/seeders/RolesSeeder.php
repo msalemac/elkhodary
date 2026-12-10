@@ -35,8 +35,9 @@ class RolesSeeder extends Seeder
                 'deny_actions' => [],
             ],
             Roles::DATA_ENTRY => [
-                // الكتالوج (المرحلة 2) — الأسماء هتتضاف هنا أول ما الـ Resources تتعمل
-                'include' => ['Product', 'Category', 'Brand', 'Attribute', 'Vehicle', 'Fitment', 'Media'],
+                // إدخال الأصناف بس (الأقسام والخصائص والماركات بيظبطها المدير)
+                // الأسماء هتتأكد أول ما شاشات الأصناف تتعمل (STEP 09)
+                'include' => ['Item', 'ItemVariant', 'Media'],
                 'exclude' => [],
                 'deny_actions' => ['Delete', 'DeleteAny', 'ForceDelete', 'ForceDeleteAny', 'Restore', 'RestoreAny'],
             ],

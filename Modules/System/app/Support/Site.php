@@ -52,9 +52,18 @@ final class Site
         self::$data = null;
     }
 
+    /**
+     * الإعدادات بتتحمّل هنا فعلًا (toArray) جوه rescue: لو فيه إعداد جديد لسه
+     * migrate ما اتشغّلش له، الموقع يكمّل بالقيم الافتراضية بدل ما يقع (docs/05 #36).
+     */
     private static function settings(string $class): ?object
     {
-        return rescue(fn () => app($class), null, false);
+        return rescue(function () use ($class) {
+            $settings = app($class);
+            $settings->toArray();
+
+            return $settings;
+        }, null, true);
     }
 
     private static function url(?string $path): ?string

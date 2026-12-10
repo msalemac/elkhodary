@@ -1,0 +1,11 @@
+{
+    "name": "Catalog",
+    "alias": "catalog",
+    "description": "الكتالوج: الأقسام، الحالات، الماركات، الخصائص، أماكن التخزين (والأصناف في الخطوات الجاية)",
+    "keywords": [],
+    "priority": 5,
+    "providers": [
+        "Modules\\Catalog\\Providers\\CatalogServiceProvider"
+    ],
+    "files": []
+}

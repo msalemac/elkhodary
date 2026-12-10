@@ -25,11 +25,32 @@ class AppServiceProvider extends ServiceProvider
         // موديل الأدوار من spatie (بره app/Models) — لازم يتربط بالـ Policy يدويًا
         Gate::policy(Role::class, RolePolicy::class);
 
-        // دور المطوّر بيعدّي أي صلاحية (حتى اللي لسه ما اتعملتش) — في اللوحة والترمينال وأي مكان
-        Gate::before(function ($user, string $ability) {
-            $role = config('filament-shield.super_admin.name', 'developer');
+        $developer = static fn (): string => (string) config('filament-shield.super_admin.name', 'developer');
 
-            return method_exists($user, 'hasRole') && $user->hasRole($role) ? true : null;
+        Gate::before(function ($user, string $ability, array $arguments = []) use ($developer) {
+            // 🔒 دور المطوّر نفسه: ما يتعدّلش ولا يتمسح ولا يتنسخ — حتى من المطوّر
+            $target = $arguments[0] ?? null;
+            if ($target instanceof Role
+                && $target->name === $developer()
+                && in_array($ability, ['update', 'delete', 'forceDelete', 'restore', 'replicate'], true)) {
+                return false;
+            }
+
+            // المطوّر بيعدّي أي صلاحية — حتى الشاشات اللي هتتعمل بعدين — في اللوحة والترمينال والـ cron
+            return method_exists($user, 'hasRole') && $user->hasRole($developer()) ? true : null;
+        });
+
+        // حماية على مستوى قاعدة البيانات (تغطي أي طريق تاني زي الحذف الجماعي أو الكود)
+        Role::updating(function (Role $role) use ($developer) {
+            if ($role->getOriginal('name') === $developer() && $role->isDirty('name')) {
+                return false;
+            }
+        });
+
+        Role::deleting(function (Role $role) use ($developer) {
+            if ($role->name === $developer()) {
+                return false;
+            }
         });
     }
 }

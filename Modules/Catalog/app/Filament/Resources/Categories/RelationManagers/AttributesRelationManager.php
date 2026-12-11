@@ -37,9 +37,9 @@ class AttributesRelationManager extends RelationManager
     protected function pivotFields(): array
     {
         return [
-            Toggle::make('is_required')->label('إجبارية')
+            Toggle::make('is_required')->label('إجبارية')->withHelp('catalog.category_attribute.required')
                 ->helperText('الصنف ما يتحفظش من غيرها'),
-            Toggle::make('is_variant_axis')->label('بتعمل نسخ')
+            Toggle::make('is_variant_axis')->label('بتعمل نسخ')->withHelp('catalog.category_attribute.variant_axis')
                 ->helperText('كل قيمة = نسخة (مثلًا السُمك 15 · 20 · 25 مم) بسعرها وكميتها'),
             TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
         ];

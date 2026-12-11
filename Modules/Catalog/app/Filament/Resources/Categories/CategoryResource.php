@@ -85,14 +85,14 @@ class CategoryResource extends Resource
                                 $set('slug', Category::makeSlug($state));
                             }
                         }),
-                    Select::make('parent_id')->label('تحت قسم')->native(false)->searchable()
+                    Select::make('parent_id')->label('تحت قسم')->native(false)->searchable()->withHelp('catalog.category.parent')
                         ->options(fn (?Category $record) => Category::treeOptions(
                             $record ? array_merge([$record->id], $record->descendantIds()) : []
                         ))
                         ->placeholder('قسم رئيسي')
                         ->disabled(fn (?Category $record) => $record?->isSystem() ?? false)
                         ->helperText(fn (?Category $record) => $record?->isSystem() ? '🔒 قسم أساسي — مكانه ثابت' : 'اللي تحته بياخد خصائصه وحالاته'),
-                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)
+                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)->withHelp('catalog.category.slug')
                         ->unique(ignoreRecord: true)
                         ->dehydrateStateUsing(fn (?string $state) => Category::makeSlug($state))
                         ->helperText('عربي أو إنجليزي — بيظهر في رابط القسم على الموقع'),

@@ -60,7 +60,7 @@ class ManageAppearance extends SettingsPage
                     ColorPicker::make('secondary_color')->label('اللون الثانوي')->required()->rules($hex),
                     Select::make('font')->label('الخط')->options(AppearanceSettings::fonts())
                         ->required()->native(false),
-                    Select::make('icon_style')->label('شكل الأيقونات في الموقع')->native(false)->required()
+                    Select::make('icon_style')->label('شكل الأيقونات في الموقع')->native(false)->required()->withHelp('system.appearance.icon_style')
                         ->options(Icons::WEIGHTS)
                         ->helperText('بيغيّر كل الأيقونات مرة واحدة (القوائم، الفوتر، التواصل، الموبايل…)'),
                     Toggle::make('panel_brand_colors')->label('نفس اللون الأساسي في لوحة التحكم')->inline(false)

@@ -7,11 +7,16 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
+use Filament\Forms\Components\Field;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\ServiceProvider;
+use Modules\System\Console\DemoClearCommand;
+use Modules\System\Console\DemoSeedCommand;
+use Modules\System\Console\SyncHelpCommand;
 use Modules\System\Console\SyncTextsCommand;
 use Modules\System\Support\Brand;
+use Modules\System\Support\Help;
 use Modules\System\Support\Site;
 use Modules\System\Settings\GeneralSettings;
 use Modules\System\Settings\MailSettings;
@@ -32,8 +37,26 @@ class SystemServiceProvider extends ServiceProvider
         View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncTextsCommand::class]);
+            $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class]);
         }
+
+        // ⓘ الشروحات: أي خانة ← ->withHelp('key') · أي صفحة ← زرار "شرح الصفحة" لو فيه شرح page.{اسم_الصفحة}
+        Field::macro('withHelp', function (string $key) {
+            /** @var Field $this */
+            $action = Help::fieldAction($key);
+
+            return $action ? $this->hintAction($action) : $this;
+        });
+        // اسم الـ hook كنص (لو اتغيّر في إصدار Filament، الزرار بس هيختفي من غير أخطاء)
+        FilamentView::registerRenderHook('panels::page.header.actions.before', function (array $scopes = []): string {
+            foreach ($scopes as $scope) {
+                if (is_string($scope) && ($h = Help::get(Help::pageKey($scope)))) {
+                    return view('system::help.page-button', ['h' => $h])->render();
+                }
+            }
+
+            return '';
+        });
 
         // ألوان اللوحة من الإعدادات ← المظهر (آخر الـ head، فبتكسب على ألوان الـ Panel)
         FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => Brand::panelStyle());

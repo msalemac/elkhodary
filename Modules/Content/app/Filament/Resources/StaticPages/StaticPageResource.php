@@ -75,7 +75,7 @@ class StaticPageResource extends Resource
                                 $set('slug', Page::makeSlug($state));
                             }
                         }),
-                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)
+                    TextInput::make('slug')->label('الرابط')->required()->maxLength(150)->withHelp('content.page.slug')
                         ->prefix(fn () => rtrim(url('/'), '/') . '/')
                         ->dehydrateStateUsing(fn (?string $state) => Page::makeSlug($state))
                         ->unique(ignoreRecord: true)

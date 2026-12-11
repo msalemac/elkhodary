@@ -22,3 +22,15 @@ document.querySelectorAll('[data-menu-toggle]').forEach((btn) => {
     });
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.add('hidden')));
 });
+
+// ⓘ الشروحات في الموقع (<x-help>): فتح/قفل، وأي ضغطة برّه بتقفل
+document.addEventListener('click', (e) => {
+    const toggle = e.target.closest('[data-help-toggle]');
+    document.querySelectorAll('[data-help-body]').forEach((body) => {
+        if (!toggle || body.parentElement !== toggle.parentElement) body.hidden = true;
+    });
+    if (toggle) {
+        const body = toggle.parentElement.querySelector('[data-help-body]');
+        body.hidden = !body.hidden;
+    }
+});

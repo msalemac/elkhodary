@@ -73,11 +73,11 @@ class CatalogAttributeResource extends Resource
                 ->columns(2)
                 ->schema([
                     TextInput::make('name')->label('الاسم')->required()->maxLength(100)->placeholder('القطر'),
-                    TextInput::make('key')->label('المفتاح (إنجليزي)')->required()->maxLength(50)
+                    TextInput::make('key')->label('المفتاح (إنجليزي)')->required()->maxLength(50)->withHelp('catalog.attribute.key')
                         ->regex('/^[a-z0-9_]+$/')->unique(ignoreRecord: true)
                         ->disabled(fn (?Attribute $record) => (bool) $record)
                         ->helperText('rim_diameter — حروف صغيرة وأرقام و _ · ما بيتغيّرش بعد الحفظ'),
-                    Select::make('type')->label('النوع')->options(Attribute::types())->required()->native(false)->live()
+                    Select::make('type')->label('النوع')->options(Attribute::types())->required()->native(false)->live()->withHelp('catalog.attribute.type')
                         ->disabled(fn (?Attribute $record) => (bool) $record)
                         ->helperText(fn (?Attribute $record) => $record ? 'النوع ما بيتغيّرش بعد الحفظ (عشان البيانات المتسجّلة)' : null),
                     TextInput::make('unit')->label('الوحدة')->maxLength(20)->placeholder('بوصة · مم · J'),
@@ -91,11 +91,11 @@ class CatalogAttributeResource extends Resource
                 ->columnSpan(1)
                 ->schema([
                     Toggle::make('show_in_filter')->label('فلتر في الموقع')->default(true),
-                    Select::make('filter_style')->label('شكل الفلتر')->native(false)->default('list')
+                    Select::make('filter_style')->label('شكل الفلتر')->native(false)->default('list')->withHelp('catalog.attribute.filter_style')
                         ->options(Attribute::filterStyles()),
                     Toggle::make('show_in_card')->label('على كارت الصنف'),
                     Toggle::make('show_in_specs')->label('في جدول المواصفات')->default(true),
-                    Toggle::make('show_in_title')->label('في اسم الصنف التلقائي'),
+                    Toggle::make('show_in_title')->label('في اسم الصنف التلقائي')->withHelp('catalog.attribute.show_in_title'),
                 ]),
 
             Section::make('الاختيارات')

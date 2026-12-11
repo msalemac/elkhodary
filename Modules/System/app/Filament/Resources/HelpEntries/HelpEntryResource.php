@@ -1,0 +1,166 @@
+<?php
+
+namespace Modules\System\Filament\Resources\HelpEntries;
+
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Modules\System\Filament\Resources\HelpEntries\Pages\EditHelpEntry;
+use Modules\System\Filament\Resources\HelpEntries\Pages\ListHelpEntries;
+use Modules\System\Filament\Resources\HelpEntries\RelationManagers\VersionsRelationManager;
+use Modules\System\Models\HelpEntry;
+
+/**
+ * الشروحات ⓘ: أي شرح يتعدّل من هنا ويظهر فورًا — ونسخة من القديم مع كل حفظ.
+ * المفاتيح بتيجي من الكود (php artisan help:sync).
+ */
+class HelpEntryResource extends Resource
+{
+    protected static ?string $model = HelpEntry::class;
+
+    protected static ?string $slug = 'help';
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getNavigationLabel(): string
+    {
+        return 'الشروحات';
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'الإعدادات';
+    }
+
+    public static function getNavigationIcon(): ?string
+    {
+        return 'heroicon-o-light-bulb';
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 9;
+    }
+
+    public static function getModelLabel(): string
+    {
+        return 'شرح';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'الشروحات';
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false;
+    }
+
+    /** تحويل قائمة ↔ سطور (عشان الأمثلة تتكتب كل مثال في سطر) */
+    protected static function linesField(string $name, string $label): Textarea
+    {
+        return Textarea::make($name)->label($label)->rows(3)->autosize()
+            ->helperText('كل مثال في سطر')
+            ->formatStateUsing(fn ($state) => is_array($state) ? implode("\n", $state) : $state)
+            ->dehydrateStateUsing(fn ($state) => array_values(array_filter(array_map('trim', explode("\n", (string) $state)))));
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(3)->components([
+            Section::make()
+                ->columnSpan(2)
+                ->schema([
+                    TextInput::make('title')->label('العنوان')->required()->maxLength(150),
+                    TextInput::make('short')->label('سطر واحد (بيظهر لما الماوس يعدّي على ⓘ)')->maxLength(300),
+                    Textarea::make('body_staff')->label('الشرح الكامل للموظف')->rows(6)->autosize()
+                        ->helperText('اكتب ببساطة زي ما بتشرح لموظف جديد — كل فكرة في سطر'),
+                    static::linesField('examples_ok', '✅ أمثلة صح'),
+                    static::linesField('examples_bad', '❌ أمثلة غلط'),
+                    Textarea::make('body_customer')->label('الشرح للعميل في الموقع')->rows(4)->autosize()
+                        ->helperText('بيظهر بس لو "بيظهر فين" فيها الموقع'),
+                ]),
+            Section::make()
+                ->columnSpan(1)
+                ->schema([
+                    TextInput::make('key')->label('المفتاح')->disabled()->dehydrated(false),
+                    Select::make('area')->label('بيظهر فين')->options(HelpEntry::areas())->required()->native(false),
+                    FileUpload::make('image')->label('صورة توضيحية (اختياري)')->image()
+                        ->disk('public')->directory('help')->visibility('public')->maxSize(2048),
+                    Toggle::make('is_visible')->label('ظاهر')->default(true),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('title')->label('الشرح')->searchable()->weight('bold')
+                    ->description(fn (HelpEntry $record) => $record->short ? \Illuminate\Support\Str::limit($record->short, 80) : null),
+                TextColumn::make('key')->label('المفتاح')->searchable()->fontFamily('mono')->size('xs')->color('gray'),
+                TextColumn::make('area')->label('فين')->badge()
+                    ->formatStateUsing(fn (string $state) => HelpEntry::areas()[$state] ?? $state),
+                IconColumn::make('modified')->label('معدّل')->state(fn (HelpEntry $record) => $record->isModified())
+                    ->boolean()->trueIcon('heroicon-o-pencil-square')->falseIcon('heroicon-o-minus')->trueColor('warning')->falseColor('gray'),
+                IconColumn::make('is_visible')->label('ظاهر')->boolean(),
+            ])
+            ->filters([
+                SelectFilter::make('area')->label('فين')->options(HelpEntry::areas()),
+                SelectFilter::make('group')->label('المجموعة')
+                    ->options(['page' => 'الصفحات', 'attr' => 'الخصائص (جنوط/كاوتش…)', 'catalog' => 'الكتالوج', 'system' => 'النظام', 'content' => 'المحتوى'])
+                    ->query(fn (Builder $q, array $data) => $data['value'] ? $q->where('key', 'like', $data['value'] . '.%') : $q),
+                TernaryFilter::make('in_code')->label('مستخدم في الكود'),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                Action::make('reset')->label('رجوع للأصل')->icon('heroicon-o-arrow-uturn-right')->color('gray')
+                    ->visible(fn (HelpEntry $record) => $record->isModified() && static::canEdit($record))
+                    ->requiresConfirmation()
+                    ->action(function (HelpEntry $record) {
+                        $record->resetToDefault();
+                        Notification::make()->success()->title('رجع للأصل (والنسخة القديمة اتحفظت)')->send();
+                    }),
+            ])
+            ->defaultSort('key')
+            ->paginated([25, 50, 100]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [VersionsRelationManager::class];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListHelpEntries::route('/'),
+            'edit' => EditHelpEntry::route('/{record}/edit'),
+        ];
+    }
+}

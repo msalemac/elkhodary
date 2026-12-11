@@ -29,6 +29,7 @@ class ActivityLogResource extends Resource
             'menus' => 'القوائم',
             'redirects' => 'التحويلات',
             'catalog' => 'الكتالوج',
+            'help' => 'الشروحات',
             'default' => 'عام',
         ];
     }

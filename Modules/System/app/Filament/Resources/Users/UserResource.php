@@ -143,7 +143,7 @@ class UserResource extends Resource
 
             Section::make('الدور')
                 ->schema([
-                    Select::make('roles')->label('الأدوار')
+                    Select::make('roles')->label('الأدوار')->withHelp('system.user.roles')
                         ->relationship(
                             'roles',
                             'name',

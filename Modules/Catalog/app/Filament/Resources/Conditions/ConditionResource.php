@@ -65,11 +65,11 @@ class ConditionResource extends Resource
                 ->disabled(fn (?Condition $record) => (bool) $record)
                 ->helperText(fn (?Condition $record) => $record?->is_system ? '🔒 حالة أساسية' : 'حروف صغيرة وأرقام و _ — ما بيتغيّرش بعد الحفظ'),
             ColorPicker::make('color')->label('لون الشارة')->required(),
-            TextInput::make('code_prefix')->label('بادئة الكود')->maxLength(5)
+            TextInput::make('code_prefix')->label('بادئة الكود')->maxLength(5)->withHelp('catalog.condition.code_prefix')
                 ->helperText('الافتراضي — وكل قسم ممكن يحدد بادئة خاصة بيه'),
-            Toggle::make('is_unique_set')->label('طقم فريد')->inline(false)
+            Toggle::make('is_unique_set')->label('طقم فريد')->inline(false)->withHelp('catalog.condition.unique_set')
                 ->helperText('كل طقم بكوده وصوره، وبيتباع كامل (الاستيراد والأستوكات)'),
-            Toggle::make('inspection_enabled')->label('تقرير فحص متاح')->inline(false),
+            Toggle::make('inspection_enabled')->label('تقرير فحص متاح')->inline(false)->withHelp('catalog.condition.inspection'),
             Toggle::make('is_visible')->label('ظاهرة')->default(true)->inline(false),
         ]);
     }

@@ -19,6 +19,11 @@ trait LogsChanges
 
     protected function logActivity(string $action): void
     {
+        // البيانات التجريبية (demo:seed / demo:clear) بتتسجّل سطر واحد بس، مش سطر لكل سجل
+        if (\Modules\System\Support\Demo::$running) {
+            return;
+        }
+
         $ignore = ['updated_at', 'created_at', 'hits', 'last_hit_at'];
         $hidden = static::$logHidden ?? [];
         $changes = [];

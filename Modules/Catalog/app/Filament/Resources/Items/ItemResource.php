@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -41,6 +42,7 @@ use Modules\Catalog\Models\StorageLocation;
 use Modules\Catalog\Models\Supplier;
 use Modules\Catalog\Support\ItemAttributes;
 use Modules\Catalog\Support\ItemCode;
+use Modules\Catalog\Support\SmartInput;
 use Modules\Catalog\Support\Watermark;
 
 /**
@@ -132,79 +134,160 @@ class ItemResource extends Resource
         ];
     }
 
+    // ===== أجزاء الفورم (مشتركة بين شاشة التعديل والـ Wizard) =====
+
+    public static function basicsFields(): array
+    {
+        return [
+            Select::make('primary_category_id')->label('القسم')->required()->native(false)->searchable()
+                ->options(fn () => Category::treeOptions())
+                ->live()
+                ->afterStateUpdated(fn (Set $set) => $set('condition_id', null))
+                ->withHelp('catalog.item.category'),
+            Select::make('condition_id')->label('الحالة')->required()->native(false)
+                ->options(fn (Get $get) => ($c = Category::with('conditions')->find($get('primary_category_id')))
+                    ? $c->effectiveConditions()->pluck('name', 'id')->all() : [])
+                ->live()
+                ->helperText(fn (Get $get, ?Item $record) => $record ? 'الكود: ' . $record->code
+                    : (($get('primary_category_id') && $get('condition_id'))
+                        ? 'الكود هيبقى: ' . ItemCode::prefixFor((int) $get('primary_category_id'), (int) $get('condition_id')) . '-…'
+                        : null)),
+            Select::make('brand_id')->label('الماركة')->native(false)->searchable()
+                ->options(fn () => Brand::orderBy('sort_order')->pluck('name', 'id'))
+                ->createOptionForm([TextInput::make('name')->label('اسم الماركة')->required()->maxLength(100)])
+                ->createOptionUsing(fn (array $data) => Brand::create(['name' => $data['name'], 'is_visible' => true])->id)
+                ->live(),
+            Select::make('extraCategories')->label('يظهر كمان في')->relationship('extraCategories', 'name')
+                ->multiple()->native(false)->preload()
+                ->withHelp('catalog.item.extra_categories'),
+        ];
+    }
+
+    /** الكتابة الذكية (سطر واحد ← الخانات) — للكاوتش والجنوط حسب القسم الرئيسي */
+    public static function smartField(): TextInput
+    {
+        $root = fn (Get $get) => ($c = Category::find($get('primary_category_id')))
+            ? (collect($c->ancestors())->first() ?? $c)->key : null;
+
+        return TextInput::make('smart')->label('اكتب المقاس في سطر واحد ✨')
+            ->dehydrated(false)
+            ->visible(fn (Get $get) => in_array($root($get), ['tires', 'rims'], true))
+            ->placeholder(fn (Get $get) => $root($get) === 'tires' ? '205/55R16 91V' : '17x7.5 5x114.3 ET45 CB73.1')
+            ->live(onBlur: true)
+            ->afterStateUpdated(function (?string $state, Get $get, Set $set) use ($root) {
+                if (blank($state)) {
+                    return;
+                }
+                $values = $root($get) === 'tires' ? SmartInput::tire($state) : SmartInput::rim($state);
+                foreach ($values as $key => $value) {
+                    $set('attrs.' . $key, $value);
+                }
+                Notification::make()->title($values ? 'اتملى ' . count($values) . ' خانات — راجعهم' : 'مش قادر أقرا المقاس — اكتبه زي المثال')
+                    ->{$values ? 'success' : 'warning'}()->send();
+            })
+            ->columnSpanFull()
+            ->withHelp('catalog.item.smart');
+    }
+
+    public static function specsSchema(Get $get): array
+    {
+        $id = $get('primary_category_id') ? (int) $get('primary_category_id') : null;
+
+        return array_merge([static::smartField()], ItemAttributes::fields($id));
+    }
+
+    public static function nameFields(): array
+    {
+        return [
+            TextInput::make('title')->label('اسم الصنف')->required()->maxLength(200)
+                ->withHelp('catalog.item.title')
+                ->suffixAction(
+                    Action::make('suggestTitle')->icon('heroicon-o-sparkles')->tooltip('اقترح اسم من المواصفات')
+                        ->action(fn (Get $get, Set $set) => $set('title', static::suggestedTitle($get)))
+                ),
+            TextInput::make('summary')->label('وصف قصير (سطر)')->maxLength(500),
+            RichEditor::make('description')->label('الوصف')->toolbarButtons([
+                'bold', 'italic', 'underline', 'bulletList', 'orderedList', 'h2', 'h3', 'link', 'undo', 'redo',
+            ]),
+            TextInput::make('warranty')->label('الضمان')->maxLength(300)->placeholder('مثلًا: ضمان 6 شهور ضد عيوب الصناعة'),
+        ];
+    }
+
+    public static function suggestedTitle(Get $get): string
+    {
+        $brand = $get('brand_id') ? Brand::find($get('brand_id'))?->name : null;
+
+        return ItemAttributes::suggestTitle(
+            $get('primary_category_id') ? (int) $get('primary_category_id') : null,
+            $brand,
+            (array) $get('attrs'),
+        );
+    }
+
+    public static function mediaFields(): array
+    {
+        return [
+            SpatieMediaLibraryFileUpload::make('images')->label('الصور')->collection('images')
+                ->multiple()->reorderable()->image()->imageEditor()
+                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                ->maxFiles(fn () => Watermark::settings()?->max_images ?? 10)
+                ->maxSize(fn () => (Watermark::settings()?->max_image_mb ?? 5) * 1024)
+                ->panelLayout('grid')
+                ->withHelp('catalog.item.images'),
+            TextInput::make('video_url')->label('رابط فيديو (يوتيوب / تيك توك…)')->url()->maxLength(500),
+            SpatieMediaLibraryFileUpload::make('video')->label('أو ارفع فيديو MP4')->collection('video')
+                ->acceptedFileTypes(['video/mp4'])
+                ->maxSize(fn () => (Watermark::settings()?->max_video_mb ?? 10) * 1024),
+        ];
+    }
+
+    public static function saleFields(): array
+    {
+        return [
+            Select::make('sale_mode')->label('بيتباع')->native(false)->required()->default('single')
+                ->options(Item::saleModes())->live()
+                ->withHelp('catalog.item.sale_mode'),
+            TextInput::make('set_size')->label('عدد القطع في الطقم')->numeric()->minValue(1)->maxValue(10)
+                ->visible(fn (Get $get) => $get('sale_mode') === 'set_only')
+                ->required(fn (Get $get) => $get('sale_mode') === 'set_only'),
+        ];
+    }
+
+    public static function unitsRepeater(): Repeater
+    {
+        return Repeater::make('units')->relationship()->hiddenLabel()
+            ->schema([
+                TextInput::make('name')->label('الوحدة')->required()->maxLength(50),
+                TextInput::make('factor')->label('= كام قطعة')->numeric()->minValue(0.001)->required()->default(1)
+                    ->disabled(fn (Get $get) => (bool) $get('is_base'))->dehydrated(),
+                Toggle::make('sellable')->label('بيع')->default(true)->inline(false),
+                Toggle::make('purchasable')->label('شراء')->default(true)->inline(false),
+                Toggle::make('is_base')->label('أساسية')->disabled()->dehydrated()->inline(false),
+            ])
+            ->columns(5)
+            ->orderColumn('sort_order')
+            ->defaultItems(0)
+            ->addActionLabel('إضافة وحدة')
+            ->withHelp('catalog.item.units');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
             Group::make()->columnSpan(2)->schema([
-                Section::make('القسم والحالة')
-                    ->columns(2)
-                    ->schema([
-                        Select::make('primary_category_id')->label('القسم')->required()->native(false)->searchable()
-                            ->options(fn () => Category::treeOptions())
-                            ->live()
-                            ->afterStateUpdated(fn (Set $set) => $set('condition_id', null))
-                            ->withHelp('catalog.item.category'),
-                        Select::make('condition_id')->label('الحالة')->required()->native(false)
-                            ->options(fn (Get $get) => ($c = Category::with('conditions')->find($get('primary_category_id')))
-                                ? $c->effectiveConditions()->pluck('name', 'id')->all() : [])
-                            ->live()
-                            ->helperText(fn (Get $get, ?Item $record) => $record ? 'الكود: ' . $record->code
-                                : (($get('primary_category_id') && $get('condition_id'))
-                                    ? 'الكود هيبقى: ' . ItemCode::prefixFor((int) $get('primary_category_id'), (int) $get('condition_id')) . '-…'
-                                    : null)),
-                        Select::make('brand_id')->label('الماركة')->native(false)->searchable()
-                            ->options(fn () => Brand::orderBy('sort_order')->pluck('name', 'id'))
-                            ->createOptionForm([TextInput::make('name')->label('اسم الماركة')->required()->maxLength(100)])
-                            ->createOptionUsing(fn (array $data) => Brand::create(['name' => $data['name'], 'is_visible' => true])->id)
-                            ->live(),
-                        Select::make('extraCategories')->label('يظهر كمان في')->relationship('extraCategories', 'name')
-                            ->multiple()->native(false)->preload()
-                            ->withHelp('catalog.item.extra_categories'),
-                    ]),
+                Section::make('القسم والحالة')->columns(2)->schema(static::basicsFields()),
 
                 Section::make('المواصفات')
                     ->description(fn (Get $get) => $get('primary_category_id') ? null : 'اختار القسم الأول — الخانات بتظهر حسبه')
                     ->columns(2)
-                    ->schema(fn (Get $get) => ItemAttributes::fields($get('primary_category_id') ? (int) $get('primary_category_id') : null)),
+                    ->schema(fn (Get $get) => static::specsSchema($get)),
 
-                Section::make('الاسم والوصف')
-                    ->schema([
-                        TextInput::make('title')->label('اسم الصنف')->required()->maxLength(200)
-                            ->withHelp('catalog.item.title')
-                            ->suffixAction(
-                                Action::make('suggestTitle')->icon('heroicon-o-sparkles')->tooltip('اقترح اسم من المواصفات')
-                                    ->action(function (Get $get, Set $set) {
-                                        $brand = $get('brand_id') ? Brand::find($get('brand_id'))?->name : null;
-                                        $set('title', ItemAttributes::suggestTitle(
-                                            $get('primary_category_id') ? (int) $get('primary_category_id') : null,
-                                            $brand,
-                                            (array) $get('attrs'),
-                                        ));
-                                    })
-                            ),
-                        TextInput::make('summary')->label('وصف قصير (سطر)')->maxLength(500),
-                        RichEditor::make('description')->label('الوصف')->toolbarButtons([
-                            'bold', 'italic', 'underline', 'bulletList', 'orderedList', 'h2', 'h3', 'link', 'undo', 'redo',
-                        ]),
-                        TextInput::make('warranty')->label('الضمان')->maxLength(300)->placeholder('مثلًا: ضمان 6 شهور ضد عيوب الصناعة'),
-                    ]),
+                Section::make('الاسم والوصف')->schema(static::nameFields()),
 
                 Section::make('الصور والفيديو')
                     ->description(fn () => 'لحد ' . (Watermark::settings()?->max_images ?? 10) . ' صور · اسحب للترتيب (الأولى = الغلاف)'
                         . (Watermark::path() ? ' · العلامة المائية بتتحط لوحدها على صور الموقع' : ''))
-                    ->schema([
-                        SpatieMediaLibraryFileUpload::make('images')->label('الصور')->collection('images')
-                            ->multiple()->reorderable()->image()->imageEditor()
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->maxFiles(fn () => Watermark::settings()?->max_images ?? 10)
-                            ->maxSize(fn () => (Watermark::settings()?->max_image_mb ?? 5) * 1024)
-                            ->panelLayout('grid')
-                            ->withHelp('catalog.item.images'),
-                        TextInput::make('video_url')->label('رابط فيديو (يوتيوب / تيك توك…)')->url()->maxLength(500),
-                        SpatieMediaLibraryFileUpload::make('video')->label('أو ارفع فيديو MP4')->collection('video')
-                            ->acceptedFileTypes(['video/mp4'])
-                            ->maxSize(fn () => (Watermark::settings()?->max_video_mb ?? 10) * 1024),
-                    ]),
+                    ->schema(static::mediaFields()),
 
                 Section::make('التاجر والمخزون')
                     ->description('للصنف اللي مالوش نسخ — ولو ليه نسخ، كل نسخة ليها بياناتها في تاب "النسخ" تحت')
@@ -214,24 +297,8 @@ class ItemResource extends Resource
 
                 Section::make('الوحدات')
                     ->description('القطعة هي الأساسية والمخزون دايمًا بيها · ضيف وحدات تانية (طقم 20 = 20 قطعة)')
-                    ->collapsible()
-                    ->collapsed()
-                    ->schema([
-                        Repeater::make('units')->relationship()->hiddenLabel()
-                            ->schema([
-                                TextInput::make('name')->label('الوحدة')->required()->maxLength(50),
-                                TextInput::make('factor')->label('= كام قطعة')->numeric()->minValue(0.001)->required()->default(1)
-                                    ->disabled(fn (Get $get) => (bool) $get('is_base'))->dehydrated(),
-                                Toggle::make('sellable')->label('بيع')->default(true)->inline(false),
-                                Toggle::make('purchasable')->label('شراء')->default(true)->inline(false),
-                                Toggle::make('is_base')->label('أساسية')->disabled()->dehydrated()->inline(false),
-                            ])
-                            ->columns(5)
-                            ->orderColumn('sort_order')
-                            ->defaultItems(0)
-                            ->addActionLabel('إضافة وحدة')
-                            ->withHelp('catalog.item.units'),
-                    ]),
+                    ->collapsible()->collapsed()
+                    ->schema([static::unitsRepeater()]),
             ]),
 
             Group::make()->columnSpan(1)->schema([
@@ -242,21 +309,9 @@ class ItemResource extends Resource
                             ->withHelp('catalog.item.status'),
                         Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)'),
                     ]),
-                Section::make('طريقة البيع')
-                    ->schema([
-                        Select::make('sale_mode')->label('بيتباع')->native(false)->required()->default('single')
-                            ->options(Item::saleModes())->live()
-                            ->withHelp('catalog.item.sale_mode'),
-                        TextInput::make('set_size')->label('عدد القطع في الطقم')->numeric()->minValue(1)->maxValue(10)
-                            ->visible(fn (Get $get) => $get('sale_mode') === 'set_only')
-                            ->required(fn (Get $get) => $get('sale_mode') === 'set_only'),
-                    ]),
-                Section::make('داخلي')
-                    ->description('ما بيظهرش للعميل')
-                    ->collapsible()
-                    ->schema([
-                        Textarea::make('internal_notes')->label('ملاحظات داخلية')->rows(3),
-                    ]),
+                Section::make('طريقة البيع')->schema(static::saleFields()),
+                Section::make('داخلي')->description('ما بيظهرش للعميل')->collapsible()
+                    ->schema([Textarea::make('internal_notes')->label('ملاحظات داخلية')->rows(3)]),
             ]),
         ]);
     }

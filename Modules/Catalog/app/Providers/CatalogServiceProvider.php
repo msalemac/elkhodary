@@ -9,6 +9,8 @@ class CatalogServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->loadMigrationsFrom(dirname(__DIR__, 2) . '/database/migrations');
+        $base = dirname(__DIR__, 2);
+        $this->loadMigrationsFrom($base . '/database/migrations');
+        $this->loadViewsFrom($base . '/resources/views', 'catalog');   // view('catalog::…')
     }
 }

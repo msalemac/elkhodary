@@ -20,6 +20,7 @@ use Modules\System\Filament\Resources\Texts\Pages\EditText;
 use Modules\System\Filament\Resources\Texts\Pages\ListTexts;
 use Modules\System\Models\Text;
 use Modules\System\Support\Texts;
+use Modules\System\Support\Nav;
 
 /**
  * النصوص: أي نص في الموقع أو الإيميلات (t()) يتعدّل من هنا ويظهر فورًا.
@@ -38,17 +39,17 @@ class TextResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-language';
+        return Nav::icon('text-aa');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 8;
+        return 9;
     }
 
     public static function getModelLabel(): string

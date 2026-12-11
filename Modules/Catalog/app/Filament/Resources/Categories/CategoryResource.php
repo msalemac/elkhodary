@@ -26,6 +26,7 @@ use Modules\Catalog\Filament\Resources\Categories\RelationManagers\ConditionsRel
 use Modules\Catalog\Models\Category;
 use Modules\System\Filament\Forms\IconPicker;
 use Modules\System\Support\Icons;
+use Modules\System\Support\Nav;
 
 /** الأقسام: شجرة مفتوحة المستويات · الحالات والخصائص لكل قسم (تابات تحت فورم التعديل) */
 class CategoryResource extends Resource
@@ -41,12 +42,12 @@ class CategoryResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('catalog');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-squares-2x2';
+        return Nav::icon('tree-structure');
     }
 
     public static function getNavigationSort(): ?int

@@ -7,6 +7,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -17,6 +18,8 @@ use Modules\System\Console\SyncHelpCommand;
 use Modules\System\Console\SyncTextsCommand;
 use Modules\System\Support\Brand;
 use Modules\System\Support\Help;
+use Modules\System\Support\Nav;
+use Modules\System\Support\PanelTheme;
 use Modules\System\Support\Site;
 use Modules\System\Settings\GeneralSettings;
 use Modules\System\Settings\MailSettings;
@@ -65,6 +68,16 @@ class SystemServiceProvider extends ServiceProvider
 
         // ألوان اللوحة من الإعدادات ← المظهر (آخر الـ head، فبتكسب على ألوان الـ Panel)
         FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => Brand::panelStyle());
+
+        // 🧭 STEP 12a: مجموعات اللوحة (Nav) + الخط + طي القائمة مع كل طلب، وشكل اللوحة (CSS) آخر الـ head
+        Filament::serving(fn () => rescue(fn () => PanelTheme::apply(), report: true));
+        FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => PanelTheme::css());
+
+        // خطوات وأرقام موديول النظام في لوحة البداية
+        Nav::stat('system', fn () => auth()->user()?->can('ViewAny:User')
+            ? ['label' => 'مستخدمين مفعّلين', 'value' => User::where('is_active', true)->count(),
+                'url' => \Modules\System\Filament\Resources\Users\UserResource::getUrl()]
+            : null);
 
         // آخر دخول (من غير ما يتسجّل كتعديل ولا يغيّر updated_at)
         Event::listen(Login::class, function (Login $event): void {

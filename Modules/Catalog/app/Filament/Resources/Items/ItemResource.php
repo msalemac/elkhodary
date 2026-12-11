@@ -45,6 +45,7 @@ use Modules\Catalog\Support\ItemAttributes;
 use Modules\Catalog\Support\ItemCode;
 use Modules\Catalog\Support\SmartInput;
 use Modules\Catalog\Support\Watermark;
+use Modules\System\Support\Nav;
 
 /**
  * الأصناف: القسم والحالة ← المواصفات (من باني الخصائص) ← الاسم ← التاجر والمخزون ← الوحدات.
@@ -64,17 +65,17 @@ class ItemResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('items');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-cube';
+        return Nav::icon('package');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 0;
+        return 1;
     }
 
     public static function getModelLabel(): string

@@ -8,6 +8,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Modules\System\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use Spatie\Activitylog\Models\Activity;
+use Modules\System\Support\Nav;
 
 /**
  * سجل العمليات — للقراءة بس (مفيش إضافة ولا تعديل ولا حذف من اللوحة).
@@ -41,12 +42,17 @@ class ActivityLogResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'النظام';
+        return Nav::group('system');
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 4;
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-clock';
+        return Nav::icon('clock-counter-clockwise');
     }
 
     public static function getModelLabel(): string

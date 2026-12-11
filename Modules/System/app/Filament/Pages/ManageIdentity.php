@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\GeneralSettings;
+use Modules\System\Support\Nav;
 
 class ManageIdentity extends SettingsPage
 {
@@ -26,12 +27,12 @@ class ManageIdentity extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-identification';
+        return Nav::icon('identification-card');
     }
 
     public static function getNavigationSort(): ?int

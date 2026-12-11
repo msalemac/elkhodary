@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\SocialSettings;
+use Modules\System\Support\Nav;
 
 class ManageSocial extends SettingsPage
 {
@@ -27,17 +28,17 @@ class ManageSocial extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-share';
+        return Nav::icon('share-network');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 4;
     }
 
     public function getTitle(): string

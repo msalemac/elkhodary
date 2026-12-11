@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Modules\Catalog\Settings\MediaSettings;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
+use Modules\System\Support\Nav;
 
 /** الإعدادات ← الصور والعلامة المائية */
 class ManageMedia extends SettingsPage
@@ -29,17 +30,17 @@ class ManageMedia extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-photo';
+        return Nav::icon('image');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 10;
+        return 7;
     }
 
     public function getTitle(): string

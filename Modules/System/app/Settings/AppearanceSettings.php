@@ -46,6 +46,40 @@ class AppearanceSettings extends Settings
     /** لو فاضي ← © السنة + اسم الموقع */
     public ?string $copyright_text;
 
+    // ── شكل اللوحة (STEP 12a) — القيم الافتراضية في PanelTheme::DEFAULTS
+    public string $panel_font;
+
+    /** sm | md | lg | xl */
+    public string $panel_font_size;
+
+    /** sharp | medium | round */
+    public string $panel_radius;
+
+    /** none | soft | strong */
+    public string $panel_shadow;
+
+    /** tile | soft | plain */
+    public string $panel_icon_style;
+
+    /** وزن أيقونات اللوحة (Icons::WEIGHTS) */
+    public string $panel_icon_weight;
+
+    /** تصغير القائمة لأيقونات بس على الكمبيوتر */
+    public bool $panel_sidebar_collapsible;
+
+    /** لون كل مجموعة: ['items' => '#EA580C', …] — فاضي ← ألوان Nav الافتراضية */
+    public array $panel_group_colors;
+
+    // ── شكل الموقع (STEP 12a/12b)
+    /** sm | md | lg | xl */
+    public string $site_font_size;
+
+    /** sharp | medium | round */
+    public string $site_radius;
+
+    /** none | soft | strong */
+    public string $site_shadow;
+
     public static function fonts(): array
     {
         return [

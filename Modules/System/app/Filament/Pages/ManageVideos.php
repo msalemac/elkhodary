@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\VideoSettings;
+use Modules\System\Support\Nav;
 
 class ManageVideos extends SettingsPage
 {
@@ -29,17 +30,17 @@ class ManageVideos extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-film';
+        return Nav::icon('video');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 7;
+        return 8;
     }
 
     public function getTitle(): string

@@ -20,6 +20,7 @@ use Modules\Catalog\Filament\Resources\CatalogAttributes\Pages\CreateCatalogAttr
 use Modules\Catalog\Filament\Resources\CatalogAttributes\Pages\EditCatalogAttribute;
 use Modules\Catalog\Filament\Resources\CatalogAttributes\Pages\ListCatalogAttributes;
 use Modules\Catalog\Models\Attribute;
+use Modules\System\Support\Nav;
 
 /**
  * باني الخصائص: الخاصية نفسها (الاسم، النوع، الوحدة، الاختيارات، أماكن الظهور).
@@ -40,17 +41,17 @@ class CatalogAttributeResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('catalog');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-adjustments-horizontal';
+        return Nav::icon('sliders-horizontal');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 4;
+        return 2;
     }
 
     public static function getModelLabel(): string

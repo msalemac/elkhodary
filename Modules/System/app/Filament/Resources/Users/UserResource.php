@@ -25,6 +25,7 @@ use Modules\System\Filament\Resources\Users\Pages\EditUser;
 use Modules\System\Filament\Resources\Users\Pages\ListUsers;
 use Modules\System\Support\Roles;
 use Spatie\Permission\Models\Role;
+use Modules\System\Support\Nav;
 
 /**
  * المستخدمين.
@@ -47,12 +48,12 @@ class UserResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'النظام';
+        return Nav::group('system');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-users';
+        return Nav::icon('users-three');
     }
 
     public static function getNavigationSort(): ?int

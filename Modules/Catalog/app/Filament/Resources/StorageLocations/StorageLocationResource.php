@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\Filament\Resources\StorageLocations\Pages\ManageStorageLocations;
 use Modules\Catalog\Models\StorageLocation;
+use Modules\System\Support\Nav;
 
 /** أماكن التخزين (رفوف / مخازن) — داخلي، ما بيظهرش في الموقع */
 class StorageLocationResource extends Resource
@@ -26,12 +27,12 @@ class StorageLocationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('catalog');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-archive-box';
+        return Nav::icon('warehouse');
     }
 
     public static function getNavigationSort(): ?int

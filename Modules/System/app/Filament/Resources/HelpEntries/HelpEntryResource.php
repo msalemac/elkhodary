@@ -23,6 +23,7 @@ use Modules\System\Filament\Resources\HelpEntries\Pages\EditHelpEntry;
 use Modules\System\Filament\Resources\HelpEntries\Pages\ListHelpEntries;
 use Modules\System\Filament\Resources\HelpEntries\RelationManagers\VersionsRelationManager;
 use Modules\System\Models\HelpEntry;
+use Modules\System\Support\Nav;
 
 /**
  * الشروحات ⓘ: أي شرح يتعدّل من هنا ويظهر فورًا — ونسخة من القديم مع كل حفظ.
@@ -43,17 +44,17 @@ class HelpEntryResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('system');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-light-bulb';
+        return Nav::icon('question');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 9;
+        return 3;
     }
 
     public static function getModelLabel(): string

@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\Filament\Resources\Conditions\Pages\ManageConditions;
 use Modules\Catalog\Models\Condition;
+use Modules\System\Support\Nav;
 
 /** الحالات: جديد · استيراد · أستوكات · حديد … (الأساسية 🔒 ما تتمسحش) */
 class ConditionResource extends Resource
@@ -28,17 +29,17 @@ class ConditionResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('catalog');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-swatch';
+        return Nav::icon('seal-check');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 2;
+        return 4;
     }
 
     public static function getModelLabel(): string

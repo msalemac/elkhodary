@@ -17,6 +17,7 @@ use Modules\Content\Filament\Resources\MenuItems\Pages\ManageMenuItems;
 use Modules\Content\Models\MenuItem;
 use Modules\System\Filament\Forms\IconPicker;
 use Modules\System\Support\Icons;
+use Modules\System\Support\Nav;
 
 /**
  * القوائم: الهيدر والفوتر — عناصر بالترتيب (اسحب للترتيب).
@@ -35,17 +36,17 @@ class MenuItemResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'المحتوى';
+        return Nav::group('content');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-bars-3';
+        return Nav::icon('list-dashes');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 2;
+        return 3;
     }
 
     public static function getModelLabel(): string

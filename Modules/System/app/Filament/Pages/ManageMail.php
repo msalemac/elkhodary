@@ -15,6 +15,7 @@ use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Mail\SystemMessage;
 use Modules\System\Support\Brand;
 use Modules\System\Settings\MailSettings;
+use Modules\System\Support\Nav;
 
 class ManageMail extends SettingsPage
 {
@@ -30,17 +31,17 @@ class ManageMail extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-envelope';
+        return Nav::icon('envelope-simple');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 4;
+        return 5;
     }
 
     public function getTitle(): string

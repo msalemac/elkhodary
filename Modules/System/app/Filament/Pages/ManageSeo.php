@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Modules\System\Filament\Concerns\LogsSettingsChanges;
 use Modules\System\Settings\SeoSettings;
+use Modules\System\Support\Nav;
 
 class ManageSeo extends SettingsPage
 {
@@ -27,12 +28,12 @@ class ManageSeo extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الإعدادات';
+        return Nav::group('settings');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-magnifying-glass';
+        return Nav::icon('magnifying-glass');
     }
 
     public static function getNavigationSort(): ?int

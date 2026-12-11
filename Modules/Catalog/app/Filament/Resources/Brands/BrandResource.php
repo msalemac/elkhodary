@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\Filament\Resources\Brands\Pages\ManageBrands;
 use Modules\Catalog\Models\Brand;
+use Modules\System\Support\Nav;
 
 class BrandResource extends Resource
 {
@@ -29,12 +30,12 @@ class BrandResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('catalog');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-tag';
+        return Nav::icon('tag');
     }
 
     public static function getNavigationSort(): ?int

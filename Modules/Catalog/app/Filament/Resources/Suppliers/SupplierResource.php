@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\Filament\Resources\Suppliers\Pages\ManageSuppliers;
 use Modules\Catalog\Models\Supplier;
+use Modules\System\Support\Nav;
 
 /** 🔒 التجار — سري: الشاشة بصلاحية، وعمرهم ما بيظهروا في الموقع */
 class SupplierResource extends Resource
@@ -29,17 +30,17 @@ class SupplierResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('items');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-truck';
+        return Nav::icon('truck');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 6;
+        return 3;
     }
 
     public static function getModelLabel(): string

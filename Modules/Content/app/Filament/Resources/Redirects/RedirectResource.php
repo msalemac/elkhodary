@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Content\Filament\Resources\Redirects\Pages\ManageRedirects;
 use Modules\Content\Models\Redirect;
+use Modules\System\Support\Nav;
 
 /**
  * التحويلات: رابط قديم (مش موجود في الموقع) ← رابط جديد.
@@ -31,17 +32,17 @@ class RedirectResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'المحتوى';
+        return Nav::group('content');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-arrows-right-left';
+        return Nav::icon('arrows-left-right');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 4;
     }
 
     public static function getModelLabel(): string

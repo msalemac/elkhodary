@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Modules\System\Support\Demo;
+use Modules\System\Support\Nav;
 
 /** البيانات التجريبية — للمطوّر بس */
 class DemoData extends Page
@@ -27,17 +28,17 @@ class DemoData extends Page
 
     public static function getNavigationGroup(): ?string
     {
-        return 'النظام';
+        return Nav::group('system');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-beaker';
+        return Nav::icon('flask');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 9;
+        return 5;
     }
 
     public function getTitle(): string

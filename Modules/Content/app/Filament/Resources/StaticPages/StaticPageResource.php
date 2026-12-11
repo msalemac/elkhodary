@@ -22,6 +22,7 @@ use Modules\Content\Filament\Resources\StaticPages\Pages\CreateStaticPage;
 use Modules\Content\Filament\Resources\StaticPages\Pages\EditStaticPage;
 use Modules\Content\Filament\Resources\StaticPages\Pages\ListStaticPages;
 use Modules\Content\Models\Page;
+use Modules\System\Support\Nav;
 
 /** الصفحات الثابتة: من نحن، الضمان، الخصوصية… — الرابط: /{slug} */
 class StaticPageResource extends Resource
@@ -39,17 +40,17 @@ class StaticPageResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'المحتوى';
+        return Nav::group('content');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-document-text';
+        return Nav::icon('file-text');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 1;
+        return 2;
     }
 
     public static function getModelLabel(): string

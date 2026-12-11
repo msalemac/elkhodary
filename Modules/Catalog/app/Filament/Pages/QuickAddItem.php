@@ -11,6 +11,7 @@ use Filament\Schemas\Schema;
 use Modules\Catalog\Filament\Resources\Items\ItemResource;
 use Modules\Catalog\Models\Item;
 use Modules\Catalog\Support\ItemAttributes;
+use Modules\System\Support\Nav;
 
 /**
  * 📱 الإضافة السريعة (للموبايل في المخزن): القسم والحالة ← سطر المقاس ← الإجباري بس ← صور ← الكود والكمية.
@@ -35,17 +36,17 @@ class QuickAddItem extends Page
 
     public static function getNavigationGroup(): ?string
     {
-        return 'الكتالوج';
+        return Nav::group('items');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-device-phone-mobile';
+        return Nav::icon('lightning');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 0;
+        return 2;
     }
 
     public function getTitle(): string

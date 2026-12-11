@@ -44,10 +44,26 @@ class RolesSeeder extends Seeder
         ];
     }
 
+    /**
+     * صلاحيات "الخانات" (مش شاشات): مين يشوف الحاجات الحساسة جوه الشاشة.
+     * المطوّر بيعدّي الكل. التعديل بعدين من: إدارة الوصول ← الأدوار ← تاب "صلاحيات مخصصة".
+     */
+    public static function fieldPermissions(): array
+    {
+        return [
+            'field.supplier.view' => [Roles::MANAGER, Roles::DATA_ENTRY],   // التاجر وكود التاجر 🔒
+        ];
+    }
+
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $guard = config('auth.defaults.guard', 'web');
+
+        foreach (static::fieldPermissions() as $permission => $roles) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
+        }
+
         $all = Permission::where('guard_name', $guard)->pluck('name');
 
         foreach (static::defaults() as $roleName => $rule) {
@@ -62,6 +78,12 @@ class RolesSeeder extends Seeder
 
                 return $included && ! $excluded && ! $denied;
             });
+
+            // صلاحيات الخانات المتحددة للدور ده
+            $wanted = $wanted->merge(collect(static::fieldPermissions())
+                ->filter(fn ($roles) => in_array($roleName, $roles, true))->keys())->unique();
+            $wanted = $wanted->reject(fn ($p) => str_starts_with($p, 'field.')
+                && ! in_array($roleName, static::fieldPermissions()[$p] ?? [], true));
 
             $missing = $wanted->diff($role->permissions()->pluck('name'));
             if ($missing->isNotEmpty()) {

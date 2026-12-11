@@ -124,9 +124,13 @@ final class Demo
         self::$running = true;
         try {
             foreach (DB::table('demo_records')->where('kind', 'model')->orderByDesc('id')->cursor() as $row) {
-                $model = class_exists($row->record_type) ? $row->record_type::query()->find($row->record_id) : null;
+                $class = $row->record_type;
+                $soft = class_exists($class) && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($class), true);
+                $model = class_exists($class)
+                    ? ($soft ? $class::withTrashed()->find($row->record_id) : $class::query()->find($row->record_id))
+                    : null;
                 if ($model) {
-                    $model->delete();
+                    $soft ? $model->forceDelete() : $model->delete();   // التجريبي بيتشال نهائي
                     $deleted++;
                 } else {
                     $missing++;

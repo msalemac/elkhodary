@@ -264,13 +264,13 @@ class ItemResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['category', 'condition', 'brand'])
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['category', 'condition', 'brand'])
                 ->withCount('variants')->withSum('variants', 'stock_qty'))
             ->columns([
                 SpatieMediaLibraryImageColumn::make('images')->label('')->collection('images')->conversion('thumb')
                     ->limit(1)->square()->size(48)->defaultImageUrl(null),
                 TextColumn::make('code')->label('الكود')->weight('bold')->copyable()->sortable()
-                    ->searchable(query: fn (Builder $q, string $search) => $q->where(fn (Builder $w) => $w
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn (Builder $w) => $w
                         ->where('code', 'like', "%{$search}%")
                         ->orWhereHas('variants', fn (Builder $v) => $v->where('sku', 'like', "%{$search}%")
                             ->orWhere('supplier_code', 'like', "%{$search}%")))),
@@ -290,10 +290,10 @@ class ItemResource extends Resource
             ->filters([
                 SelectFilter::make('category')->label('القسم')
                     ->options(fn () => Category::treeOptions())
-                    ->query(function (Builder $q, array $data) {
+                    ->query(function (Builder $query, array $data) {
                         $c = $data['value'] ? Category::find($data['value']) : null;
 
-                        return $c ? $q->whereIn('primary_category_id', array_merge([$c->id], $c->descendantIds())) : $q;
+                        return $c ? $query->whereIn('primary_category_id', array_merge([$c->id], $c->descendantIds())) : $query;
                     }),
                 SelectFilter::make('condition_id')->label('الحالة')->relationship('condition', 'name'),
                 SelectFilter::make('brand_id')->label('الماركة')->relationship('brand', 'name')->searchable(),

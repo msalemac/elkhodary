@@ -134,7 +134,7 @@ class HelpEntryResource extends Resource
                 SelectFilter::make('area')->label('فين')->options(HelpEntry::areas()),
                 SelectFilter::make('group')->label('المجموعة')
                     ->options(['page' => 'الصفحات', 'attr' => 'الخصائص (جنوط/كاوتش…)', 'catalog' => 'الكتالوج', 'system' => 'النظام', 'content' => 'المحتوى'])
-                    ->query(fn (Builder $q, array $data) => $data['value'] ? $q->where('key', 'like', $data['value'] . '.%') : $q),
+                    ->query(fn (Builder $query, array $data) => $data['value'] ? $query->where('key', 'like', $data['value'] . '.%') : $query),
                 TernaryFilter::make('in_code')->label('مستخدم في الكود'),
             ])
             ->recordActions([

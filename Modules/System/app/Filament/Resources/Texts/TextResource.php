@@ -104,7 +104,7 @@ class TextResource extends Resource
                     ->state(fn (Text $record) => $record->effective())
                     ->limit(80)->wrap()
                     ->searchable(query: fn (Builder $query, string $search) => $query
-                        ->where(fn (Builder $q) => $q->where('value', 'like', "%{$search}%")->orWhere('default', 'like', "%{$search}%"))),
+                        ->where(fn (Builder $query) => $query->where('value', 'like', "%{$search}%")->orWhere('default', 'like', "%{$search}%"))),
                 IconColumn::make('modified')->label('معدّل')
                     ->state(fn (Text $record) => filled($record->value))->boolean()
                     ->trueIcon('heroicon-o-pencil-square')->falseIcon('heroicon-o-minus')
@@ -118,8 +118,8 @@ class TextResource extends Resource
                         ->map(fn ($g) => Texts::groups()[$g] ?? $g)->all()),
                 TernaryFilter::make('modified')->label('معدّل')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('value')->where('value', '!=', ''),
-                        false: fn (Builder $q) => $q->where(fn ($w) => $w->whereNull('value')->orWhere('value', '')),
+                        true: fn (Builder $query) => $query->whereNotNull('value')->where('value', '!=', ''),
+                        false: fn (Builder $query) => $query->where(fn ($w) => $w->whereNull('value')->orWhere('value', '')),
                     ),
             ])
             ->recordActions([

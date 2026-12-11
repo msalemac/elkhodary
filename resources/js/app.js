@@ -34,3 +34,33 @@ document.addEventListener('click', (e) => {
         body.hidden = !body.hidden;
     }
 });
+
+// 🔎 البحث بالمقاس في الرئيسية (بلوك الواجهة): تابات + الرسالة بتتبعت على واتساب بالمقاس
+// (لما صفحات الكتالوج تخلص، نفس الفورم هيروح لنتايج البحث)
+document.querySelectorAll('[data-size-search]').forEach((form) => {
+    const tabs = form.querySelectorAll('[data-search-tab]');
+    const panels = form.querySelectorAll('[data-search-panel]');
+    let active = tabs[0]?.dataset.searchTab;
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            active = tab.dataset.searchTab;
+            tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+            panels.forEach((p) => { p.hidden = p.dataset.searchPanel !== active; });
+        });
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const panel = form.querySelector(`[data-search-panel="${active}"]`);
+        if (!panel) return;
+        const values = {};
+        panel.querySelectorAll('select, input:not([type=hidden])').forEach((f) => { values[f.name] = f.value.trim(); });
+        const required = panel.querySelector('input[required]');
+        if (required && !required.value.trim()) { required.focus(); return; }
+        const template = panel.querySelector('input[name=msg]')?.value || '';
+        const text = template.replace(/\{(\w)\}/g, (_, k) => values[k] || '').replace(/\s{2,}/g, ' ').trim();
+        const url = `${form.dataset.wa}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener');
+    });
+});

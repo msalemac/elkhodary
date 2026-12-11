@@ -3,6 +3,7 @@
 namespace Modules\Content\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Content\Models\HomeBlock;
 use Modules\Content\Models\MenuItem;
 use Modules\Content\Models\Page;
 use Modules\Content\Models\Redirect;
@@ -37,6 +38,18 @@ class DemoSeeder extends Seeder
                     'page_id' => $page->id, 'is_visible' => true, 'sort' => ++$sort,
                 ]);
             }
+        }
+
+        // بلوك بانر تجريبي في الرئيسية (بعد الأصناف المميزة لو موجودة)
+        if (! HomeBlock::where('type', 'banner')->exists()) {
+            $after = (int) (HomeBlock::where('type', 'featured')->value('sort') ?? HomeBlock::max('sort'));
+            HomeBlock::where('sort', '>', $after)->increment('sort');
+            Demo::create(HomeBlock::class, [
+                'type' => 'banner', 'title' => 'عرض تجريبي: ضبط زوايا مع أي طقم كاوتش',
+                'subtitle' => 'ده بلوك تجريبي — بيتمسح مع "مسح البيانات التجريبية".',
+                'background' => 'brand', 'settings' => ['icon' => 'steering-wheel', 'button_label' => 'احجز على واتساب'],
+                'is_active' => true, 'sort' => $after + 1,
+            ]);
         }
 
         Demo::firstOrCreate(Redirect::class, ['from_path' => '/offers-2025'], ['to_url' => '/', 'status_code' => 301, 'is_active' => true]);

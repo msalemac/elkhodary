@@ -112,6 +112,18 @@ final class Site
                 'footer_hours' => (bool) ($a?->footer_show_hours ?? true),
                 'footer_map' => (bool) ($a?->footer_show_map ?? false),
                 'copyright' => $a?->copyright_text,
+                // STEP 12b: الحجم والحواف والظلال (المظهر ← الموقع) ← متغيرات CSS في layouts.site
+                'font_size' => ['sm' => 15, 'md' => 16, 'lg' => 17, 'xl' => 18][$a?->site_font_size ?? 'md'] ?? 16,
+                'radius' => match ($a?->site_radius ?? 'medium') {
+                    'sharp' => ['.375rem', '.5rem'],
+                    'round' => ['1.25rem', '2rem'],
+                    default => ['.875rem', '1.5rem'],
+                },
+                'shadow' => match ($a?->site_shadow ?? 'soft') {
+                    'none' => ['none', 'none'],
+                    'strong' => ['0 10px 24px rgb(11 16 32 / .12)', '0 24px 50px rgb(11 16 32 / .18)'],
+                    default => ['0 4px 14px rgb(11 16 32 / .06)', '0 14px 34px rgb(11 16 32 / .10)'],
+                },
             ],
 
             'contact' => [
@@ -141,6 +153,17 @@ final class Site
             'indexable' => app()->isProduction() && (bool) ($s?->indexing_enabled ?? false),
             'og_image' => self::url($s?->og_image) ?: $logo,
         ];
+    }
+
+    /** رابط واتساب (أول رقم ظاهر) برسالة جاهزة — لو مفيش رقم ← null */
+    public static function whatsapp(?string $text = null): ?string
+    {
+        $wa = self::data()['contact']['whatsapp'][0] ?? null;
+        if (! $wa) {
+            return null;
+        }
+
+        return 'https://wa.me/' . preg_replace('/\D/', '', $wa['number']) . ($text ? '?text=' . rawurlencode($text) : '');
     }
 
     /** مواعيد العمل بالترتيب + النهارده + مفتوح دلوقتي؟ */

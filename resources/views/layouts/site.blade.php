@@ -38,7 +38,12 @@
             --brand-primary: {{ $look['primary'] }};
             --brand-secondary: {{ $look['secondary'] }};
             --site-font: '{{ $look['font_family'] }}';
+            --site-r: {{ $look['radius'][0] ?? '.875rem' }};
+            --site-rl: {{ $look['radius'][1] ?? '1.5rem' }};
+            --site-shadow: {{ $look['shadow'][0] ?? 'none' }};
+            --site-shadow-lg: {{ $look['shadow'][1] ?? 'none' }};
         }
+        html { font-size: {{ $look['font_size'] ?? 16 }}px; }
     </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

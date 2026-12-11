@@ -39,7 +39,7 @@ class TextResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('settings');
+        return Nav::group('appearance');
     }
 
     public static function getNavigationIcon(): ?string
@@ -49,7 +49,7 @@ class TextResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 9;
+        return 3;
     }
 
     public static function getModelLabel(): string

@@ -2,6 +2,7 @@
 
 namespace Modules\System\Support;
 
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\FontProviders\GoogleFontProvider;
 use Modules\System\Settings\AppearanceSettings;
@@ -69,7 +70,15 @@ final class PanelTheme
 
         $panel->navigationGroups(Nav::filamentGroups())
             ->collapsibleNavigationGroups(true)
-            ->sidebarCollapsibleOnDesktop((bool) self::theme()['panel_sidebar_collapsible']);
+            ->sidebarCollapsibleOnDesktop((bool) self::theme()['panel_sidebar_collapsible'])
+            // 🔔 STEP 13: جرس الإشعارات (المراجعة والرجوع والنشر…) — بيتحدّث كل 30 ثانية
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            // 🧭 الجولة التعريفية من قائمة المستخدم
+            ->userMenuItems([
+                'tour' => Action::make('tour')->label('الجولة التعريفية')->icon('heroicon-o-map')
+                    ->url(fn () => Filament::getUrl() . '?tour=1'),
+            ]);
 
         $font = AppearanceSettings::fonts()[self::theme()['panel_font']] ?? null;
         if ($font) {

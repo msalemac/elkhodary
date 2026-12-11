@@ -36,7 +36,7 @@ class MenuItemResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('content');
+        return Nav::group('appearance');
     }
 
     public static function getNavigationIcon(): ?string
@@ -46,7 +46,7 @@ class MenuItemResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 4;
     }
 
     public static function getModelLabel(): string

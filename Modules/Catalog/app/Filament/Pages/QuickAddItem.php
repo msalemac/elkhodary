@@ -36,7 +36,7 @@ class QuickAddItem extends Page
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('items');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string

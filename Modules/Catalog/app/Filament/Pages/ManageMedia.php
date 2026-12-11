@@ -30,7 +30,7 @@ class ManageMedia extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('settings');
+        return Nav::group('appearance');
     }
 
     public static function getNavigationIcon(): ?string
@@ -40,7 +40,7 @@ class ManageMedia extends SettingsPage
 
     public static function getNavigationSort(): ?int
     {
-        return 7;
+        return 5;
     }
 
     public function getTitle(): string

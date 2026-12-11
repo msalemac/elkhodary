@@ -4,11 +4,12 @@ namespace Modules\Catalog\Filament\Resources\Items\Pages;
 
 use Modules\Catalog\Filament\Resources\Items\ItemResource;
 use Modules\Catalog\Models\Item;
+use Modules\Catalog\Support\Inspection;
 use Modules\Catalog\Support\ItemAttributes;
 
 /**
  * المشترك بين الإضافة والتعديل: الخانات اللي مش في جدول items
- * (attrs = المواصفات · dv = النسخة الافتراضية) بتتشال من البيانات وتتحفظ بعد الصنف.
+ * (attrs = المواصفات · dv = النسخة الافتراضية · insp = تقرير الفحص) بتتشال من البيانات وتتحفظ بعد الصنف.
  */
 trait SavesItemExtras
 {
@@ -16,11 +17,14 @@ trait SavesItemExtras
 
     protected array $extraVariant = [];
 
+    protected array $extraInspection = [];
+
     protected function pullExtras(array $data): array
     {
         $this->extraAttrs = (array) ($data['attrs'] ?? []);
         $this->extraVariant = (array) ($data['dv'] ?? []);
-        unset($data['attrs'], $data['dv']);
+        $this->extraInspection = (array) ($data['insp'] ?? []);
+        unset($data['attrs'], $data['dv'], $data['insp']);
 
         // الاسم فاضي؟ ← المقترح من المواصفات
         if (blank($data['title'] ?? null)) {
@@ -33,6 +37,7 @@ trait SavesItemExtras
     protected function saveExtras(Item $item): void
     {
         ItemAttributes::save($item, $this->extraAttrs);
+        Inspection::save($item, $this->extraInspection);
 
         if (! $item->has_variants && $this->extraVariant) {
             $variant = $item->ensureDefaultVariant();

@@ -41,7 +41,7 @@ class CatalogAttributeResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('catalog');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string
@@ -51,7 +51,7 @@ class CatalogAttributeResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 2;
+        return 6;
     }
 
     public static function getModelLabel(): string

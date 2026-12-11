@@ -41,7 +41,7 @@ class ManageMail extends SettingsPage
 
     public static function getNavigationSort(): ?int
     {
-        return 5;
+        return 2;
     }
 
     public function getTitle(): string

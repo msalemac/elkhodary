@@ -30,7 +30,7 @@ class BrandResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('catalog');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string
@@ -40,7 +40,7 @@ class BrandResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 5;
     }
 
     public static function getModelLabel(): string

@@ -190,6 +190,12 @@ class Item extends Model implements HasMedia
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** 📋 تقرير الفحص (STEP 13) — اختياري */
+    public function inspection(): HasOne
+    {
+        return $this->hasOne(ItemInspection::class);
+    }
+
     public function variants(): HasMany
     {
         return $this->hasMany(ItemVariant::class)->orderBy('sort_order')->orderBy('id');

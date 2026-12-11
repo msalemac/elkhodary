@@ -40,7 +40,7 @@ class ManageContact extends SettingsPage
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 1;
     }
 
     public function getTitle(): string

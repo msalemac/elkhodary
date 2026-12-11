@@ -6,6 +6,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Catalog\Filament\Resources\Items\ItemResource;
+use Modules\Catalog\Support\Inspection;
 use Modules\Catalog\Support\ItemAttributes;
 
 class EditItem extends EditRecord
@@ -22,6 +23,7 @@ class EditItem extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data['attrs'] = ItemAttributes::load($this->record);
+        $data['insp'] = Inspection::load($this->record);
 
         $dv = $this->record->defaultVariant;
         if ($dv) {

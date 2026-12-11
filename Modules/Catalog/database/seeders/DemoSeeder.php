@@ -8,8 +8,10 @@ use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Condition;
 use Modules\Catalog\Models\Item;
+use Modules\Catalog\Models\ItemInspection;
 use Modules\Catalog\Models\StorageLocation;
 use Modules\Catalog\Models\Supplier;
+use Modules\Catalog\Support\Inspection;
 use Modules\Catalog\Support\ItemAttributes;
 use Modules\Catalog\Support\VariantGenerator;
 use Modules\System\Support\Demo;
@@ -145,6 +147,18 @@ class DemoSeeder extends Seeder
         rescue(fn () => $item->addMedia($path)->usingName($item->code)->toMediaCollection('images'), report: false);
     }
 
+    /** تقرير فحص تجريبي (بيتمسح مع الصنف — cascade) */
+    private function inspect(?Item $item, array $data, array $treads = []): void
+    {
+        if (! $item) {
+            return;
+        }
+        $insp = ItemInspection::create($data + ['item_id' => $item->id, 'skipped' => false]);
+        foreach ($treads as $i => $mm) {
+            $insp->wheels()->create(['position' => $i + 1, 'tread_mm' => $mm, 'tread_pct' => Inspection::pct($mm), 'tread_pct_is_manual' => false]);
+        }
+    }
+
     private function items(): void
     {
         $sup = [];
@@ -160,10 +174,28 @@ class DemoSeeder extends Seeder
             ['OZ Racing', 18, 8, '5x112', 35, 66.6, 'أسود مطفي', 'DEMO-R102'],
             ['Enkei', 16, 7, '4x100', 40, 56.1, 'جن ميتال', 'DEMO-R103'],
         ] as [$brand, $d, $w, $pcd, $et, $cb, $color, $code]) {
-            $this->item($stock, 'stock', $brand,
+            $rim = $this->item($stock, 'stock', $brand,
                 ['rim_diameter' => $d, 'rim_width' => $w, 'pcd' => $pcd, 'offset' => $et, 'center_bore' => $cb, 'color' => $color, 'material' => 'ألومنيوم'],
                 ['sale_mode' => 'set_only', 'set_size' => 4, 'warranty' => 'مفحوص — بتقرير فحص'],
                 ['supplier_id' => $sup[0]->id, 'supplier_code' => $code, 'stock_qty' => 4, 'storage_location_id' => $loc('A-01')]);
+            // 📋 تقرير فحص تجريبي (بنود حرة)
+            $this->inspect($rim, ['overall_grade' => 'جيد جدًا', 'checks' => [
+                ['label' => 'الاستدارة', 'value' => 'سليمة'], ['label' => 'اللحام', 'value' => 'من غير لحام'],
+                ['label' => 'الوش والدهان', 'value' => 'خدش خفيف في فردة واحدة'],
+            ]]);
+        }
+
+        // كاوتش استيراد بتقرير فحص (DOT + المداس لكل فردة)
+        foreach ([
+            ['Continental', 205, 55, 16, 'DEMO-T401', 35, 2023, [6.4, 6.4, 6.0, 6.0], 'ممتاز', []],
+            ['Pirelli', 225, 45, 17, 'DEMO-T402', 18, 2022, [5.6, 5.6, 5.4, 5.4], 'جيد جدًا', ['رقعة من جوه']],
+        ] as [$brand, $w, $r, $d, $code, $week, $year, $treads, $grade, $repairs]) {
+            $tire = $this->item($this->cat('tires', 'استيراد'), 'import', $brand,
+                ['tire_width' => $w, 'tire_ratio' => $r, 'tire_diameter' => $d, 'made_in' => 'ألمانيا'],
+                ['sale_mode' => 'set_only', 'set_size' => 4],
+                ['supplier_id' => $sup[1]->id, 'supplier_code' => $code, 'stock_qty' => 4, 'storage_location_id' => $loc('B-02')]);
+            $this->inspect($tire, ['dot_week' => $week, 'dot_year' => $year, 'overall_grade' => $grade, 'repairs' => $repairs,
+                'notes' => 'من غير تشققات · من غير انتفاخ'], $treads);
         }
 
         // جنوط استيراد

@@ -27,7 +27,7 @@ class ManageIdentity extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('settings');
+        return Nav::group('appearance');
     }
 
     public static function getNavigationIcon(): ?string
@@ -37,7 +37,7 @@ class ManageIdentity extends SettingsPage
 
     public static function getNavigationSort(): ?int
     {
-        return 1;
+        return 2;
     }
 
     public function getTitle(): string

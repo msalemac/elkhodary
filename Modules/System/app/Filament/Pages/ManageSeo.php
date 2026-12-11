@@ -28,7 +28,7 @@ class ManageSeo extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('settings');
+        return Nav::group('seo');
     }
 
     public static function getNavigationIcon(): ?string
@@ -38,7 +38,7 @@ class ManageSeo extends SettingsPage
 
     public static function getNavigationSort(): ?int
     {
-        return 6;
+        return 1;
     }
 
     public function getTitle(): string

@@ -21,6 +21,7 @@ use Modules\System\Support\Help;
 use Modules\System\Support\Nav;
 use Modules\System\Support\PanelTheme;
 use Modules\System\Support\Site;
+use Modules\System\Support\Tour;
 use Modules\System\Settings\GeneralSettings;
 use Modules\System\Settings\MailSettings;
 use Symfony\Component\Mime\Address;
@@ -79,6 +80,8 @@ class SystemServiceProvider extends ServiceProvider
                 'url' => \Modules\System\Filament\Resources\Users\UserResource::getUrl()]
             : null);
 
+        $this->registerTour();
+
         // آخر دخول (من غير ما يتسجّل كتعديل ولا يغيّر updated_at)
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {
@@ -126,5 +129,20 @@ class SystemServiceProvider extends ServiceProvider
                 $message->replyTo($mail->reply_to);
             }
         });
+    }
+
+    /** 🧭 خطوات الجولة التعريفية العامة (STEP 13) — النصوص في help/ar.php (tour.*) وتتعدّل من مركز الشروحات */
+    private function registerTour(): void
+    {
+        $page = fn (string $class) => fn () => $class::canAccess() ? $class::getUrl() : null;
+        $resource = fn (string $class) => fn () => $class::canViewAny() ? $class::getUrl() : null;
+
+        Tour::step('tour.welcome', null, null, 10);
+        Tour::step('tour.training', null, ['data_entry', 'manager'], 70);
+        Tour::step('tour.help', null, null, 80);
+        Tour::step('tour.bell', null, null, 85);
+        Tour::step('tour.users', $resource(\Modules\System\Filament\Resources\Users\UserResource::class), ['manager'], 90);
+        Tour::step('tour.appearance', $page(\Modules\System\Filament\Pages\ManageAppearance::class), ['manager'], 95);
+        Tour::step('tour.done', null, null, 99);
     }
 }

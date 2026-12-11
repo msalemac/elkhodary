@@ -9,43 +9,52 @@ use Modules\System\Settings\AppearanceSettings;
 /**
  * 🧭 مجموعات اللوحة — مكان واحد لكل المجموعات (الاسم، اللون، الأيقونة، الترتيب، الوصف).
  *
- * أي شاشة:   getNavigationGroup() ← return Nav::group('items');
+ * أي شاشة:   getNavigationGroup() ← return Nav::group('gallery');
  *            getNavigationIcon()  ← return Nav::icon('package');     (اسم Phosphor)
  *
  * موديول جديد بمجموعة جديدة (في الـ ServiceProvider بتاعه):
- *   Nav::register('inventory', ['label' => 'المخزون', 'color' => '#16A34A', 'icon' => 'warehouse', 'sort' => 25,
+ *   Nav::register('stock', ['label' => 'المخازن والأسعار', 'color' => '#CA8A04', 'icon' => 'warehouse', 'sort' => 30,
  *                                'desc' => 'الكميات والحركات والجرد']);
  *   ← بتظهر في القائمة بلونها، وكارت في الرئيسية، وخانة لونها في الإعدادات ← المظهر، لوحدها.
  *
- * أرقام الرئيسية:   Nav::stat('items', fn () => ['label' => '…', 'value' => 12, 'color' => 'warning', 'url' => '…']);
- * خطوات الإعداد:    Nav::step('catalog', 'الأقسام', fn () => Category::exists(), url);
+ * أرقام الرئيسية:   Nav::stat('gallery', fn () => ['label' => '…', 'value' => 12, 'color' => 'warning', 'url' => '…']);
+ * خطوات الإعداد:    Nav::step('gallery', 'الأقسام', fn () => Category::exists(), url);
  */
 final class Nav
 {
     /** المجموعات الأساسية — الترتيب: الشغل اليومي فوق، والإعدادات والنظام تحت ومقفولين */
     private static array $groups = [
-        'items' => [
-            'label' => 'الأصناف', 'color' => '#EA580C', 'icon' => 'package', 'sort' => 10,
-            'desc' => 'إدخال ومراجعة ونشر الكاوتش والجنوط والإكسسوارات.',
+        // نفس مجموعات الخطة (الملف 04 §6) — المجموعات اللي لسه موديولاتها ما اتعملتش (المخازن والأسعار، العملاء،
+        // الخدمات، التقارير) بتتسجّل من موديولاتها بـ Nav::register() لما تتعمل.
+        'gallery' => [
+            'label' => 'المعرض', 'color' => '#EA580C', 'icon' => 'package', 'sort' => 10,
+            'desc' => 'الأصناف والإضافة السريعة، والأقسام والحالات والماركات والخصائص.',
         ],
-        'catalog' => [
-            'label' => 'إعدادات الكتالوج', 'color' => '#2563EB', 'icon' => 'tree-structure', 'sort' => 20,
-            'numbered' => true, 'collapsed' => false,
-            'desc' => 'بتتظبط مرة بالترتيب، وبعدها الإدخال يبقى أسرع.',
+        'purchasing' => [
+            'label' => 'المشتريات', 'color' => '#16A34A', 'icon' => 'truck', 'sort' => 20,
+            'desc' => 'التجار (وفواتير الشراء في المرحلة 3).',
         ],
         'content' => [
-            'label' => 'محتوى الموقع', 'color' => '#0D9488', 'icon' => 'browsers', 'sort' => 30,
-            'desc' => 'الرئيسية والصفحات والقوائم والروابط اللي العميل بيشوفها.',
+            'label' => 'المحتوى', 'color' => '#0D9488', 'icon' => 'browsers', 'sort' => 50,
+            'desc' => 'الرئيسية والصفحات والفيديوهات والسوشيال.',
+        ],
+        'appearance' => [
+            'label' => 'المظهر', 'color' => '#DB2777', 'icon' => 'palette', 'sort' => 60,
+            'desc' => 'الشكل والهوية والنصوص والقوائم والعلامة المائية.',
+        ],
+        'seo' => [
+            'label' => 'السيو', 'color' => '#0891B2', 'icon' => 'magnifying-glass', 'sort' => 70, 'collapsed' => true,
+            'desc' => 'إعدادات السيو والتتبع والتحويلات.',
         ],
         'settings' => [
-            'label' => 'الإعدادات', 'color' => '#7C3AED', 'icon' => 'palette', 'sort' => 40, 'collapsed' => true,
-            'desc' => 'الهوية والمظهر والتواصل والبريد والسيو والصور.',
+            'label' => 'الإعدادات', 'color' => '#7C3AED', 'icon' => 'gear-six', 'sort' => 90, 'collapsed' => true,
+            'desc' => 'التواصل والمواعيد والبريد.',
         ],
         'system' => [
-            'label' => 'النظام', 'color' => '#475569', 'icon' => 'shield-check', 'sort' => 50, 'collapsed' => true,
+            'label' => 'النظام', 'color' => '#475569', 'icon' => 'shield-check', 'sort' => 100, 'collapsed' => true,
             // مجموعة Shield (الأدوار) اسمها جاي من الحزمة ← بتاخد نفس اللون وتتحط بعد النظام
             'aliases' => ['إدارة الوصول'],
-            'desc' => 'المستخدمين والصلاحيات والمساعدة والسجل.',
+            'desc' => 'المستخدمين والصلاحيات والشروحات والسجل والبيانات التجريبية.',
         ],
     ];
 

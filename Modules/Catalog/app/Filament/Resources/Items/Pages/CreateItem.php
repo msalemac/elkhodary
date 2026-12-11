@@ -18,6 +18,7 @@ use Modules\Catalog\Models\Brand;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Condition;
 use Modules\Catalog\Models\Item;
+use Modules\Catalog\Support\Inspection;
 use Modules\Catalog\Support\ItemAttributes;
 use Modules\Catalog\Support\ItemCode;
 
@@ -54,6 +55,13 @@ class CreateItem extends CreateRecord
                         $set('title', ItemResource::suggestedTitle($get));
                     }
                 }),
+
+            // 📋 الفحص (STEP 13): بيظهر بس لو حالة الصنف فيها "تقرير فحص" — وممكن يتخطّى
+            Step::make('الفحص')
+                ->icon('heroicon-o-clipboard-document-check')
+                ->description('اختياري')
+                ->visible(fn (Get $get) => Inspection::appliesTo($get('condition_id')))
+                ->schema(Inspection::fields()),
 
             Step::make('الصور')
                 ->icon('heroicon-o-photo')
@@ -128,6 +136,20 @@ class CreateItem extends CreateRecord
         $rows['طريقة البيع'] = Item::saleModes()[$get('sale_mode')] ?? null;
         if ($get('sale_mode') === 'set_only') {
             $rows['عدد القطع في الطقم'] = $get('set_size');
+        }
+        if (Inspection::appliesTo($get('condition_id'))) {
+            $insp = (array) $get('insp');
+            if (! empty($insp['skipped'])) {
+                $rows['الفحص'] = 'من غير فحص';
+            } else {
+                $dot = Inspection::parseDot($insp['dot'] ?? null);
+                $pcts = array_filter(array_map(fn ($w) => $w['tread_pct'] ?? null, (array) ($insp['wheels'] ?? [])), fn ($v) => $v !== null && $v !== '');
+                $rows['الفحص'] = implode(' · ', array_filter([
+                    $dot ? 'إنتاج ' . $dot[1] : null,
+                    $pcts ? 'المداس من ' . min($pcts) . '%' : null,
+                    $insp['overall_grade'] ?? null,
+                ])) ?: '⚠ لسه ما اتكتبش';
+            }
         }
         $images = (array) $get('images');
         $rows['الصور'] = $images ? count($images) . ' صورة' : 'من غير صور';

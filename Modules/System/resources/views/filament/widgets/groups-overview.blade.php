@@ -45,7 +45,9 @@
             @if ($actions)
                 <div class="elk-dash-actions">
                     @foreach ($actions as $a)
-                        @php($c = $a['group'] ? (Nav::groups()[$a['group']]['color'] ?? '#2563EB') : '#2563EB')
+                        @php
+                            $c = $a['group'] ? (Nav::groups()[$a['group']]['color'] ?? '#2563EB') : '#2563EB';
+                        @endphp
                         <a href="{{ $a['url'] }}" class="elk-dash-btn" style="--c: {{ $c }}">
                             @svg(Nav::icon($a['icon']), '', ['aria-hidden' => 'true'])
                             {{ $a['label'] }}
@@ -58,7 +60,9 @@
         @if ($stats)
             <div class="elk-dash-stats">
                 @foreach ($stats as $s)
-                    @php($c = Nav::groups()[$s['group']]['color'] ?? '#64748B')
+                    @php
+                        $c = Nav::groups()[$s['group']]['color'] ?? '#64748B';
+                    @endphp
                     <a href="{{ $s['url'] ?? '#' }}" class="elk-card elk-stat" style="--c: {{ $c }}">
                         <span>{{ $s['label'] }}</span>
                         <strong>{{ $s['value'] }}</strong>
@@ -78,29 +82,31 @@
                         @endif
                     </div>
 
-                    @if ($g['steps'])
-                        @php($done = collect($g['steps'])->where('done', true)->count())
-                        @php($total = count($g['steps']))
+                    <div class="elk-chips">
+                        @foreach (array_slice($g['items'], 0, 4) as $item)
+                            <a href="{{ $item['url'] }}" class="elk-chip">
+                                {{ $item['label'] }}
+                                @if (filled($item['badge']))
+                                    <b>{{ $item['badge'] }}</b>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+
+                    @php
+                        $done = collect($g['steps'])->where('done', true)->count();
+                        $total = count($g['steps']);
+                    @endphp
+                    @if ($total && $done < $total)
                         <div style="display: flex; justify-content: space-between; font-size: .8rem; color: rgb(91 98 117)">
                             <span>خطوات الإعداد</span><strong style="color: {{ $g['color'] }}">{{ $done }} من {{ $total }}</strong>
                         </div>
-                        <div class="elk-progress"><i style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></i></div>
+                        <div class="elk-progress"><i style="width: {{ round($done / $total * 100) }}%"></i></div>
                         <div class="elk-steps">
                             @foreach ($g['steps'] as $n => $step)
                                 <a href="{{ $step['url'] ?? '#' }}">
                                     <span class="{{ $step['done'] ? 'ok' : 'no' }}">{{ $step['done'] ? '✓' : '○' }}</span>
                                     {{ $n + 1 }}. {{ $step['label'] }}
-                                </a>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="elk-chips">
-                            @foreach (array_slice($g['items'], 0, 4) as $item)
-                                <a href="{{ $item['url'] }}" class="elk-chip">
-                                    {{ $item['label'] }}
-                                    @if (filled($item['badge']))
-                                        <b>{{ $item['badge'] }}</b>
-                                    @endif
                                 </a>
                             @endforeach
                         </div>

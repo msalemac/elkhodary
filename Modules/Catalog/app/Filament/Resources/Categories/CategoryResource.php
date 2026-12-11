@@ -42,7 +42,7 @@ class CategoryResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('catalog');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string
@@ -52,7 +52,7 @@ class CategoryResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 1;
+        return 3;
     }
 
     public static function getModelLabel(): string

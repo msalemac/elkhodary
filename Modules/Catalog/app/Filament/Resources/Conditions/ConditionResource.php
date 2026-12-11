@@ -29,7 +29,7 @@ class ConditionResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('catalog');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string

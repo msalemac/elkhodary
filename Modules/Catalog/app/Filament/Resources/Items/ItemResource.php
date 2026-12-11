@@ -41,6 +41,7 @@ use Modules\Catalog\Models\Item;
 use Modules\Catalog\Models\ItemVariant;
 use Modules\Catalog\Models\StorageLocation;
 use Modules\Catalog\Models\Supplier;
+use Modules\Catalog\Support\Inspection;
 use Modules\Catalog\Support\ItemAttributes;
 use Modules\Catalog\Support\ItemCode;
 use Modules\Catalog\Support\SmartInput;
@@ -65,7 +66,7 @@ class ItemResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('items');
+        return Nav::group('gallery');
     }
 
     public static function getNavigationIcon(): ?string
@@ -354,6 +355,13 @@ class ItemResource extends Resource
                     ->description(fn (Get $get) => $get('primary_category_id') ? null : 'اختار القسم الأول — الخانات بتظهر حسبه')
                     ->columns(2)
                     ->schema(fn (Get $get) => static::specsSchema($get)),
+
+                Section::make('تقرير الفحص')
+                    ->icon('heroicon-o-clipboard-document-check')
+                    ->description('اختياري — بيظهر للحالات اللي فيها "تقرير فحص"')
+                    ->collapsible()
+                    ->visible(fn (Get $get) => Inspection::appliesTo($get('condition_id')))
+                    ->schema(Inspection::fields()),
 
                 Section::make('الاسم والوصف')->schema(static::nameFields()),
 

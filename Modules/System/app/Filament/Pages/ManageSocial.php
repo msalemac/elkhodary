@@ -28,7 +28,7 @@ class ManageSocial extends SettingsPage
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('settings');
+        return Nav::group('content');
     }
 
     public static function getNavigationIcon(): ?string

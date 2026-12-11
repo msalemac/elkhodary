@@ -32,7 +32,7 @@ class RedirectResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('content');
+        return Nav::group('seo');
     }
 
     public static function getNavigationIcon(): ?string
@@ -42,7 +42,7 @@ class RedirectResource extends Resource
 
     public static function getNavigationSort(): ?int
     {
-        return 4;
+        return 2;
     }
 
     public static function getModelLabel(): string

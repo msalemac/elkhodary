@@ -44,6 +44,12 @@ class EditItem extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [DeleteAction::make(), RestoreAction::make()];
+        return [
+            ItemResource::submitAction(),
+            ItemResource::approveAction(),
+            ItemResource::returnAction(),
+            DeleteAction::make(),
+            RestoreAction::make(),
+        ];
     }
 }

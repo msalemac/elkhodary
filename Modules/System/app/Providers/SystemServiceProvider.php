@@ -30,8 +30,13 @@ class SystemServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        // قوالب الموديول: view('system::...')
+        // قوالب الموديول: view('system::...') + routes (زرار وضع التدريب)
         $this->loadViewsFrom(dirname(__DIR__, 2) . '/resources/views', 'system');
+        $this->loadRoutesFrom(dirname(__DIR__, 2) . '/routes/web.php');
+
+        // 🎓 وضع التدريب: زرار في شريط اللوحة + شريط برتقالي وهو شغّال (أسماء الـ hooks كنص)
+        FilamentView::registerRenderHook('panels::user-menu.before', fn (): string => view('system::training.toggle')->render());
+        FilamentView::registerRenderHook('panels::body.start', fn (): string => view('system::training.banner')->render());
 
         // الموقع العام: كل views الموقع بتاخد $site (الإعدادات مجهّزة للعرض)
         View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));

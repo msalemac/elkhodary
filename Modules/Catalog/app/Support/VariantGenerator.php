@@ -67,7 +67,7 @@ final class VariantGenerator
             } else {
                 $variant = $item->variants()->create([
                     'sku' => $item->code . '-' . (++$n),
-                    'is_default' => false, 'is_visible' => true, 'sort_order' => $n, 'is_training' => $item->is_training,
+                    'is_default' => false, 'is_visible' => true, 'sort_order' => $n, 'is_training' => (bool) $item->is_training,
                 ]);
                 $created++;
             }

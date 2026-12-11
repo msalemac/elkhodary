@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -96,6 +97,66 @@ class ItemResource extends Resource
         $user = auth()->user();
 
         return $user instanceof User && ($user->isDeveloper() || $user->can('field.supplier.view'));
+    }
+
+    // ===== المراجعة (STEP 12) =====
+
+    public static function getNavigationBadge(): ?string
+    {
+        $n = rescue(fn () => Item::userCanPublish()
+            ? Item::where('status', 'in_review')->count()
+            : Item::where('status', 'returned')->where('created_by', auth()->id())->count(), 0, false);
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return Item::userCanPublish() ? 'warning' : 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return Item::userCanPublish() ? 'مستنية مراجعتك' : 'راجعة ليك للتعديل';
+    }
+
+    public static function approveAction(): Action
+    {
+        return Action::make('approve')->label('موافقة ونشر')->icon('heroicon-o-check-circle')->color('success')
+            ->visible(fn (Item $record) => $record->status === 'in_review' && Item::userCanPublish())
+            ->requiresConfirmation()
+            ->modalDescription('الصنف هيبقى "متاح" ويظهر في الموقع.')
+            ->action(function (Item $record) {
+                $record->approve();
+                Notification::make()->success()->title('اتنشر ✓')->send();
+            });
+    }
+
+    public static function returnAction(): Action
+    {
+        return Action::make('return')->label('رجّعه للتعديل')->icon('heroicon-o-arrow-uturn-left')->color('danger')
+            ->visible(fn (Item $record) => $record->status === 'in_review' && Item::userCanPublish())
+            ->schema([
+                Select::make('field')->label('الغلط في')->native(false)
+                    ->options(['category' => 'القسم / الحالة', 'specs' => 'المواصفات', 'images' => 'الصور', 'title' => 'الاسم والوصف', 'stock' => 'التاجر / الكمية', 'other' => 'حاجة تانية']),
+                Textarea::make('message')->label('الملاحظة للموظف')->required()->rows(3)
+                    ->placeholder('مثلًا: الأوفست مكتوب 54 والصورة بتقول 45 — راجعه'),
+            ])
+            ->action(function (Item $record, array $data) {
+                $record->returnWithNote($data['field'] ?? null, $data['message']);
+                Notification::make()->success()->title('اترجع للموظف بالملاحظة')->send();
+            });
+    }
+
+    public static function submitAction(): Action
+    {
+        return Action::make('submit')->label('ابعته للمراجعة')->icon('heroicon-o-paper-airplane')->color('warning')
+            ->visible(fn (Item $record) => in_array($record->status, ['draft', 'returned'], true) && ! Item::userCanPublish())
+            ->requiresConfirmation()
+            ->action(function (Item $record) {
+                $record->submitForReview();
+                Notification::make()->success()->title('اتبعت للمراجعة ✓')->send();
+            });
     }
 
     public static function getEloquentQuery(): Builder
@@ -274,6 +335,17 @@ class ItemResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
+            Section::make('راجع للتعديل')
+                ->icon('heroicon-o-exclamation-triangle')->iconColor('danger')
+                ->columnSpanFull()
+                ->visible(fn (?Item $record) => $record?->status === 'returned' && filled($record?->review_note))
+                ->schema([
+                    TextEntry::make('review_note_view')->hiddenLabel()
+                        ->state(fn (?Item $record) => trim(($record?->review_note['message'] ?? '')
+                            . ' — ' . ($record?->review_note['by'] ?? '') . ' (' . ($record?->review_note['at'] ?? '') . ')'))
+                        ->color('danger')->weight('bold'),
+                ]),
+
             Group::make()->columnSpan(2)->schema([
                 Section::make('القسم والحالة')->columns(2)->schema(static::basicsFields()),
 
@@ -305,7 +377,7 @@ class ItemResource extends Resource
                 Section::make('الحالة')
                     ->schema([
                         Select::make('status')->label('حالة الصنف')->native(false)->required()->default('draft')
-                            ->options(Item::statuses())
+                            ->options(fn (?Item $record) => Item::statusOptionsFor($record?->status))
                             ->withHelp('catalog.item.status'),
                         Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)'),
                     ]),
@@ -339,6 +411,9 @@ class ItemResource extends Resource
                 TextColumn::make('status')->label('الوضع')->badge()
                     ->formatStateUsing(fn (string $state) => Item::statuses()[$state] ?? $state)
                     ->color(fn (string $state) => Item::statusColors()[$state] ?? 'gray'),
+                TextColumn::make('is_training')->label('')->badge()->color('warning')
+                    ->formatStateUsing(fn ($state) => $state ? '🎓 تدريب' : null)
+                    ->visible(fn () => \Modules\System\Support\Training::active()),
                 TextColumn::make('updated_at')->label('آخر تعديل')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
@@ -356,6 +431,8 @@ class ItemResource extends Resource
                 TrashedFilter::make()->label('المحذوف'),
             ])
             ->recordActions([
+                static::approveAction(),
+                static::returnAction(),
                 EditAction::make(),
                 DeleteAction::make(),
                 RestoreAction::make(),

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Catalog\Support\ItemCode;
 use Modules\Catalog\Support\Watermark;
+use Modules\System\Models\Concerns\HasTrainingFlag;
 use Modules\System\Models\Concerns\LogsChanges;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -22,6 +23,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class Item extends Model implements HasMedia
 {
+    use HasTrainingFlag;
     use InteractsWithMedia;
     use LogsChanges;
     use SoftDeletes;
@@ -65,6 +67,57 @@ class Item extends Model implements HasMedia
             'draft' => 'gray', 'in_review' => 'warning', 'returned' => 'danger', 'available' => 'success',
             'reserved' => 'info', 'sold' => 'gray', 'hidden' => 'gray',
         ];
+    }
+
+    /** الحالات اللي محتاجة صلاحية النشر (item.publish) */
+    public const PUBLISH_STATUSES = ['available', 'reserved', 'sold', 'hidden'];
+
+    /** المستخدم الحالي يقدر ينشر ويوافق؟ (الترمينال والطابور: أيوه) */
+    public static function userCanPublish(): bool
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return true;
+        }
+
+        return (method_exists($user, 'isDeveloper') && $user->isDeveloper()) || $user->can('item.publish');
+    }
+
+    /** الحالات المتاحة للمستخدم في القائمة (+ الحالية عشان تتعرض) */
+    public static function statusOptionsFor(?string $current = null): array
+    {
+        $keys = static::userCanPublish()
+            ? array_keys(static::statuses())
+            : ['draft', 'in_review'];
+        if ($current) {
+            $keys[] = $current;
+        }
+
+        return array_intersect_key(static::statuses(), array_flip($keys));
+    }
+
+    // ===== المراجعة =====
+
+    public function submitForReview(): void
+    {
+        $this->forceFill(['status' => 'in_review'])->save();
+    }
+
+    public function approve(): void
+    {
+        $this->forceFill(['status' => 'available', 'review_note' => null])->save();
+    }
+
+    /** رجوع للتعديل بملاحظة (الخانة + الرسالة) — بتظهر للموظف فوق الفورم */
+    public function returnWithNote(?string $field, string $message): void
+    {
+        $this->forceFill([
+            'status' => 'returned',
+            'review_note' => [
+                'field' => $field, 'message' => $message,
+                'by' => auth()->user()?->name, 'at' => now()->format('Y-m-d H:i'),
+            ],
+        ])->save();
     }
 
     public static function saleModes(): array
@@ -177,7 +230,7 @@ class Item extends Model implements HasMedia
         }
 
         return $this->variants()->create([
-            'sku' => $this->code, 'is_default' => true, 'is_visible' => true, 'is_training' => $this->is_training,
+            'sku' => $this->code, 'is_default' => true, 'is_visible' => true, 'is_training' => (bool) $this->is_training,
         ]);
     }
 
@@ -206,6 +259,10 @@ class Item extends Model implements HasMedia
         });
 
         static::saving(function (Item $item) {
+            // 🔒 من غير صلاحية النشر: أي حالة نشر بتتحوّل "مستني مراجعة" (حتى لو اتبعتت من برّه الفورم)
+            if ($item->isDirty('status') && in_array($item->status, self::PUBLISH_STATUSES, true) && ! static::userCanPublish()) {
+                $item->status = 'in_review';
+            }
             $item->slug = static::makeSlug((string) $item->title, (string) $item->code);
             if ($item->status === 'available' && ! $item->published_at) {
                 $item->published_at = now();

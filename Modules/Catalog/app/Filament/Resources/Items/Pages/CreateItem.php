@@ -82,7 +82,9 @@ class CreateItem extends CreateRecord
                         ->state(fn (Get $get) => new HtmlString(view('catalog::wizard.review', ['rows' => static::reviewRows($get)])->render())),
                     Section::make()->columns(2)->schema([
                         Select::make('status')->label('احفظه كـ')->native(false)->required()->default('draft')
-                            ->options(array_intersect_key(Item::statuses(), array_flip(['draft', 'available', 'hidden'])))
+                            ->options(fn () => Item::userCanPublish()
+                                ? array_intersect_key(Item::statuses(), array_flip(['draft', 'available', 'hidden']))
+                                : ['draft' => 'مسودة (هكمّله بعدين)', 'in_review' => 'ابعته للمراجعة'])
                             ->withHelp('catalog.item.status'),
                         Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)')->inline(false),
                         Textarea::make('internal_notes')->label('ملاحظات داخلية (ما بتظهرش للعميل)')->rows(2)->columnSpanFull(),

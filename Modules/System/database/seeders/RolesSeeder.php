@@ -52,6 +52,7 @@ class RolesSeeder extends Seeder
     {
         return [
             'field.supplier.view' => [Roles::MANAGER, Roles::DATA_ENTRY],   // التاجر وكود التاجر 🔒
+            'item.publish' => [Roles::MANAGER],                              // نشر الصنف والموافقة عليه (من غيرها: مسودة / مراجعة بس)
         ];
     }
 

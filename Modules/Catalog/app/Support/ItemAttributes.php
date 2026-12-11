@@ -33,10 +33,13 @@ final class ItemAttributes
             ->values();
     }
 
-    public static function fields(?int $categoryId): array
+    public static function fields(?int $categoryId, bool $requiredOnly = false): array
     {
         $fields = [];
         foreach (self::forCategory($categoryId, false) as $attr) {
+            if ($requiredOnly && ! $attr->pivot->is_required) {
+                continue;
+            }
             $fields[] = self::field($attr, 'attrs.' . $attr->key, (bool) $attr->pivot->is_required);
         }
 

@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\System\Models\Concerns\HasTrainingFlag;
 
 /** نسخة الصنف: المخزون والسعر وكود التاجر ومكان التخزين (كل صنف ليه نسخة افتراضية) */
 class ItemVariant extends Model
 {
+    use HasTrainingFlag;
     use SoftDeletes;
 
     protected $fillable = [

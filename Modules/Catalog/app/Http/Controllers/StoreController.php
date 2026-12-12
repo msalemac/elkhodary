@@ -66,6 +66,7 @@ class StoreController
             'subject' => ['nullable', 'string', 'max:200'],
             'message' => ['nullable', 'string', 'max:1000'],
             'source' => ['nullable', Rule::in(array_keys(Inquiry::SOURCES))],
+            'preferred_time' => ['nullable', Rule::in(array_keys(Inquiry::TIMES))],
         ]);
         $item = ! empty($data['item_id']) ? Storefront::query()->find($data['item_id']) : null;
         $customer = Customer::touchFromContact($data['name'], $data['phone'], $data['governorate'] ?? null);
@@ -74,10 +75,11 @@ class StoreController
             'customer_id' => $customer->id, 'item_id' => $item?->id,
             'name' => $data['name'], 'phone' => $customer->phone, 'governorate' => $data['governorate'] ?? null,
             'subject' => $item ? $item->title . ' (' . $item->code . ')' : ($data['subject'] ?? null),
-            'message' => $data['message'] ?? null, 'source' => $data['source'] ?? 'callback', 'ip' => $request->ip(),
+            'message' => $data['message'] ?? null, 'preferred_time' => $data['preferred_time'] ?? null, 'source' => $data['source'] ?? 'callback', 'ip' => $request->ip(),
         ]);
 
-        StaffAlerts::send('ViewAny:Inquiry', 'استفسار جديد 📞', $inquiry->name . ($inquiry->subject ? ' — ' . $inquiry->subject : ''),
+        StaffAlerts::send('ViewAny:Inquiry', 'استفسار جديد 📞', $inquiry->name . ($inquiry->subject ? ' — ' . $inquiry->subject : '')
+            . ($inquiry->preferred_time ? ' · ' . (Inquiry::TIMES[$inquiry->preferred_time] ?? '') : ''),
             InquiryResource::getUrl('index'), 'danger');
 
         return response()->json(['message' => t('store.form.thanks', 'وصلنا طلبك، وهنكلمك في أقرب وقت.')]);

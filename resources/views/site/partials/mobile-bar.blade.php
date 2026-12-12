@@ -1,28 +1,53 @@
-{{-- شريط الموبايل السفلي: أهم 4 أفعال (اللي مالوش بيانات بيختفي) --}}
+{{--
+    📱 شريط التنقّل تحت على الموبايل (STEP 21b — 01 §25.1): العناصر من المظهر ← القوائم ← "شريط الموبايل" (لحد 5).
+    لو القائمة فاضية: الرئيسية · المعرض (أول قسم) · واتساب · اتصل · المزيد. "المزيد" بيفتح قايمة الهيدر والفوتر من تحت.
+--}}
 @php
     $c = $site['contact'];
-    $items = [['url' => route('home'), 'icon' => 'house', 'label' => t('mobile.home', 'الرئيسية'), 'main' => false]];
-    if ($c['phones']) {
-        $items[] = ['url' => 'tel:' . preg_replace('/[^\d+]/', '', $c['phones'][0]['number']), 'icon' => 'phone', 'label' => t('mobile.call', 'اتصل'), 'main' => false];
-    }
-    if ($c['whatsapp']) {
-        $items[] = ['url' => $c['whatsapp'][0]['link'], 'icon' => 'whatsapp-logo', 'label' => t('mobile.whatsapp', 'واتساب'), 'main' => true];
-    }
-    if ($c['map_url']) {
-        $items[] = ['url' => $c['map_url'], 'icon' => 'map-pin', 'label' => t('mobile.location', 'الموقع'), 'main' => false];
+    $here = url()->current();
+    $bar = array_slice($menus['mobile'] ?? [], 0, 5);
+    if (! $bar) {
+        $bar[] = ['label' => t('mobile.home', 'الرئيسية'), 'url' => url('/'), 'icon' => 'house', 'new_tab' => false];
+        $first = rescue(fn () => class_exists(\Modules\Catalog\Models\Category::class)
+            ? \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->first() : null, null, false);
+        if ($first) {
+            $bar[] = ['label' => t('mobile.gallery', 'المعرض'), 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($first), 'icon' => 'squares-four', 'new_tab' => false];
+        }
+        if ($c['whatsapp']) {
+            $bar[] = ['label' => t('mobile.whatsapp', 'واتساب'), 'url' => \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')), 'icon' => 'whatsapp-logo', 'new_tab' => true, 'main' => true];
+        }
+        if ($c['phones']) {
+            $bar[] = ['label' => t('mobile.call', 'اتصل'), 'url' => 'tel:' . preg_replace('/[^\d+]/', '', $c['phones'][0]['number']), 'icon' => 'phone', 'new_tab' => false];
+        }
+        $bar[] = ['label' => t('mobile.more', 'المزيد'), 'url' => '#more', 'icon' => 'list', 'new_tab' => false, 'more' => true];
     }
 @endphp
-<nav class="fixed inset-x-3 bottom-3 z-40 rounded-3xl bg-white/90 shadow-2xl shadow-black/15 ring-1 ring-gray-200/70 backdrop-blur-xl md:hidden dark:bg-gray-900/90 dark:ring-white/10"
-     style="margin-bottom: env(safe-area-inset-bottom)" aria-label="{{ t('mobile.bar', 'اختصارات') }}">
-    <div class="grid h-16" style="grid-template-columns: repeat({{ count($items) }}, minmax(0, 1fr))">
-        @foreach ($items as $item)
-            <a href="{{ $item['url'] }}" @if (str_starts_with($item['url'], 'http')) target="_blank" rel="noopener" @endif
-               class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold {{ $item['main'] ? 'text-brand' : 'text-gray-600 dark:text-gray-300' }}">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl {{ $item['main'] ? 'bg-brand text-white shadow-md shadow-brand/30' : '' }}">
-                    <x-site-icon :name="$item['icon']" :weight="$item['main'] ? 'fill' : null" class="h-6 w-6" />
-                </span>
-                <span>{{ $item['label'] }}</span>
+<nav class="mnav" aria-label="{{ t('mobile.bar', 'التنقّل') }}">
+    @foreach ($bar as $b)
+        @if (! empty($b['more']))
+            <button type="button" data-open="moreSheet"><x-site-icon :name="$b['icon']" /><span>{{ $b['label'] }}</span></button>
+        @else
+            <a href="{{ $b['url'] }}" class="{{ ! empty($b['main']) ? 'main' : '' }} {{ rtrim($b['url'], '/') === rtrim($here, '/') ? 'on' : '' }}"
+               @if (! empty($b['new_tab']) || str_contains($b['url'], 'wa.me')) target="_blank" rel="noopener" @endif>
+                <x-site-icon :name="$b['icon'] ?: 'circle'" :weight="! empty($b['main']) ? 'fill' : null" /><span>{{ $b['label'] }}</span>
             </a>
-        @endforeach
-    </div>
+        @endif
+    @endforeach
 </nav>
+
+<div class="ov" id="moreSheet" hidden role="dialog" aria-modal="true" aria-label="{{ t('mobile.more', 'المزيد') }}">
+    <div class="sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <b>{{ t('mobile.more', 'المزيد') }}</b>
+            <button class="x" type="button" data-close aria-label="{{ t('store.close', 'إغلاق') }}">×</button>
+        </div>
+        <div class="more-links">
+            @foreach (array_merge($menus['header'] ?? [], $menus['footer'] ?? []) as $m)
+                <a href="{{ $m['url'] }}" @if ($m['new_tab']) target="_blank" rel="noopener" @endif><x-site-icon :name="$m['icon'] ?: 'caret-left'" />{{ $m['label'] }}</a>
+            @endforeach
+            @if (Route::has('store.search'))
+                <a href="{{ route('store.search') }}"><x-site-icon name="magnifying-glass" />{{ t('store.search.title', 'بحث') }}</a>
+            @endif
+        </div>
+    </div>
+</div>

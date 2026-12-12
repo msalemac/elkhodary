@@ -9,13 +9,21 @@
     $title = $site['seo']?->title($pageTitle ?: null, $site['name']) ?? $site['name'];
     $description = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES)
         ?: ($site['seo']?->default_description ?: $site['description']);
+    $store = $site['store'] ?? null;   // STEP 21b: الموقع والتطبيق
+    $mobileNav = (bool) ($store?->mobile_nav_enabled ?? true);
 @endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="{{ $look['secondary'] }}">
+    <meta name="theme-color" content="{{ ($store?->pwa_enabled ?? false) ? $store->pwa_theme_color : $look['secondary'] }}">
+    @if (($store?->pwa_enabled ?? false) && Route::has('pwa.manifest'))
+        <link rel="manifest" href="{{ route('pwa.manifest') }}">
+        <link rel="apple-touch-icon" href="{{ route('pwa.icon', 192) }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="{{ $store->pwa_short_name ?: $site['name'] }}">
+    @endif
 
     {{-- الوضع الليلي قبل الرسم (من غير وميض) --}}
     <script>
@@ -52,7 +60,8 @@
     @include('site.partials.tracking-head')
     @stack('head')
 </head>
-<body class="store min-h-screen flex flex-col">
+<body class="store min-h-screen flex flex-col {{ $mobileNav ? 'has-mnav' : '' }}"
+      @if (($store?->pwa_enabled ?? false) && Route::has('pwa.sw')) data-sw="{{ route('pwa.sw') }}" data-install="{{ $store->pwa_install_prompt ? 1 : 0 }}" @endif>
     @include('site.partials.tracking-body')
 
     @if ($look['top_bar'])
@@ -60,6 +69,10 @@
     @endif
 
     @include('site.partials.header')
+
+    @if ($store?->help_bar_enabled ?? true)
+        @include('site.partials.help-bar', ['text' => $store?->help_bar_text])
+    @endif
 
     <main id="main" class="flex-1">
         @yield('content')
@@ -73,6 +86,11 @@
     @endif
 
     @include('site.partials.ask-sheet')
+
+    @if ($mobileNav)
+        @include('site.partials.mobile-bar')
+    @endif
+    @includeWhen(($store?->pwa_enabled ?? false) && ($store?->pwa_install_prompt ?? false), 'site.partials.install-prompt')
 
     <script src="{{ asset('js/store.js') }}?v={{ @filemtime(public_path('js/store.js')) }}" defer></script>
     @stack('scripts')

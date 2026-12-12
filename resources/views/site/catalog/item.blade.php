@@ -9,6 +9,7 @@
 @if ($image)
     @section('og_image', $image)
 @endif
+@php($sold = $sold ?? false)
 @unless ($public)
     @section('noindex', '1')
 @endunless
@@ -17,7 +18,7 @@
 @section('content')
     <section class="band">
         <div class="wrap">
-            @unless ($public)
+            @unless ($public || $sold)
                 <div class="res-warn" style="margin-bottom:12px">{{ t('store.item.staff_preview', 'معاينة للموظفين — الصنف ده مش ظاهر للعملاء (الحالة: :status)', ['status' => $item->status]) }}</div>
             @endunless
 
@@ -29,7 +30,7 @@
 
             <div class="item">
                 {{-- المعرض --}}
-                <div class="gal" data-gallery="{{ json_encode($gallery) }}">
+                <div class="gal {{ $sold ? 'sold' : '' }}" data-gallery="{{ json_encode($gallery) }}">
                     <div class="main" data-main role="button" tabindex="0" aria-label="{{ t('store.item.zoom', 'كبّر الصورة') }}">
                         @if ($gallery)
                             <img src="{{ $gallery[0]['web'] }}" alt="{{ $item->title }}" fetchpriority="high">
@@ -80,10 +81,23 @@
                         </div></div>
                     @endif
 
+                    @if ($sold)
+                        {{-- STEP 21b: الطقم المباع — "عايز زيه؟" + بلّغني بطقم زيه --}}
+                        <div class="sold-box">
+                            <span class="badge sold" style="justify-self:start">{{ t('store.sold.badge', '✔️ اتباع') }}</span>
+                            <b>{{ t('store.sold.title', 'الطقم ده اتباع') }}</b>
+                            <p class="note" style="margin:0">{{ t('store.sold.sub', 'عايز زيه؟ كلّمنا ونشوفلك المتاح، أو سيب رقمك ونبلّغك أول ما ييجي طقم زيه.') }}</p>
+                            @if ($similarWa)<a class="btn b-wa" href="{{ $similarWa }}" target="_blank" rel="noopener"><x-site-icon name="whatsapp-logo" weight="fill" />{{ t('store.sold.want', 'عايز زيه') }}</a>@endif
+                            @if ($notifyCategory)
+                                @include('site.catalog.notify', ['category' => $notifyCategory, 'title' => t('store.sold.notify', 'بلّغني بطقم زيه'), 'summary' => '', 'notifyConditions' => [], 'notifyFilters' => $notifyFilters])
+                            @endif
+                        </div>
+                    @else
                     <div class="cta-row">
                         <button class="btn b-red" type="button" data-ask="{{ json_encode($ask) }}">{{ t('store.item.ask', 'استفسر عن السعر') }}</button>
                         @if ($wa)<a class="btn b-wa" href="{{ $wa }}" target="_blank" rel="noopener"><x-site-icon name="whatsapp-logo" weight="fill" />{{ t('store.whatsapp', 'واتساب') }}</a>@endif
                     </div>
+                    @endif
 
                     @if ($item->status === 'reserved')
                         <div class="res-warn">{{ t('store.item.reserved', 'الطقم ده محجوز دلوقتي. سيب طلبك ولو الحجز اتلغى هنبلّغك.') }}</div>
@@ -133,7 +147,8 @@
         </div>
     </section>
 
-    {{-- زرار ثابت تحت على الموبايل --}}
+    {{-- زرار ثابت تحت على الموبايل (مش للمباع) --}}
+    @unless ($sold)
     <div class="sticky-cta">
         <button class="btn b-red" type="button" data-ask="{{ json_encode($ask) }}">{{ t('store.item.ask_short', 'استفسر') }}</button>
         @if ($wa)
@@ -142,4 +157,5 @@
             <a class="btn b-line" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}"><x-site-icon name="phone" weight="fill" />{{ t('store.call', 'اتصل') }}</a>
         @endif
     </div>
+    @endunless
 @endsection

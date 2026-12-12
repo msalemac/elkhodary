@@ -17,6 +17,9 @@
             @if ($pay)
                 <div class="payicons">@foreach ($pay as $p)<span>{{ $p }}</span>@endforeach</div>
             @endif
+            @if ($review = $site['store']?->review_url ?? null)
+                <a class="btn b-line review" href="{{ $review }}" target="_blank" rel="noopener" style="margin-top:12px;color:#fff">⭐ {{ t('store.review', 'قيّمنا على جوجل') }}</a>
+            @endif
             @if ($look['footer_social'] && $site['social'])
                 <div class="soc">
                     @foreach ($site['social'] as $s)

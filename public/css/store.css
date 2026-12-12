@@ -232,3 +232,31 @@ a.row:hover{outline:1px solid var(--red)}
 .soccard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;font-weight:800;transition:.2s}
 .soccard:hover{border-color:var(--red);transform:translateY(-2px)}
 .soccard .ic2{background:var(--red);color:#fff}
+
+/* STEP 21b: ملحوظة الشرح · شريط الموبايل · المزيد · سطّب التطبيق · الطقم المباع */
+.helpbar{background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
+.helpbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px}
+.helpbar button{border:0;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px;font:inherit;font-weight:800;cursor:pointer}
+.mnav{display:none}
+@media(max-width:860px){
+  body.has-mnav{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body.has-mnav .mnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;inset-inline:0;bottom:0;z-index:44;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .mnav a,.mnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;font-weight:800;color:var(--mute);background:none;border:0;padding:4px 0;min-height:52px;justify-content:center}
+  .mnav svg{width:24px;height:24px}
+  .mnav .on{color:var(--red)}
+  .mnav .main svg{background:#1fae55;color:#fff;border-radius:50%;padding:6px;width:36px;height:36px;margin-top:-14px;box-shadow:0 6px 14px rgba(31,174,85,.4)}
+  body.has-mnav .fab{display:none}
+  body.has-cta .mnav{display:none}
+  body.has-cta.has-mnav{padding-bottom:76px}
+}
+.more-links{display:grid;gap:6px}
+.more-links a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--soft);font-weight:800}
+.more-links svg{width:20px;height:20px;color:var(--red)}
+.installbar{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.installbar small{display:block;color:var(--mute);font-size:12px}
+.installbar .btn{min-height:40px;padding-inline:14px;font-size:14px}
+@media(min-width:861px){.installbar{inset-inline:auto 24px;bottom:24px;width:420px}}
+.sold-box{border:2px dashed var(--red);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.sold-box b{color:var(--red);font-size:18px}
+.badge.sold{background:#7f1d1d;color:#fff}
+.gal.sold img{filter:grayscale(.6)}

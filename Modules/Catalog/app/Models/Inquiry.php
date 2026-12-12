@@ -23,7 +23,10 @@ class Inquiry extends Model
 
     public const SOURCES = ['callback' => 'اطلب نكلمك', 'contact' => 'صفحة التواصل'];
 
-    protected $fillable = ['customer_id', 'item_id', 'name', 'phone', 'governorate', 'subject', 'message', 'source', 'status',
+    /** الميعاد المناسب للمكالمة (01 §15) — الكلام نفسه من النصوص store.cb.time.* */
+    public const TIMES = ['now' => 'في أقرب وقت', 'morning' => 'الصبح (10 – 1)', 'afternoon' => 'الضهر (1 – 5)', 'evening' => 'بالليل (5 – 10)'];
+
+    protected $fillable = ['customer_id', 'item_id', 'name', 'phone', 'governorate', 'subject', 'message', 'preferred_time', 'source', 'status',
         'handled_by', 'contacted_at', 'staff_notes', 'ip'];
 
     protected function casts(): array

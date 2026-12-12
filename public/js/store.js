@@ -68,8 +68,9 @@
     });
 
     document.addEventListener('click', (e) => {
-        const t = e.target.closest('[data-ask],[data-zoom],[data-close]');
+        const t = e.target.closest('[data-ask],[data-zoom],[data-close],[data-open]');
         if (!t) { if (e.target.classList?.contains('ov')) closeAll(); return; }
+        if (t.dataset.open) { open(t.dataset.open); return; }
         if (t.dataset.ask) { const d = parse(t.dataset.ask); if (d) ask(d); }
         else if (t.dataset.zoom) { const d = parse(t.dataset.zoom); if (d) zoom(d, +(t.dataset.index || 0)); }
         else if (t.hasAttribute('data-close')) closeAll();
@@ -160,6 +161,46 @@
             setTimeout(() => { b.lastChild.textContent = old; }, 1600);
         } catch (x) { window.prompt('', d.url); }
     });
+
+    // ── ملحوظة الشرح تحت الهيدر (STEP 21b): "فهمت" ← ما تظهرش تاني على الجهاز ده
+    const store = { get: (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } },
+                    set: (k, v) => { try { localStorage.setItem(k, v); } catch (x) {} } };
+    const hb = $('helpBar');
+    if (hb && !store.get('helpbar_ok')) hb.hidden = false;
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-helpbar-ok]')) return;
+        store.set('helpbar_ok', '1');
+        if (hb) hb.hidden = true;
+    });
+
+    // ── التطبيق (STEP 21b — PWA): service worker + "سطّب" من تاني زيارة (ومش بيتكرر لو رفض)
+    const sw = document.body.dataset.sw;
+    if (sw && 'serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register(sw, { scope: '/' }).catch(() => {}));
+        let counted = true;
+        try { counted = !!sessionStorage.getItem('visit_counted'); if (!counted) sessionStorage.setItem('visit_counted', '1'); } catch (x) {}
+        const visits = (+store.get('visits') || 0) + (counted ? 0 : 1);
+        if (!counted) store.set('visits', visits);
+        const bar = $('installBar');
+        const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+        const canAsk = bar && document.body.dataset.install === '1' && visits >= 2 && !standalone && !store.get('install_no');
+        let deferred = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault(); deferred = e;
+            if (canAsk) bar.hidden = false;
+        });
+        if (canAsk && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+            bar.querySelector('[data-ios]').hidden = false;
+            bar.querySelector('[data-android]').hidden = true;
+            bar.querySelector('[data-install-yes]').hidden = true;
+            bar.hidden = false;
+        }
+        bar?.querySelector('[data-install-yes]')?.addEventListener('click', async () => {
+            bar.hidden = true;
+            if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; }
+        });
+        bar?.querySelector('[data-install-no]')?.addEventListener('click', () => { store.set('install_no', '1'); bar.hidden = true; });
+    }
 
     // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
     document.addEventListener('submit', (e) => {

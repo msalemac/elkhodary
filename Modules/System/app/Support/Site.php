@@ -149,6 +149,8 @@ final class Site
             ],
 
             'seo' => $s,
+            // STEP 21b: الموقع والتطبيق (ملحوظة الشرح · شريط الموبايل · التقييم · المباع · PWA)
+            'store' => self::settings(\Modules\System\Settings\StoreSettings::class),
             // نسخة التطوير (أو الأرشفة مقفولة من اللوحة) ← noindex
             'indexable' => app()->isProduction() && (bool) ($s?->indexing_enabled ?? false),
             'og_image' => self::url($s?->og_image) ?: $logo,

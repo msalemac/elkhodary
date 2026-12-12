@@ -1,0 +1,52 @@
+<?php
+
+namespace Modules\System\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * 🛍️ الموقع والتطبيق (STEP 21b — مطابقة الملف 01):
+ * ملحوظة الشرح تحت الهيدر · شريط الموبايل · لينك تقييم جوجل · الطقم المباع · ميعاد "اطلب مكالمة" · التطبيق (PWA).
+ * الشاشة: المظهر ← الموقع والتطبيق (ManageStore).
+ */
+class StoreSettings extends Settings
+{
+    /** ملحوظة "أي حاجة مش واضحة؟ اضغط ⓘ" تحت الهيدر (01 §13، §22) */
+    public bool $help_bar_enabled;
+
+    public ?string $help_bar_text;
+
+    /** شريط التنقّل تحت على الموبايل (01 §25.1) — العناصر من المظهر ← القوائم ← "شريط الموبايل" */
+    public bool $mobile_nav_enabled;
+
+    /** ⭐ قيّمنا على جوجل (01 §1) */
+    public ?string $review_url;
+
+    /** الطقم المباع: show = يفضل برابطه وعليه "اتباع" + "عايز زيه؟" · hide = 404 (01 §13) */
+    public string $sold_mode;
+
+    /** "اطلب مكالمة" فيها خانة الميعاد المناسب (01 §15) */
+    public bool $callback_time_enabled;
+
+    /** التطبيق (PWA — 01 §25.4) */
+    public bool $pwa_enabled;
+
+    public ?string $pwa_name;
+
+    public ?string $pwa_short_name;
+
+    public string $pwa_theme_color;
+
+    public string $pwa_background_color;
+
+    /** أيقونة مربعة PNG 512×512 على الأقل — منها بيتعمل 192 لوحده */
+    public ?string $pwa_icon;
+
+    /** رسالة "سطّب التطبيق" بعد تاني زيارة (ومش بتتكرر لو رفض) */
+    public bool $pwa_install_prompt;
+
+    public static function group(): string
+    {
+        return 'store';
+    }
+}

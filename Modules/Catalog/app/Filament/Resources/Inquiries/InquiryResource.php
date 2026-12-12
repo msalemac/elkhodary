@@ -82,7 +82,8 @@ class InquiryResource extends Resource
                 TextColumn::make('created_at')->label('وصل')->since()->sortable(),
                 TextColumn::make('name')->label('العميل')->weight('bold')->searchable()
                     ->description(fn (Inquiry $r) => $r->governorate),
-                TextColumn::make('phone')->label('الموبايل')->searchable()->copyable()->fontFamily('mono'),
+                TextColumn::make('phone')->label('الموبايل')->searchable()->copyable()->fontFamily('mono')
+                    ->description(fn (Inquiry $r) => $r->preferred_time ? '🕘 ' . (Inquiry::TIMES[$r->preferred_time] ?? $r->preferred_time) : null),
                 TextColumn::make('subject')->label('بخصوص')->wrap()->limit(60)->placeholder('—')
                     ->description(fn (Inquiry $r) => $r->message ? \Illuminate\Support\Str::limit($r->message, 80) : null)
                     ->url(fn (Inquiry $r) => $r->item ? Storefront::itemUrl($r->item) : null, true),

@@ -1,0 +1,112 @@
+<?php
+
+namespace Modules\System\Filament\Pages;
+
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Storage;
+use Modules\System\Filament\Concerns\LogsSettingsChanges;
+use Modules\System\Settings\StoreSettings;
+use Modules\System\Support\Nav;
+
+/** 🛍️ المظهر ← الموقع والتطبيق (STEP 21b) */
+class ManageStore extends SettingsPage
+{
+    use HasPageShield;
+    use LogsSettingsChanges {
+        afterSave as logSettingsChanges;
+    }
+
+    protected static string $settings = StoreSettings::class;
+
+    public static function getNavigationLabel(): string
+    {
+        return 'الموقع والتطبيق';
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return Nav::group('appearance');
+    }
+
+    public static function getNavigationIcon(): ?string
+    {
+        return Nav::icon('device-mobile');
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return 6;
+    }
+
+    public function getTitle(): string
+    {
+        return 'الموقع والتطبيق';
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('ملحوظة الشرح تحت الهيدر')->columns(2)->collapsible()
+                ->description('"أي حاجة مش واضحة؟ اضغط ⓘ جنبها" + زرار "فهمت" — بتستخبى للأبد عند اللي داس "فهمت".')
+                ->schema([
+                    Toggle::make('help_bar_enabled')->label('تظهر')->inline(false)->withHelp('store.help_bar'),
+                    TextInput::make('help_bar_text')->label('النص')->maxLength(200)
+                        ->placeholder('ℹ️ أي حاجة مش واضحة؟ اضغط على علامة ⓘ جنبها وهتلاقي شرحها.'),
+                ]),
+
+            Section::make('الموبايل')->columns(2)->collapsible()
+                ->schema([
+                    Toggle::make('mobile_nav_enabled')->label('شريط التنقّل تحت (زي التطبيقات)')->inline(false)
+                        ->helperText('العناصر من المظهر ← القوائم ← "شريط الموبايل" (لحد 5). لو فاضية: الرئيسية · المعرض · واتساب · اتصل · المزيد')
+                        ->withHelp('store.mobile_nav'),
+                    TextInput::make('review_url')->label('⭐ لينك تقييم جوجل')->url()->maxLength(300)
+                        ->helperText('بيظهر في الفوتر "قيّمنا على جوجل" — فاضي = مش ظاهر'),
+                ]),
+
+            Section::make('الأصناف والاستفسار')->columns(2)->collapsible()
+                ->schema([
+                    Radio::make('sold_mode')->label('الطقم المباع')->required()->withHelp('store.sold_mode')
+                        ->options([
+                            'show' => 'يفضل برابطه وعليه "اتباع" + "عايز زيه؟" (أحسن لجوجل)',
+                            'hide' => 'يختفي (الصفحة مش موجودة)',
+                        ]),
+                    Toggle::make('callback_time_enabled')->label('"اطلب مكالمة" فيها الميعاد المناسب')->inline(false),
+                ]),
+
+            Section::make('التطبيق (PWA)')->columns(2)->collapsible()
+                ->description('الموقع يتسطّب على الموبايل بأيقونة الخضري ويفتح من غير شريط المتصفح، وفيه صفحة محترمة لو النت فاصل.')
+                ->schema([
+                    Toggle::make('pwa_enabled')->label('شغّال')->inline(false)->live()->withHelp('store.pwa'),
+                    Toggle::make('pwa_install_prompt')->label('رسالة "سطّب التطبيق" بعد تاني زيارة')->inline(false)
+                        ->visible(fn (Get $get) => $get('pwa_enabled')),
+                    TextInput::make('pwa_name')->label('اسم التطبيق')->maxLength(45)->visible(fn (Get $get) => $get('pwa_enabled')),
+                    TextInput::make('pwa_short_name')->label('الاسم تحت الأيقونة')->maxLength(12)
+                        ->helperText('12 حرف بالكتير')->visible(fn (Get $get) => $get('pwa_enabled')),
+                    ColorPicker::make('pwa_theme_color')->label('لون الشريط فوق')->required()->visible(fn (Get $get) => $get('pwa_enabled')),
+                    ColorPicker::make('pwa_background_color')->label('لون شاشة البداية')->required()->visible(fn (Get $get) => $get('pwa_enabled')),
+                    FileUpload::make('pwa_icon')->label('أيقونة التطبيق (PNG مربعة 512×512 أو أكبر)')
+                        ->image()->disk('public')->directory('pwa')->visibility('public')
+                        ->acceptedFileTypes(['image/png'])->maxSize(2048)
+                        ->imageEditor()->imageEditorAspectRatios(['1:1'])
+                        ->helperText('لو فاضية ← الـ favicon (ممكن ما تتسطّبش على أندرويد لو صغيرة)')
+                        ->columnSpanFull()->visible(fn (Get $get) => $get('pwa_enabled')),
+                ]),
+        ]);
+    }
+
+    /** أيقونة جديدة ← نمسح النسخ المصغّرة القديمة عشان تتعمل من الجديدة */
+    protected function afterSave(): void
+    {
+        $this->logSettingsChanges();
+        rescue(fn () => Storage::disk('public')->delete(['pwa/icon-192.png', 'pwa/icon-512.png']), report: false);
+    }
+}

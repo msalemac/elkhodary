@@ -24,7 +24,7 @@ class MenuItem extends Model
 
     public static function menus(): array
     {
-        return ['header' => 'الهيدر', 'footer' => 'الفوتر'];
+        return ['header' => 'الهيدر', 'footer' => 'الفوتر', 'mobile' => 'شريط الموبايل (تحت — لحد 5)'];
     }
 
     public static function types(): array

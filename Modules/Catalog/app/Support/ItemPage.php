@@ -29,11 +29,14 @@ final class ItemPage
         }
 
         $public = in_array($item->status, Storefront::PUBLIC_STATUSES, true) && ! $item->is_training;
-        if (! $public && ! CatalogRoutes::staff()) {
+        // STEP 21b (01 §13): الطقم المباع يفضل برابطه وعليه "اتباع" + "عايز زيه؟" — إلا لو اتقفل من المظهر ← الموقع والتطبيق
+        $sold = $item->status === 'sold' && ! $item->is_training
+            && (rescue(fn () => app(\Modules\System\Settings\StoreSettings::class)->sold_mode, 'show', false) ?? 'show') === 'show';
+        if (! $public && ! $sold && ! CatalogRoutes::staff()) {
             abort(404);
         }
 
-        return view('site.catalog.item', self::build($request, $item, $public));
+        return view('site.catalog.item', self::build($request, $item, $public || $sold) + ['sold' => $sold]);
     }
 
     public static function build(Request $request, Item $item, bool $public = true): array
@@ -114,9 +117,26 @@ final class ItemPage
             'ask' => ['title' => $what, 'code' => $code, 'img' => $gallery[0]['thumb'] ?? null, 'wa' => $wa, 'item' => $item->id],
             'phone' => Site::data()['contact']['phones'][0]['number'] ?? null,
             'related' => $related,
+            // "بلّغني" لطقم زيه (المباع): نفس القسم + خصائص الفلتر بتاعته
+            'notifyCategory' => $item->category,
+            'notifyFilters' => self::filterValues($item),
+            'similarWa' => Site::whatsapp(t('store.sold.wa', 'السلام عليكم، شفت :title (كود :code) واتباع — عندكم زيه؟', ['title' => $item->title, 'code' => $item->code])),
             'share' => ['url' => $base, 'text' => $item->title . ' — ' . $item->code, 'wa' => 'https://wa.me/?text=' . rawurlencode($item->title . ' ' . $base)],
             'image' => $gallery[0]['web'] ?? null,
         ];
+    }
+
+    /** قيم خصائص الفلتر للصنف ← نفس شكل ?f[] (عشان "بلّغني" بطقم زيه يتطابق لوحده) */
+    public static function filterValues(Item $item): array
+    {
+        return rescue(fn () => \Modules\Catalog\Models\ItemAttributeValue::query()->with(['attribute', 'option'])
+            ->where('item_id', $item->id)->get()
+            ->filter(fn ($v) => $v->attribute?->show_in_filter)
+            ->mapWithKeys(fn ($v) => [$v->attribute->key => match (true) {
+                $v->option !== null => $v->option->value,
+                $v->value_number !== null => CategoryListing::num($v->value_number),
+                default => (string) $v->value_text,
+            }])->filter(fn ($x) => $x !== '')->take(10)->all(), [], false);
     }
 
     /** "سُمك 15 مم · ألومنيوم" */

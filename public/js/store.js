@@ -1,0 +1,143 @@
+// 🛞 واجهة المعرض (STEP 14+) — JS عادي من غير build ولا مكتبات.
+// استفسر (data-ask) · التكبير (data-zoom) · تابات البحث (data-search) · معرض الصفحة (data-gallery) · فورمات AJAX (data-ajax)
+(() => {
+    const $ = (id) => document.getElementById(id);
+    let lastFocus = null;
+
+    const open = (id) => {
+        const ov = $(id);
+        if (!ov) return;
+        lastFocus = document.activeElement;
+        ov.hidden = false;
+        ov.classList.add('open');
+        ov.querySelector('[data-close]')?.focus();
+    };
+    const closeAll = () => {
+        document.querySelectorAll('.ov.open').forEach((o) => { o.classList.remove('open'); o.hidden = true; });
+        $('lbin')?.classList.remove('z');
+        const img = $('lbImg');
+        if (img) img.style.transform = '';
+        lastFocus?.focus?.();
+    };
+    const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
+
+    // ── استفسر
+    const ask = (d) => {
+        $('askTitle').textContent = d.title || '';
+        $('askCode').textContent = d.code || '';
+        $('askThumb').innerHTML = d.img ? `<img src="${d.img}" alt="">` : '';
+        const wa = $('askWa');
+        if (wa) { wa.href = d.wa || '#'; wa.hidden = !d.wa; }
+        const form = $('cbForm');
+        if (form) {
+            form.reset();
+            form.querySelector('[name=item_id]') && (form.querySelector('[name=item_id]').value = d.item || '');
+            form.querySelector('[name=subject]') && (form.querySelector('[name=subject]').value = d.title || '');
+            form.querySelectorAll('.ok,.err').forEach((m) => { m.hidden = true; });
+        }
+        open('ask');
+    };
+
+    // ── التكبير
+    let lbList = [], lbI = 0;
+    const drawLb = () => {
+        $('lbImg').src = lbList[lbI] || '';
+        $('lbCount').textContent = lbList.length > 1 ? `${lbI + 1} / ${lbList.length}` : '';
+        $('lbin').classList.remove('z');
+        $('lbImg').style.transform = '';
+    };
+    const zoom = (list, i = 0) => { lbList = list.filter(Boolean); lbI = i; if (!lbList.length) return; drawLb(); open('lb'); };
+    const step = (n) => { if (lbList.length < 2) return; lbI = (lbI + n + lbList.length) % lbList.length; drawLb(); };
+    $('lbPrev')?.addEventListener('click', () => step(-1));
+    $('lbNext')?.addEventListener('click', () => step(1));
+    $('lbin')?.addEventListener('click', (e) => {
+        const box = $('lbin'), img = $('lbImg');
+        if (box.classList.toggle('z')) {
+            const r = box.getBoundingClientRect();
+            img.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
+            img.style.transform = 'scale(2.2)';
+        } else img.style.transform = '';
+    });
+    // سحب للتقليب على الموبايل
+    let sx = null;
+    $('lbin')?.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    $('lbin')?.addEventListener('touchend', (e) => {
+        if (sx === null || $('lbin').classList.contains('z')) return;
+        const dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    });
+
+    document.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-ask],[data-zoom],[data-close]');
+        if (!t) { if (e.target.classList?.contains('ov')) closeAll(); return; }
+        if (t.dataset.ask) { const d = parse(t.dataset.ask); if (d) ask(d); }
+        else if (t.dataset.zoom) { const d = parse(t.dataset.zoom); if (d) zoom(d, +(t.dataset.index || 0)); }
+        else if (t.hasAttribute('data-close')) closeAll();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAll();
+        if ($('lb')?.classList.contains('open')) { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); }
+    });
+
+    // ── تابات (البحث وغيره): [data-tabs] > [data-tab=x] + [data-panel=x]
+    document.querySelectorAll('[data-tabs]').forEach((box) => {
+        const tabs = box.querySelectorAll('[data-tab]');
+        tabs.forEach((tab) => tab.addEventListener('click', () => {
+            tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+            box.querySelectorAll('[data-panel]').forEach((p) => {
+                const on = p.dataset.panel === tab.dataset.tab;
+                p.hidden = !on;
+                p.querySelectorAll('select,input').forEach((f) => { f.disabled = !on; });
+            });
+        }));
+        tabs[0]?.click();
+    });
+
+    // ── قوائم مرتبطة: <select data-depends="id-الأب" data-map='{"قيمة الأب":["…"]}'>
+    document.querySelectorAll('select[data-depends]').forEach((sel) => {
+        const parent = $(sel.dataset.depends), map = parse(sel.dataset.map) || {}, first = sel.options[0]?.outerHTML || '';
+        parent?.addEventListener('change', () => {
+            sel.innerHTML = first + (map[parent.value] || []).map((v) => `<option>${v}</option>`).join('');
+        });
+    });
+
+    // ── معرض صفحة الصنف: [data-gallery] — الصور المصغّرة بتغيّر الكبيرة، والكبيرة بتكبّر
+    document.querySelectorAll('[data-gallery]').forEach((g) => {
+        const list = parse(g.dataset.gallery) || [];
+        const main = g.querySelector('[data-main]');
+        let i = 0;
+        const show = (n) => {
+            i = n;
+            main.querySelector('img').src = list[i].web;
+            g.querySelectorAll('[data-thumb]').forEach((b) => b.classList.toggle('on', +b.dataset.thumb === i));
+        };
+        g.querySelectorAll('[data-thumb]').forEach((b) => b.addEventListener('click', () => show(+b.dataset.thumb)));
+        main?.addEventListener('click', () => zoom(list.map((x) => x.large || x.web), i));
+        let gx = null;
+        main?.addEventListener('touchstart', (e) => { gx = e.touches[0].clientX; }, { passive: true });
+        main?.addEventListener('touchend', (e) => {
+            if (gx === null || list.length < 2) return;
+            const dx = e.changedTouches[0].clientX - gx; gx = null;
+            if (Math.abs(dx) > 40) show((i + (dx < 0 ? 1 : -1) + list.length) % list.length);
+        });
+    });
+
+    // ── فورمات AJAX (اطلب نكلمك · بلّغني): data-ajax ← JSON {ok, message}
+    document.addEventListener('submit', async (e) => {
+        const f = e.target.closest('form[data-ajax]');
+        if (!f) return;
+        e.preventDefault();
+        const ok = f.querySelector('.ok'), err = f.querySelector('.err'), btn = f.querySelector('[type=submit]');
+        ok && (ok.hidden = true); err && (err.hidden = true); btn && (btn.disabled = true);
+        try {
+            const res = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) { f.reset(); if (ok) { ok.textContent = data.message || ok.textContent; ok.hidden = false; } }
+            else if (err) { err.textContent = data.message || Object.values(data.errors || {})[0]?.[0] || err.textContent; err.hidden = false; }
+        } catch (x) { err && (err.hidden = false); }
+        btn && (btn.disabled = false);
+    });
+
+    // ── صفحة الصنف: زرار ثابت تحت على الموبايل
+    if (document.querySelector('.sticky-cta')) document.body.classList.add('has-cta');
+})();

@@ -47,10 +47,12 @@
     </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- 🛞 واجهة المعرض (STEP 14): CSS وJS عاديين ← بيشتغلوا من غير assets:build --}}
+    <link rel="stylesheet" href="{{ asset('css/store.css') }}?v={{ @filemtime(public_path('css/store.css')) }}">
     @include('site.partials.tracking-head')
     @stack('head')
 </head>
-<body class="min-h-screen flex flex-col pb-24 md:pb-0">
+<body class="store min-h-screen flex flex-col">
     @include('site.partials.tracking-body')
 
     @if ($look['top_bar'])
@@ -64,12 +66,15 @@
     </main>
 
     @include('site.partials.footer')
-    @include('site.partials.mobile-bar')
 
     @if ($site['contact']['whatsapp_float'])
-        @include('site.partials.whatsapp-float')
+        <a class="fab" href="{{ \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')) }}"
+           target="_blank" rel="noopener" aria-label="{{ t('store.fab.label', 'تواصل على واتساب') }}"><x-site-icon name="whatsapp-logo" weight="fill" /></a>
     @endif
 
+    @include('site.partials.ask-sheet')
+
+    <script src="{{ asset('js/store.js') }}?v={{ @filemtime(public_path('js/store.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>

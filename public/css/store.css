@@ -226,3 +226,9 @@ a.row:hover{outline:1px solid var(--red)}
 .bigsearch{display:flex;gap:8px;max-width:720px}
 .bigsearch input{flex:1;min-height:52px;font-size:17px}
 @media(max-width:520px){.form .two2{grid-template-columns:1fr}}
+
+/* STEP 19: تابعنا */
+.socgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.soccard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;font-weight:800;transition:.2s}
+.soccard:hover{border-color:var(--red);transform:translateY(-2px)}
+.soccard .ic2{background:var(--red);color:#fff}

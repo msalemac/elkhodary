@@ -271,6 +271,12 @@ class DemoSeeder extends Seeder
                     'status' => $i === 0 ? 'new' : 'contacted', 'contacted_at' => $i === 0 ? null : now()->subHour(), 'source' => 'callback',
                 ]);
             }
+            if ($i === 2) {   // رسالة من صفحة تواصل معنا (STEP 19)
+                Demo::create(Inquiry::class, [
+                    'customer_id' => $c->id, 'name' => $name, 'phone' => $phone, 'governorate' => $gov, 'source' => 'contact',
+                    'subject' => 'شحن لبورسعيد', 'message' => 'عايز أعرف تكلفة شحن طقم كاوتش لبورسعيد ومدته.', 'status' => 'new',
+                ]);
+            }
             if ($i === 2 && $tires) {
                 Demo::create(NotifyRequest::class, [
                     'customer_id' => $c->id, 'category_id' => $tires->id, 'filters' => ['tire_width' => '205', 'tire_ratio' => '55', 'tire_diameter' => '16'],

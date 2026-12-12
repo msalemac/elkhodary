@@ -38,6 +38,7 @@ final class HomeGrid
         'contact' => ['label' => 'التواصل والخريطة', 'bleed' => true],
         'text' => ['label' => 'نص حر', 'bleed' => false],
         'banner' => ['label' => 'بانر (عنوان + زرار)', 'bleed' => false],
+        'social' => ['label' => 'تابعنا (السوشيال)', 'bleed' => false],
     ];
 
     // ───────────────────────────── الموقع
@@ -66,6 +67,7 @@ final class HomeGrid
             'tip' => filled($box->opt('text')) ? [] : null,
             'contact' => ['contact' => Site::data()['contact']],
             'text' => filled($box->opt('content')) ? [] : null,
+            'social' => ($links = Site::data()['social']) ? ['links' => $links] : null,
             'banner' => filled($box->opt('title')) ? ['url' => $box->opt('button_url') ?: Site::whatsapp($box->opt('title'))] : null,
             default => null,
         }, null, true);
@@ -146,6 +148,28 @@ final class HomeGrid
         return $cards ? ['cards' => $cards] : null;
     }
 
+    /**
+     * طرق الدفع لصفحة /payments (STEP 19): من بوكس "طرق الدفع" في الرئيسية المنشورة — عشان تتكتب في مكان واحد بس.
+     * مفيش بوكس ← الافتراضي بتاع النموذج.
+     */
+    public static function paymentGroups(): array
+    {
+        $box = rescue(fn () => HomeBox::query()->where('type', 'payments')
+            ->whereHas('row', fn ($r) => $r->whereHas('layout', fn ($l) => $l->where('is_published', true)))->first(), null, false);
+        $groups = $box ? (array) $box->opt('groups', []) : [];
+        if (! $groups) {
+            foreach (self::defaultRows() as [, , $boxes]) {
+                foreach ($boxes as $b) {
+                    if ($b['type'] === 'payments') {
+                        $groups = $b['settings']['groups'];
+                    }
+                }
+            }
+        }
+
+        return array_values(array_filter($groups, fn ($g) => filled($g['title'] ?? null)));
+    }
+
     // ───────────────────────────── اللوحة
 
     /** خانات كل نوع (جوه settings) — بتظهر حسب النوع */
@@ -166,7 +190,7 @@ final class HomeGrid
 
         return [
             // عام لأغلب الأنواع
-            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact'))->schema([
+            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social'))->schema([
                 TextInput::make('settings.title')->label('العنوان')->maxLength(120),
                 TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250),
             ]),
@@ -253,6 +277,7 @@ final class HomeGrid
                 ['title' => 'تقسيط', 'items' => ['valU', 'Contact', 'sympl', 'سهولة', 'Premium Card', 'فرصة', 'أمان', 'حالا', 'klivvr', 'خزنة', 'seven', 'TRU']],
                 ['title' => 'محافظ', 'items' => ['المحافظ الإلكترونية']],
             ]])]],
+            ['full', 'soft', [$box('social', ['title' => 'تابعنا', 'lead' => 'أحدث الأطقم والشغل في المركز أول بأول.'])]],
             ['full', 'default', [$box('contact', ['title' => 'تواصل معنا', 'lead' => 'الأسعار والشحن بالتواصل، لأنها بتتغير حسب الصنف والمحافظة.', 'hours' => true, 'map' => true])]],
         ];
     }

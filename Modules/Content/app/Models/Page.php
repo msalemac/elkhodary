@@ -32,7 +32,7 @@ class Page extends Model
             trim((string) config('app.admin_path', 'admin'), '/'), 'admin', 'storage', 'livewire', 'build',
             'css', 'js', 'fonts', 'filament', 'up', 'robots.txt', 'sitemap.xml', 'login', 'logout',
             'register', 'api', 'products', 'categories', 'brands', 'search', 'cart', 'p',
-            'tires', 'rims', 'accessories', 'fitment', 'services', 'item',
+            'tires', 'rims', 'accessories', 'fitment', 'services', 'item', 'contact', 'payments', 'inquiry', 'notify-me',
         ]);
     }
 

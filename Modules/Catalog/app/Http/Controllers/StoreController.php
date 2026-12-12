@@ -42,6 +42,23 @@ class StoreController
         ]);
     }
 
+    /** 📍 /contact (STEP 19) */
+    public function contact()
+    {
+        return view('site.contact');
+    }
+
+    /** 💳 /payments (STEP 19) — نفس مجموعات بوكس طرق الدفع في الرئيسية */
+    public function payments()
+    {
+        $groups = class_exists(\Modules\Content\Support\HomeGrid::class) ? \Modules\Content\Support\HomeGrid::paymentGroups() : [];
+
+        return view('site.payments', [
+            'groups' => $groups,
+            'wa' => \Modules\System\Support\Site::whatsapp(t('payments.wa', 'السلام عليكم، عايز أعرف تفاصيل التقسيط')),
+        ]);
+    }
+
     public function inquiry(Request $request): JsonResponse
     {
         $data = $this->validated($request, [

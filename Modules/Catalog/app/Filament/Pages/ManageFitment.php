@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Filament\Pages;
 
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -60,6 +61,20 @@ class ManageFitment extends SettingsPage
                     TextInput::make('tolerance_max')->label('فرق القطر "مقبول" لحد')->numeric()->minValue(1)->maxValue(6)->step(0.1)->suffix('%')->required()
                         ->gte('tolerance_excellent'),
                     TextInput::make('width_range')->label('البدائل: عرض الكاوتش ± كام مم')->numeric()->minValue(10)->maxValue(100)->step(10)->suffix('مم')->required(),
+                ]),
+
+            Section::make('اختار لعربيتك (STEP 25)')->columns(2)
+                ->description('الصفحة /fitment وبوكس الرئيسية · الحدود دي بتحدد "يركب مباشرة / بإضافة / محتاج تأكيد"')
+                ->schema([
+                    Toggle::make('finder_enabled')->label('شغالة للعملاء')->inline(false)->withHelp('fit.finder'),
+                    CheckboxList::make('tabs')->label('التابات في البوكس')->columns(3)->required()
+                        ->options(['car' => 'بالعربية', 'tire' => 'بمقاس الكاوتش', 'rim' => 'بمقاس الجنط']),
+                    Toggle::make('allow_adapters')->label('نعرض جنوط بأبعاد مختلفة "بفلانشة تغيير أبعاد"')->inline(false),
+                    Toggle::make('allow_spacers')->label('نعرض جنوط أوفستها عالي "بفلانشة طرد"')->inline(false),
+                    TextInput::make('offset_margin')->label('سماحية الأوفست برّه مدى العربية')->numeric()->minValue(0)->maxValue(20)->suffix('مم')->required(),
+                    TextInput::make('inspect_spacer_mm')->label('فلانشة أتخن من كده ← "يُفضّل معاينة"')->numeric()->minValue(5)->maxValue(50)->suffix('مم')->required(),
+                    TextInput::make('inspect_upsize')->label('تكبير الجنط بالبوصة ← "يُفضّل معاينة"')->numeric()->minValue(1)->maxValue(4)->required(),
+                    Toggle::make('index_model_pages')->label('صفحات الموديلات تتأرشف في جوجل')->inline(false),
                 ]),
 
             Section::make('بيانات العربيات (STEP 23)')->columns(2)

@@ -46,8 +46,12 @@ final class SearchRouter
         }
 
         // 3) مقاس كاوتش
-        // (01 §11) المقاس ← "اختار لعربيتك" والمقاس مكتوب. لحد STEP 25: حاسبة المقاسات (فيها "متاح عندنا") — ولو الأدوات مقفولة ← قسم الكاوتش
+        // (01 §11) المقاس ← "اختار لعربيتك" والمقاس مكتوب · لو مقفولة ← حاسبة المقاسات · لو مقفولة ← قسم الكاوتش
         if (preg_match('~(\d{3})\s*[/\\\\\-\s]\s*(\d{2})\s*(?:Z?R|-|/|\s)?\s*(\d{2})~iu', $q, $m)) {
+            // STEP 25: "اختار لعربيتك" والمقاس مكتوب (01 §11)
+            if (\Illuminate\Support\Facades\Route::has('fitment') && rescue(fn () => TireMath::settings()->finder_enabled, false, false)) {
+                return ['redirect' => route('fitment', ['size' => "{$m[1]}/{$m[2]}R{$m[3]}"])];
+            }
             if (\Illuminate\Support\Facades\Route::has('fitment.calculator') && rescue(fn () => TireMath::settings()->tools_enabled, false, false)) {
                 return ['redirect' => route('fitment.calculator', ['size' => "{$m[1]}/{$m[2]}R{$m[3]}"])];
             }

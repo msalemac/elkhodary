@@ -16,7 +16,7 @@ class FitmentMenuSeeder extends Seeder
         if (! class_exists(MenuItem::class)) {
             return;
         }
-        foreach ([['header', 'المقاسات', 'calculator', '/fitment/calculator'], ['footer', 'حاسبة المقاسات', 'calculator', '/fitment/calculator'], ['footer', 'اقرا كاوتشك', 'magnifying-glass', '/fitment/read-your-tire']] as [$menu, $label, $icon, $url]) {
+        foreach ([['header', 'اختار لعربيتك', 'steering-wheel', '/fitment'], ['header', 'المقاسات', 'calculator', '/fitment/calculator'], ['footer', 'حاسبة المقاسات', 'calculator', '/fitment/calculator'], ['footer', 'اقرا كاوتشك', 'magnifying-glass', '/fitment/read-your-tire']] as [$menu, $label, $icon, $url]) {
             MenuItem::firstOrCreate(['menu' => $menu, 'type' => 'url', 'url' => $url], [
                 'label' => $label, 'icon' => $icon, 'is_visible' => true, 'new_tab' => false,
                 'sort' => (int) MenuItem::where('menu', $menu)->max('sort') + 1,

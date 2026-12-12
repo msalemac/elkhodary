@@ -232,6 +232,48 @@
         else if (e.target.closest('[data-filt-close]') || (document.body.classList.contains('filt-open') && !e.target.closest('#filtPanel'))) filt(false);
     });
 
+    // ── 🛞 بوكس "اختار لعربيتك" (STEP 25): الماركة ← الموديل ← السنة (← الفئة) — "ورّيني المناسب" مقفول لحد السنة
+    document.querySelectorAll('[data-fit-box]').forEach((box) => {
+        const f = box.querySelector('[data-fit-car]');
+        if (!f) return;
+        const api = box.dataset.api, base = box.dataset.result;
+        const [mk, md, yr, tr] = ['make', 'model', 'year', 'car'].map((n) => f.elements[n]);
+        const trimWrap = f.querySelector('.fit-trim'), btn = f.querySelector('button[type=submit]');
+        const pick = mk.options[0]?.textContent || '';
+        const fill = (sel, rows, map) => {
+            sel.innerHTML = `<option value="">${pick}</option>` + rows.map((r) => { const [v, l] = map(r); return `<option value="${String(v).replace(/"/g, '&quot;')}">${String(l).replace(/</g, '&lt;')}</option>`; }).join('');
+            sel.disabled = !rows.length;
+        };
+        const get = (path, q) => fetch(`${api}/${path}?${new URLSearchParams(q)}`, { headers: { Accept: 'application/json' } }).then((r) => r.ok ? r.json() : []).catch(() => []);
+        const ready = () => { btn.disabled = !(mk.value && md.value && yr.value && (trimWrap.hidden || tr.value)); };
+        mk.addEventListener('change', async () => {
+            fill(md, [], () => []); fill(yr, [], () => []); trimWrap.hidden = true; tr.disabled = true; ready();
+            if (mk.value) fill(md, await get('models', { make: mk.value }), (r) => [r.slug, r.label]);
+        });
+        md.addEventListener('change', async () => {
+            fill(yr, [], () => []); trimWrap.hidden = true; tr.disabled = true; ready();
+            if (md.value) fill(yr, await get('years', { make: mk.value, model: md.value }), (y) => [y, y]);
+        });
+        yr.addEventListener('change', async () => {
+            trimWrap.hidden = true; tr.disabled = true; ready();
+            if (!yr.value) return;
+            const trims = await get('trims', { make: mk.value, model: md.value, year: yr.value });
+            if (trims.length > 1) {
+                fill(tr, trims, (t) => [t.id, t.label]);
+                tr.insertAdjacentHTML('beforeend', `<option value="unsure">${tr.closest('form').dataset.unsure || 'مش متأكد'}</option>`);
+                trimWrap.hidden = false;
+            }
+            ready();
+        });
+        tr.addEventListener('change', ready);
+        f.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!(mk.value && md.value && yr.value) || (!trimWrap.hidden && !tr.value)) { ready(); return; }
+            const q = !trimWrap.hidden && tr.value ? (tr.value === 'unsure' ? '?unsure=1' : `?car=${encodeURIComponent(tr.value)}`) : '';
+            location.href = `${base}/${encodeURIComponent(mk.value)}/${encodeURIComponent(md.value)}/${encodeURIComponent(yr.value)}${q}`;
+        });
+    });
+
     // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
     document.addEventListener('submit', (e) => {
         const f = e.target.closest('form[data-wa]');

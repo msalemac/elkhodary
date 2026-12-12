@@ -28,7 +28,8 @@ final class HomeGrid
     /** bleed = بياخد عرض الشاشة كله بخلفيته (لازم يبقى لوحده في صف "عرض كامل") */
     public const TYPES = [
         'hero' => ['label' => 'الواجهة (العجلة + الأزرار)', 'bleed' => true],
-        'search' => ['label' => 'البحث بالمقاس / بالعربية', 'bleed' => true],
+        'fitment' => ['label' => '🛞 اختار لعربيتك (بالعربية / بالمقاس)', 'bleed' => true],
+        'search' => ['label' => 'البحث بالمقاس (قديم — اتبدّل بـ "اختار لعربيتك")', 'bleed' => true],
         'categories' => ['label' => 'الأقسام', 'bleed' => false],
         'items' => ['label' => 'أصناف (وصل حديثًا / مميزة / قسم)', 'bleed' => false],
         'services' => ['label' => 'الخدمات', 'bleed' => false],
@@ -60,6 +61,7 @@ final class HomeGrid
         return rescue(fn () => match ($box->type) {
             'hero' => ['wa' => Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع'))],
             'search' => self::search($box),
+            'fitment' => self::fitment(),
             'categories' => self::categories($box),
             'items' => self::items($box),
             'services', 'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
@@ -78,6 +80,18 @@ final class HomeGrid
         $fqcn = 'Modules\\Catalog\\' . $class;
 
         return class_exists($fqcn) ? $fqcn : null;
+    }
+
+    /** 🛞 بوكس "اختار لعربيتك" (STEP 25 — 01 §12: بدل بوكس البحث القديم) */
+    private static function fitment(): ?array
+    {
+        $ctl = 'Modules\\Catalog\\Http\\Controllers\\FitmentController';
+        if (! class_exists($ctl) || ! rescue(fn () => \Modules\Catalog\Support\Fitment\Engine::settings()->finder_enabled, false, false)) {
+            return null;
+        }
+        $makes = $ctl::makes();
+
+        return $makes ? ['makes' => $makes, 'tabs' => \Modules\Catalog\Support\Fitment\Engine::settings()->tabs] : null;
     }
 
     private static function search(HomeBox $box): ?array
@@ -195,6 +209,8 @@ final class HomeGrid
                 TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250),
             ]),
 
+            TextInput::make('settings.title')->label('العنوان')->maxLength(80)->placeholder('اختار لعربيتك')->visible($is('fitment')),
+
             Grid::make(2)->visible($is('hero'))->schema([
                 TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية'),
                 TextInput::make('settings.title')->label('العنوان الكبير')->maxLength(150)->required(),
@@ -260,7 +276,7 @@ final class HomeGrid
                 'trust' => ['تقسيط في المركز', 'شحن لكل المحافظات', 'تقرير فحص لكل طقم استيراد'],
                 'wheel' => true, 'whatsapp' => true, 'button_label' => 'تصفّح الجنوط',
             ])]],
-            ['full', 'default', [$box('search', ['car_tab' => true])]],
+            ['full', 'default', [$box('fitment', ['title' => 'اختار لعربيتك'])]],
             ['full', 'default', [$box('categories', ['limit' => 4])]],
             ['full', 'default', [$box('items', ['title' => 'وصل حديثًا', 'lead' => 'أطقم استيراد وأستوك، كل طقم ليه صوره وكوده وتقرير فحص.', 'source' => 'latest', 'limit' => 8])]],
             ['full', 'soft', [$box('services', ['title' => 'خدماتنا في المركز', 'lead' => 'بأحدث الأجهزة، وعلى يد فنيين محترفين.', 'groups' => [

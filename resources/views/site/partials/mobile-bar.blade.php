@@ -8,6 +8,9 @@
     $bar = array_slice($menus['mobile'] ?? [], 0, 5);
     if (! $bar) {
         $bar[] = ['label' => t('mobile.home', 'الرئيسية'), 'url' => url('/'), 'icon' => 'house', 'new_tab' => false];
+        if (Route::has('fitment')) {   // STEP 25 — 01 §13: الرئيسية · اختار لعربيتك · المعرض · واتساب · المزيد
+            $bar[] = ['label' => t('mobile.fitment', 'لعربيتك'), 'url' => route('fitment'), 'icon' => 'steering-wheel', 'new_tab' => false];
+        }
         $first = rescue(fn () => class_exists(\Modules\Catalog\Models\Category::class)
             ? \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->first() : null, null, false);
         if ($first) {
@@ -16,7 +19,7 @@
         if ($c['whatsapp']) {
             $bar[] = ['label' => t('mobile.whatsapp', 'واتساب'), 'url' => \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')), 'icon' => 'whatsapp-logo', 'new_tab' => true, 'main' => true];
         }
-        if ($c['phones']) {
+        if ($c['phones'] && ! Route::has('fitment')) {
             $bar[] = ['label' => t('mobile.call', 'اتصل'), 'url' => 'tel:' . preg_replace('/[^\d+]/', '', $c['phones'][0]['number']), 'icon' => 'phone', 'new_tab' => false];
         }
         $bar[] = ['label' => t('mobile.more', 'المزيد'), 'url' => '#more', 'icon' => 'list', 'new_tab' => false, 'more' => true];

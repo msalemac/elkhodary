@@ -1,18 +1,28 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Catalog\Http\Controllers\FitmentController;
 use Modules\Catalog\Http\Controllers\FitmentToolsController;
 use Modules\Catalog\Http\Controllers\StoreController;
 
-// 🛒 الموقع (STEP 18/19/22) — الأقسام والأصناف نفسها بتتحل من SiteRoutes (مش هنا)
+// 🛒 الموقع (STEP 18/19/22/25) — الأقسام والأصناف نفسها بتتحل من SiteRoutes (مش هنا)
 Route::middleware('web')->group(function () {
     Route::get('/search', [StoreController::class, 'search'])->name('store.search')->middleware('throttle:60,1');
     Route::get('/contact', [StoreController::class, 'contact'])->name('store.contact');
     Route::get('/payments', [StoreController::class, 'payments'])->name('store.payments');
     Route::post('/inquiry', [StoreController::class, 'inquiry'])->name('store.inquiry')->middleware('throttle:5,1');
-    // 🛞 أدوات المقاسات (STEP 22) — /fitment نفسه (اختار لعربيتك) في STEP 25
+    // 🛞 اختار لعربيتك (STEP 25) — الأدوات قبل الـ {make} عشان ما تتلخبطش
+    Route::get('/fitment', [FitmentController::class, 'index'])->name('fitment');
+    Route::prefix('fitment/api')->middleware('throttle:120,1')->group(function () {
+        Route::get('models', [FitmentController::class, 'models'])->name('fitment.api.models');
+        Route::get('years', [FitmentController::class, 'years'])->name('fitment.api.years');
+        Route::get('trims', [FitmentController::class, 'trims'])->name('fitment.api.trims');
+        Route::get('check', [FitmentController::class, 'check'])->name('fitment.api.check');
+    });
+    // 🛞 أدوات المقاسات (STEP 22)
     Route::get('/fitment/read-your-tire', [FitmentToolsController::class, 'read'])->name('fitment.read');
     Route::get('/fitment/calculator', [FitmentToolsController::class, 'calculator'])->name('fitment.calculator');
     Route::get('/fitment/compare', [FitmentToolsController::class, 'compare'])->name('fitment.compare');
+    Route::get('/fitment/{make}/{model}/{year}', [FitmentController::class, 'result'])->whereNumber('year')->name('fitment.result');
     Route::post('/notify-me', [StoreController::class, 'notify'])->name('store.notify')->middleware('throttle:5,1');
 });

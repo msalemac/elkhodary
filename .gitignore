@@ -41,3 +41,4 @@ error_log
 !.env.example
 *.save
 *.save.*
+*.zip

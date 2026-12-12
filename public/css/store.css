@@ -350,3 +350,38 @@ a.row:hover{outline:1px solid var(--red)}
 .fit-foot{display:grid;gap:12px;margin-top:18px}
 .fit-guide summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:8px}.fit-guide summary svg{width:20px;height:20px}
 .fit-foot .btn{justify-self:start}
+
+/* STEP 25: اختار لعربيتك */
+.fitbox{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:18px;box-shadow:var(--site-shadow,0 10px 30px rgba(0,0,0,.08));display:grid;gap:12px}
+.fitbox-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.fitbox-head h2{margin:0;display:flex;align-items:center;gap:8px;font-size:22px}
+.fitbox-head h2 svg{width:28px;height:28px;color:var(--red)}
+.fit-steps.mini{margin:0}.fit-steps.mini li{font-size:12px;padding:4px 10px 4px 6px}.fit-steps.mini span{width:20px;height:20px;font-size:11px}
+.fitbox .sform{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fitbox .sform label{display:grid;gap:4px}
+.fit-dontknow{font-size:14px;font-weight:800;color:var(--red)}
+.fit-summary{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:var(--r);padding:14px 16px;font-weight:800;font-size:17px;margin-bottom:14px}
+@supports not (color: color-mix(in srgb, red 50%, blue)){.fit-summary{background:var(--soft);border-color:var(--red)}}
+.fit-orig dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}
+.fit-orig dt{font-weight:800;color:var(--mute)}.fit-orig dt.trim{grid-column:1/-1;color:var(--red);margin-top:8px}
+.fit-orig dd{margin:0;font-weight:700}
+.fit .box{margin-bottom:14px}
+.fit-sec{font-size:22px;margin:22px 0 6px}
+.fit-kind{margin-top:12px}.fit-kind-title{font-size:20px;margin:16px 0 8px}
+.fit-group{margin-bottom:18px}.fit-group h3{display:flex;align-items:center;gap:6px;font-size:17px;margin:10px 0}
+.fit-item{display:grid;gap:6px;align-content:start}
+.fit-notes{list-style:none;margin:0;padding:8px 10px;background:var(--soft);border-radius:12px;font-size:13px;font-weight:700;display:grid;gap:4px}
+.fit-notes li::before{content:'• ';color:var(--red)}
+.insp{color:#b45309}.fit-notes .insp::before{content:''}
+.fit-addons{display:grid;gap:8px;margin-top:8px}
+.fit-addon{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.fit-addon small{display:block;color:var(--mute);font-size:13px}
+.fit-addon .btn{min-height:38px;font-size:14px;white-space:nowrap}
+.fit-trims{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.fit-trims .box{display:grid;gap:4px;margin:0;text-decoration:none;transition:.2s}.fit-trims .box:hover{border-color:var(--red)}
+.fit-trims .box small{color:var(--mute)}.fit-trims .unsure{border-style:dashed}
+.fit-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.fit-tools .box{display:grid;gap:4px;justify-items:start;text-decoration:none;margin:0}.fit-tools svg{width:28px;height:28px;color:var(--red)}
+.fit-tools small{color:var(--mute)}
+.fit-legend ul{margin:8px 0 0;padding-inline-start:18px;display:grid;gap:4px}.fit-legend summary{cursor:pointer;font-weight:800}
+.fit-credit{font-size:12px;color:var(--mute);margin-top:16px}.fit-credit a{color:inherit;text-decoration:underline}

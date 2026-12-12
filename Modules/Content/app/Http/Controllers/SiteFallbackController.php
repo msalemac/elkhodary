@@ -16,6 +16,12 @@ class SiteFallbackController
 {
     public function __invoke(Request $request)
     {
+        // 🛡 طلب لوحة (Livewire) وصل هنا = جدار الحماية (ModSecurity) منعه وApache حوّله GET (05 #40)
+        // ← علامة بتظهر في الصيانة ← حالة السيرفر
+        if (str_starts_with($request->path(), 'livewire-')) {
+            rescue(fn () => \Illuminate\Support\Facades\Cache::put('system:livewire_blocked_at', now()->toIso8601String(), now()->addDays(7)), report: false);
+            abort(404);
+        }
         if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             abort(404);
         }

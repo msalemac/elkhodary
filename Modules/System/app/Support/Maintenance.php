@@ -1,0 +1,240 @@
+<?php
+
+namespace Modules\System\Support;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+use Throwable;
+
+/**
+ * 🛠 الصيانة (STEP 26b): فحص حالة السيرفر + أوامر الترمينال المعتادة بزراير + مفتاح GitHub لنسخة الإنتاج.
+ * كل الأوامر بتشتغل جوه PHP (Artisan::call) — مش exec — فشغالة على cPanel من غير ترمينال.
+ */
+final class Maintenance
+{
+    /** الأوامر المسموحة من اللوحة (مفيش أي أمر برّه القايمة دي) */
+    public const COMMANDS = [
+        'clear' => ['label' => 'مسح الكاش', 'icon' => 'heroicon-o-sparkles', 'color' => 'gray',
+            'desc' => 'بعد أي zip أو تعديل في الإعدادات — زي optimize:clear',
+            'run' => [['optimize:clear', []]]],
+        'sync' => ['label' => 'تحديث الشروحات والنصوص', 'icon' => 'heroicon-o-language', 'color' => 'info',
+            'desc' => 'help:sync + texts:sync — بعد أي خطوة فيها شروحات أو نصوص جديدة',
+            'run' => [['help:sync', []], ['texts:sync', []]]],
+        'migrate' => ['label' => 'تحديث قاعدة البيانات', 'icon' => 'heroicon-o-circle-stack', 'color' => 'warning',
+            'desc' => 'migrate — بعد أي zip فيه جداول أو إعدادات جديدة (بيتاخد نسخة القاعدة الليلية زي ما هي)',
+            'run' => [['migrate', ['--force' => true]]], 'confirm' => true],
+        'perms' => ['label' => 'تحديث الصلاحيات', 'icon' => 'heroicon-o-shield-check', 'color' => 'warning',
+            'desc' => 'shield:generate + RolesSeeder — بعد أي شاشة أو صفحة جديدة في اللوحة',
+            'run' => [['shield:generate', ['--all' => true, '--panel' => 'admin']],
+                ['db:seed', ['--class' => 'Modules\\System\\Database\\Seeders\\RolesSeeder', '--force' => true]]], 'confirm' => true],
+        'queue' => ['label' => 'شغّل الطابور دلوقتي', 'icon' => 'heroicon-o-play', 'color' => 'gray',
+            'desc' => 'الصور الصغيرة والإيميلات المستنية — من غير ما تستنى الـ cron',
+            'run' => [['queue:work', ['--stop-when-empty' => true, '--max-time' => 50, '--tries' => 3, '--timeout' => 45]]]],
+        'retry' => ['label' => 'إعادة المهام الفاشلة', 'icon' => 'heroicon-o-arrow-path', 'color' => 'gray',
+            'desc' => 'queue:retry all — بعد ما تحل سبب الفشل',
+            'run' => [['queue:retry', ['id' => ['all']]]]],
+        'storage' => ['label' => 'إصلاح لينك الصور', 'icon' => 'heroicon-o-photo', 'color' => 'gray',
+            'desc' => 'storage:link — لو الصور مش ظاهرة في الموقع',
+            'run' => [['storage:link', ['--force' => true]]], 'confirm' => true],
+    ];
+
+    /** تشغيل مجموعة أوامر ← [ok, output] */
+    public static function run(string $key): array
+    {
+        $cmd = self::COMMANDS[$key] ?? throw new RuntimeException('أمر مش معروف');
+        @set_time_limit(300);
+        $out = [];
+        $ok = true;
+        foreach ($cmd['run'] as [$name, $args]) {
+            try {
+                if ($name === 'storage:link') {
+                    self::relinkStorage();
+                }
+                $code = Artisan::call($name, $args);
+                $out[] = '$ ' . $name . "\n" . trim(Artisan::output());
+                $ok = $ok && $code === 0;
+            } catch (Throwable $e) {
+                report($e);
+                $out[] = '$ ' . $name . "\n✘ " . $e->getMessage();
+                $ok = false;
+                break;
+            }
+        }
+        activity('system')->withProperties(['command' => $key, 'ok' => $ok])->log('الصيانة: ' . $cmd['label']);
+
+        return [$ok, mb_substr(implode("\n\n", $out), 0, 6000)];
+    }
+
+    /** لينك الصور لو بايظ (بيشاور على مكان غلط) ← بيتشال الأول عشان storage:link يعمله صح */
+    private static function relinkStorage(): void
+    {
+        $link = public_path('storage');
+        if (is_link($link) && realpath($link) !== realpath(storage_path('app/public'))) {
+            @unlink($link);
+        }
+    }
+
+    // ───────────────────────────── الفحص
+
+    /** @return list<array{label:string, ok:?bool, value:string, hint:?string}> — ok: true ✅ / false ❌ / null ⚠ */
+    public static function checks(): array
+    {
+        $rows = [];
+
+        // الـ cron (النبضة من routes/console.php كل دقيقة)
+        $beat = Cache::get('system:scheduler_heartbeat');
+        $ago = $beat ? Carbon::parse($beat)->diffInSeconds(now()) : null;
+        $rows[] = ['label' => 'الـ cron (schedule:run)', 'ok' => $ago !== null && $ago < 180,
+            'value' => $beat ? 'آخر نبضة من ' . Carbon::parse($beat)->diffForHumans() : 'مفيش نبضة خالص',
+            'hint' => $ago !== null && $ago < 180 ? null : 'cPanel ← Cron Jobs: التوقيت لازم * * * * * (كل دقيقة)، والأمر: cd $HOME/' . basename(base_path()) . ' && TMPDIR=$HOME/tmp $HOME/bin/php artisan schedule:run >> /dev/null 2>&1'];
+
+        // الطابور
+        $jobs = rescue(fn () => DB::table('jobs')->count(), null, false);
+        $failed = rescue(fn () => DB::table('failed_jobs')->count(), null, false);
+        $rows[] = ['label' => 'الطابور', 'ok' => $jobs === null ? null : ($jobs < 50 && ! $failed ? true : ($failed ? false : null)),
+            'value' => 'مستني: ' . ($jobs ?? '?') . ' · فشل: ' . ($failed ?? '?'),
+            'hint' => $failed ? 'فيه مهام فشلت — شوف السبب في laravel.log وبعدين "إعادة المهام الفاشلة"' : ($jobs >= 50 ? 'مهام كتير مستنية — الـ cron شغال؟ أو "شغّل الطابور دلوقتي"' : null)];
+
+        // لينك الصور
+        $link = public_path('storage');
+        $linkOk = is_link($link) && realpath($link) === realpath(storage_path('app/public'));
+        $rows[] = ['label' => 'لينك الصور (public/storage)', 'ok' => $linkOk,
+            'value' => is_link($link) ? '→ ' . readlink($link) : (file_exists($link) ? 'فولدر عادي مش لينك!' : 'مش موجود'),
+            'hint' => $linkOk ? null : 'دوس "إصلاح لينك الصور"'];
+
+        // البيئة
+        $rows[] = ['label' => 'البيئة', 'ok' => ! (app()->isProduction() && config('app.debug')),
+            'value' => 'APP_ENV=' . app()->environment() . ' · DEBUG=' . (config('app.debug') ? 'on' : 'off') . ' · ' . parse_url((string) config('app.url'), PHP_URL_HOST),
+            'hint' => app()->isProduction() && config('app.debug') ? '⚠ الإنتاج لازم APP_DEBUG=false' : null];
+
+        // PHP
+        $mem = ini_get('memory_limit');
+        $rows[] = ['label' => 'PHP', 'ok' => true, 'value' => PHP_VERSION . ' · ' . PHP_SAPI . ' · memory ' . $mem . ' · time ' . ini_get('max_execution_time') . 's', 'hint' => null];
+
+        // .env
+        $env = base_path('.env');
+        $perm = is_file($env) ? substr(sprintf('%o', fileperms($env)), -3) : null;
+        $rows[] = ['label' => 'صلاحيات .env', 'ok' => $perm === '600' ? true : null, 'value' => $perm ?? 'مش موجود',
+            'hint' => $perm === '600' ? null : 'cPanel ← File Manager ← .env ← Permissions = 600'];
+
+        // المساحة
+        $free = @disk_free_space(base_path());
+        $rows[] = ['label' => 'المساحة الفاضية', 'ok' => $free === false ? null : $free > 2 * 1024 ** 3,
+            'value' => $free === false ? '?' : round($free / 1024 ** 3, 1) . ' GB', 'hint' => null];
+
+        // النسخ الاحتياطي (STEP 21)
+        $dir = dirname(base_path()) . '/backups/' . basename(base_path());
+        $last = collect(glob($dir . '/*') ?: [])->map(fn ($f) => filemtime($f))->max();
+        $rows[] = ['label' => 'آخر نسخة احتياطية', 'ok' => $last ? $last > time() - 36 * 3600 : null,
+            'value' => $last ? Carbon::createFromTimestamp($last)->diffForHumans() : 'مفيش نسخ في ~/backups/' . basename(base_path()),
+            'hint' => $last ? null : 'سطر cron النسخ (STEP 21) + ملف ~/.elkhodary-backup.cnf'];
+
+        // الحماية (ModSecurity) — بتتعرف من آخر طلب Livewire اتمنع (حالة 404 من صايد الروابط)
+        $blocked = Cache::get('system:livewire_blocked_at');
+        $rows[] = ['label' => 'جدار الحماية (ModSecurity)', 'ok' => $blocked ? (Carbon::parse($blocked)->lt(now()->subDay()) ? true : false) : true,
+            'value' => $blocked ? 'آخر طلب لوحة اتمنع: ' . Carbon::parse($blocked)->diffForHumans() : 'مفيش طلبات اتمنعت',
+            'hint' => $blocked && Carbon::parse($blocked)->gt(now()->subDay()) ? 'WHM ← ModSecurity Tools ← Hits List: شوف رقم القاعدة وضيفه لسطر SecRuleRemoveById (05 #40)' : null];
+
+        return $rows;
+    }
+
+    // ───────────────────────────── مفتاح GitHub (Deploy key)
+
+    public const KEY_ALIAS = 'github-elkhodary-prod';
+
+    public const KEY_FILE = 'github_elkhodary_prod';
+
+    public static function sshDir(): string
+    {
+        return rtrim((string) (getenv('HOME') ?: dirname(base_path())), '/') . '/.ssh';
+    }
+
+    /** المفتاح العام لو موجود */
+    public static function publicKey(): ?string
+    {
+        $pub = self::sshDir() . '/' . self::KEY_FILE . '.pub';
+
+        return is_file($pub) ? trim((string) file_get_contents($pub)) : null;
+    }
+
+    public static function hasAlias(): bool
+    {
+        $cfg = self::sshDir() . '/config';
+
+        return is_file($cfg) && preg_match('/^\s*Host\s+' . preg_quote(self::KEY_ALIAS, '/') . '\s*$/m', (string) file_get_contents($cfg));
+    }
+
+    /**
+     * مفتاح ed25519 جديد لنسخة الإنتاج (للقراءة بس على GitHub) + سطر الـ alias في ~/.ssh/config.
+     * المفتاح السري بيتكتب في ~/.ssh بصلاحية 600 وما بيتعرضش أبدًا. لو موجود ← بيرجّع العام زي ما هو (مش بيتكتب فوقه).
+     */
+    public static function generateDeployKey(): string
+    {
+        if ($pub = self::publicKey()) {
+            self::ensureAlias();
+
+            return $pub;
+        }
+        if (! function_exists('sodium_crypto_sign_seed_keypair')) {
+            throw new RuntimeException('امتداد sodium مش متفعّل في PHP — اعمل المفتاح من الترمينال (03 §20)');
+        }
+        $dir = self::sshDir();
+        if (! is_dir($dir) && ! @mkdir($dir, 0700, true)) {
+            throw new RuntimeException('مش قادر أعمل فولدر ~/.ssh');
+        }
+        @chmod($dir, 0700);
+        $file = $dir . '/' . self::KEY_FILE;
+        if (is_file($file)) {
+            throw new RuntimeException('فيه مفتاح سري موجود من غير .pub — ما اتلمسش. امسحه من File Manager لو مش محتاجه وجرّب تاني');
+        }
+
+        $comment = 'elkhodary-prod@' . (gethostname() ?: 'server');
+        [$private, $public] = self::ed25519($comment);
+
+        if (file_put_contents($file, $private, LOCK_EX) === false) {
+            throw new RuntimeException('مش قادر أكتب المفتاح');
+        }
+        chmod($file, 0600);
+        file_put_contents($file . '.pub', $public . "\n", LOCK_EX);
+        chmod($file . '.pub', 0644);
+        self::ensureAlias();
+        activity('system')->log('الصيانة: مفتاح GitHub جديد لنسخة الإنتاج');
+
+        return $public;
+    }
+
+    private static function ensureAlias(): void
+    {
+        if (self::hasAlias()) {
+            return;
+        }
+        $cfg = self::sshDir() . '/config';
+        $block = "\n# elkhodary production (read-only deploy key) — من لوحة الصيانة\nHost " . self::KEY_ALIAS . "\n    HostName github.com\n    User git\n    IdentityFile ~/.ssh/" . self::KEY_FILE . "\n    IdentitiesOnly yes\n";
+        file_put_contents($cfg, $block, FILE_APPEND | LOCK_EX);
+        @chmod($cfg, 0600);
+    }
+
+    /** ed25519 بصيغة OpenSSH (openssh-key-v1، من غير باسورد) — نفس اللي بيطلّعه ssh-keygen -t ed25519 -N "" */
+    public static function ed25519(string $comment): array
+    {
+        $kp = sodium_crypto_sign_seed_keypair(random_bytes(SODIUM_CRYPTO_SIGN_SEEDBYTES));
+        $pk = sodium_crypto_sign_publickey($kp);
+        $sk = sodium_crypto_sign_secretkey($kp);   // 64 بايت = seed + public
+        $s = fn (string $v) => pack('N', strlen($v)) . $v;
+
+        $pubBlob = $s('ssh-ed25519') . $s($pk);
+        $check = random_bytes(4);
+        $priv = $check . $check . $s('ssh-ed25519') . $s($pk) . $s($sk) . $s($comment);
+        for ($i = 1; strlen($priv) % 8; $i++) {
+            $priv .= chr($i);
+        }
+        $body = 'openssh-key-v1' . "\0" . $s('none') . $s('none') . $s('') . pack('N', 1) . $s($pubBlob) . $s($priv);
+        $pem = "-----BEGIN OPENSSH PRIVATE KEY-----\n" . chunk_split(base64_encode($body), 70, "\n") . "-----END OPENSSH PRIVATE KEY-----\n";
+        sodium_memzero($sk);
+
+        return [$pem, 'ssh-ed25519 ' . base64_encode($pubBlob) . ' ' . $comment];
+    }
+}

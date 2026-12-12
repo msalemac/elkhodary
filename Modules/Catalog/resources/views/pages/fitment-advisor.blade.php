@@ -67,7 +67,7 @@
                 @endif
 
                 @if (! Modules\Catalog\Support\Fitment\Engine::available($r['groups'] ?? []))
-                    <p class="fa-empty">مفيش حاجة متاحة دلوقتي — سجّل طلب "بلّغني" للعميل من صفحة طلبات الإبلاغ، أو اقترح عليه مقاس تاني.</p>
+                    <p class="fa-empty">@if (collect($r['groups'] ?? [])->flatMap(fn ($g) => $g['confirm'] ?? [])->isNotEmpty())مفيش حاجة تركب أكيد — اللي فوق "محتاج تأكيد" بالمعاينة أو بقياس العربية.@else مفيش حاجة متاحة دلوقتي — سجّل طلب "بلّغني" للعميل من صفحة طلبات الإبلاغ، أو اقترح عليه مقاس تاني.@endif</p>
                 @endif
             </x-filament::section>
 
@@ -87,6 +87,8 @@
         .fa-table{overflow-x:auto}.fa-table table{width:100%;font-size:.875rem;border-collapse:collapse}
         .fa-table th,.fa-table td{padding:.5rem;border-bottom:1px solid rgba(0,0,0,.06);text-align:start;vertical-align:top}
         .dark .fa-table th,.dark .fa-table td{border-color:rgba(255,255,255,.08)}
+        .fa-table td:nth-child(3),.fa-table td:nth-child(6),.fa-table td:nth-child(4){white-space:nowrap}
+        .fa-table .fi-badge{white-space:nowrap;max-width:none}
         .fa-link{color:var(--primary-600,#dc2626);font-weight:700}.fa-notes{font-size:.8rem;opacity:.8;max-width:22rem}
         .fa-list{list-style:disc;padding-inline-start:1.25rem;font-size:.875rem;display:grid;gap:.35rem}
         .fa-empty{font-weight:700;color:#b45309;margin-top:1rem}

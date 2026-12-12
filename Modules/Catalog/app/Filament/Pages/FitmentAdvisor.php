@@ -107,7 +107,8 @@ class FitmentAdvisor extends Page
                     ->visible(fn (Get $get) => $get('mode') === 'size'),
                 Select::make('rim')->label('قطر الجنط')->live()->columnSpan(1)->placeholder('الأصلي')
                     ->visible(fn (Get $get) => $get('mode') === 'car')
-                    ->options(fn (Get $get) => ($c = $this->selectedCar()) ? collect(Engine::rimOptions($c))->mapWithKeys(fn ($o, $d) => [$d => $d . '"' . ($o ? ' (الأصلي)' : '')])->all() : []),
+                    ->options(fn (Get $get) => ($c = $this->selectedCar()) ? collect(Engine::rimOptions($c))->mapWithKeys(fn ($o, $d) => [$d => $d . '"' . ($o ? ' (الأصلي)' : '')])->all() : [])
+                    ->helperText(fn () => ($c = $this->selectedCar()) && ! Engine::rimOptions($c) ? 'العربية دي مفيهاش مقاسات جنط متسجلة — كمّلها من "بيانات العربيات"' : null),
             ]),
             Section::make('ابعت النتيجة للعميل')->columns(['default' => 1, 'md' => 3])->compact()
                 ->visible(fn () => $this->result() !== null)

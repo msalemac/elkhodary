@@ -52,6 +52,9 @@ class CatalogServiceProvider extends ServiceProvider
         // 🔔 فحص أسبوعي لتحديثات بيانات العربيات (STEP 24) — من سطر schedule:run الموجود
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
             $schedule->command('fitment:check-update')->weeklyOn(0, '04:00')->withoutOverlapping();
+            // FIX-44: طلب التحديث من زرار اللوحة ← بيتنفّذ هنا (CLI من غير حد وقت المتصفح) خلال دقيقة
+            $schedule->command('fitment:import-ankusi --queued')->everyMinute()->withoutOverlapping(30)
+                ->when(fn () => filled(rescue(fn () => app(\Modules\Catalog\Settings\FitmentSettings::class)->import_requested, null, false)));
         });
         Nav::stat('fitment', fn () => \Modules\Catalog\Filament\Resources\FitmentWatches\FitmentWatchResource::canViewAny()
             ? ['label' => 'موديل ناقص (تغطية مصر)', 'value' => (fn ($c) => $c['partial'] + $c['missing'])(\Modules\Catalog\Support\Fitment\Coverage::summary(cached: true)), 'color' => 'warning',

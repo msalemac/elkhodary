@@ -43,6 +43,37 @@ class FitmentSettings extends Settings
 
     public ?string $remote_checked_at;
 
+    // ── التحديث من اللوحة (FIX-44): الزرار بيسجّل طلب ← schedule:run بينفّذه في الخلفية ← النتيجة في الجرس
+    /** null = مفيش طلب · 'plan' = ملخص بس · 'apply' = نفّذ */
+    public ?string $import_requested;
+
+    public ?string $import_requested_at;
+
+    // ── اختار لعربيتك نفسها (STEP 25 — 01 §9، 02 §28 "الإعدادات ← اختار لعربيتك")
+    /** الأداة شغالة للعميل (/fitment + بوكس الرئيسية) */
+    public bool $finder_enabled;
+
+    /** التابات: بالعربية · بمقاس الكاوتش · بمقاس الجنط */
+    public array $tabs;
+
+    /** نسمح بنتايج "بفلانشة تغيير أبعاد" (PCD مختلف) */
+    public bool $allow_adapters;
+
+    /** نسمح بنتايج "بفلانشة طرد" (أوفست أكبر من المدى) */
+    public bool $allow_spacers;
+
+    /** سماحية الأوفست برّه مدى العربية (مم) قبل ما نعتبره محتاج فلانشة */
+    public int $offset_margin;
+
+    /** فلانشة أتخن من كده ← "يُفضّل معاينة في المركز" */
+    public int $inspect_spacer_mm;
+
+    /** تكبير الجنط أكتر من كده (+2) ← "يُفضّل معاينة" */
+    public int $inspect_upsize;
+
+    /** صفحات الموديلات /fitment/{make}/{model}/{year} تتأرشف في جوجل */
+    public bool $index_model_pages;
+
     public static function group(): string
     {
         return 'fitment';

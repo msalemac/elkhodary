@@ -5,6 +5,7 @@ namespace Modules\Catalog\Filament\Pages;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -65,20 +66,32 @@ class QuickAddItem extends Page
             ->statePath('data')
             ->model(Item::class)
             ->components([
-                Section::make()->schema(array_slice(ItemResource::basicsFields(), 0, 3)),
-                Section::make('المقاس')
+                // FIX-42: مترتبة في شبكة بدل عمود واحد طويل — على الموبايل بترجع تحت بعض لوحدها
+                Section::make('① القسم والحالة')->icon('heroicon-o-squares-2x2')->compact()
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->schema(array_slice(ItemResource::basicsFields(), 0, 3)),
+
+                Section::make('② المقاس')->icon('heroicon-o-arrows-pointing-out')->compact()
+                    ->description('اكتب المقاس في سطر واحد والخانات تتملى لوحدها — أو املاها بإيدك')
                     ->visible(fn (Get $get) => filled($get('primary_category_id')))
+                    ->columns(['default' => 2, 'md' => 3, 'xl' => 4])
                     ->schema(fn (Get $get) => array_merge(
                         [ItemResource::smartField()],
                         ItemAttributes::fields($get('primary_category_id') ? (int) $get('primary_category_id') : null, requiredOnly: true),
                     )),
-                Section::make('الصور')->schema([ItemResource::mediaFields()[0]]),
-                Section::make('الكود والكمية')->schema(ItemResource::variantFields('dv')),
-                Section::make()->schema([
-                    Select::make('status')->label('احفظه كـ')->native(false)->required()
-                        ->options(fn () => Item::userCanPublish()
-                            ? ['draft' => 'مسودة', 'available' => 'متاح']
-                            : ['draft' => 'مسودة (هكمّله بعدين)', 'in_review' => 'ابعته للمراجعة']),
+
+                Grid::make(['default' => 1, 'lg' => 2])->schema([
+                    Section::make('③ الصور')->icon('heroicon-o-camera')->compact()
+                        ->schema([ItemResource::mediaFields()[0]]),
+
+                    Section::make('④ الكود والكمية والحفظ')->icon('heroicon-o-archive-box')->compact()
+                        ->columns(['default' => 1, 'sm' => 2])
+                        ->schema(array_merge(ItemResource::variantFields('dv'), [
+                            Select::make('status')->label('احفظه كـ')->native(false)->required()->columnSpanFull()
+                                ->options(fn () => Item::userCanPublish()
+                                    ? ['draft' => 'مسودة', 'available' => 'متاح']
+                                    : ['draft' => 'مسودة (هكمّله بعدين)', 'in_review' => 'ابعته للمراجعة']),
+                        ])),
                 ]),
             ]);
     }

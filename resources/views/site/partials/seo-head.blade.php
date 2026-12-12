@@ -26,6 +26,8 @@
     <meta name="msvalidate.01" content="{{ $site['seo']->bing_verification }}">
 @endif
 
+@include('site.partials.schema')
+
 @if ($site['favicon'])
     <link rel="icon" href="{{ $site['favicon'] }}">
     <link rel="apple-touch-icon" href="{{ $site['favicon'] }}">

@@ -37,6 +37,21 @@ class SeoSettings extends Settings
 
     public ?string $bing_verification;
 
+    /** بيانات المحل لجوجل (JSON-LD LocalBusiness) — STEP 20 */
+    public bool $schema_enabled;
+
+    /** TireShop | AutoRepair | AutoPartsStore */
+    public string $business_type;
+
+    public ?string $geo_lat;
+
+    public ?string $geo_lng;
+
+    /** صفحات القسم بالفلاتر ← noindex (عشان جوجل ما يشوفش مئات النسخ من نفس الصفحة) */
+    public bool $noindex_filtered;
+
+    public const BUSINESS_TYPES = ['TireShop' => 'محل كاوتش (TireShop)', 'AutoRepair' => 'مركز صيانة (AutoRepair)', 'AutoPartsStore' => 'قطع غيار (AutoPartsStore)'];
+
     public function title(?string $page = null, ?string $site = null): string
     {
         $site ??= rescue(fn () => app(GeneralSettings::class)->site_name, config('app.name'), false);

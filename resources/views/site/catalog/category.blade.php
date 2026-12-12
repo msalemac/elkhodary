@@ -4,8 +4,16 @@
 --}}
 @extends('layouts.site')
 
-@section('title', $category->name)
-@section('description', $category->description ?: t('store.cat.meta', ':name — اسأل على المتاح بالكود والصور على واتساب.', ['name' => $category->name]))
+@section('title', $category->meta_title ?: $category->name)
+@section('description', $category->meta_description ?: ($category->description ?: t('store.cat.meta', ':name — اسأل على المتاح بالكود والصور على واتساب.', ['name' => $category->name])))
+{{-- السيو (STEP 20): نسخ القسم بالفلاتر/الترتيب ما بتتأرشفش · مسار لجوجل --}}
+@if (($filtered || request()->has('sort')) && ($site['seo']->noindex_filtered ?? true))
+    @section('noindex', '1')
+@endif
+@if ($image = $category->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($category->image) : null)
+    @section('og_image', $image)
+@endif
+@include('site.partials.breadcrumb-schema', ['crumbs' => $crumbs, 'current' => $url])
 
 @section('content')
     <section class="band">
@@ -103,6 +111,10 @@
                             @endforeach
                             @if ($page->hasMorePages())<a href="{{ $page->nextPageUrl() }}" rel="next" aria-label="{{ t('store.next', 'التالي') }}">‹</a>@endif
                         </nav>
+                    @endif
+
+                    @if ($category->seo_text && ! $filtered && $page->onFirstPage())
+                        <div class="box page-content" style="margin-top:24px">{!! \Modules\Catalog\Support\Storefront::safeHtml($category->seo_text) !!}</div>
                     @endif
 
                     @if ($cards)

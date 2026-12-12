@@ -12,6 +12,7 @@
 @unless ($public)
     @section('noindex', '1')
 @endunless
+@include('site.partials.breadcrumb-schema', ['crumbs' => $crumbs, 'current' => $url])
 
 @section('content')
     <section class="band">
@@ -103,7 +104,7 @@
                     @endif
 
                     @if ($item->description)
-                        <div class="box"><h3>{{ t('store.item.details', 'التفاصيل') }}</h3><div class="page-content">{!! $item->description !!}</div></div>
+                        <div class="box"><h3>{{ t('store.item.details', 'التفاصيل') }}</h3><div class="page-content">{!! \Modules\Catalog\Support\Storefront::safeHtml($item->description) !!}</div></div>
                     @endif
 
                     @if ($services)

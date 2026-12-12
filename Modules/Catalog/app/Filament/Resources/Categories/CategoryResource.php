@@ -5,6 +5,7 @@ namespace Modules\Catalog\Filament\Resources\Categories;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -100,6 +101,17 @@ class CategoryResource extends Resource
                     IconPicker::make('icon'),
                     Textarea::make('description')->label('وصف القسم')->rows(3)->maxLength(1000)->columnSpanFull()
                         ->helperText('بيظهر فوق المنتجات في صفحة القسم، وبيفيد في جوجل'),
+                ]),
+            Section::make('السيو (جوجل)')->columnSpan(2)->columns(2)->collapsible()->collapsed()
+                ->description('اختياري — لو فاضي بيتكتب أوتوماتيك من اسم القسم ووصفه.')
+                ->schema([
+                    TextInput::make('meta_title')->label('العنوان في جوجل')->maxLength(70)->withHelp('catalog.category.seo')
+                        ->helperText('أقل من 60 حرف أحسن — مثلًا: كاوتش استيراد بالإسماعيلية'),
+                    Textarea::make('meta_description')->label('الوصف في جوجل')->rows(2)->maxLength(300)
+                        ->helperText('150 حرف تقريبًا'),
+                    RichEditor::make('seo_text')->label('نص تحت المنتجات')->columnSpanFull()
+                        ->toolbarButtons(['bold', 'italic', 'link', 'h2', 'h3', 'bulletList'])
+                        ->helperText('فقرة أو اتنين عن القسم (المقاسات، الماركات، الضمان) — بتساعد في الظهور في جوجل'),
                 ]),
             Section::make()
                 ->columnSpan(1)

@@ -115,4 +115,14 @@ final class Storefront
             return ['sort' => $attr->sort_order, 'name' => $attr->name, 'value' => $parts . ($parts !== '' && $attr->unit ? ' ' . $attr->unit : '')];
         })->filter(fn ($r) => $r['value'] !== '')->sortBy('sort')->values();
     }
+
+    /** HTML من المحرر (وصف الصنف، نص السيو للقسم) بعد التنضيف — مفيش سكريبت ولا أحداث (STEP 20) */
+    public static function safeHtml(?string $html): string
+    {
+        $html = (string) $html;
+
+        return \Illuminate\Support\Str::hasMacro('sanitizeHtml')
+            ? (string) \Illuminate\Support\Str::of($html)->sanitizeHtml()
+            : preg_replace('/href\s*=\s*(["\']?)\s*javascript:[^"\'>\s]*\1/i', 'href="#"', preg_replace('/\s(on\w+|style)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', strip_tags($html, '<p><br><h2><h3><h4><strong><b><em><i><u><a><ul><ol><li><blockquote><table><thead><tbody><tr><th><td>')));
+    }
 }

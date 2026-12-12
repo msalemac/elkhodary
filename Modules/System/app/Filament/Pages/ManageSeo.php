@@ -4,6 +4,7 @@ namespace Modules\System\Filament\Pages;
 
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -98,6 +99,20 @@ class ManageSeo extends SettingsPage
                 ->schema([
                     Toggle::make('indexing_enabled')->label('السماح لمحركات البحث بأرشفة الموقع')
                         ->helperText('نسخة التطوير (dev.) دايمًا مقفولة للأرشفة مهما كان الإعداد ده'),
+                ]),
+
+            Section::make('بيانات المحل لجوجل (Schema)')
+                ->description('بتخلّي جوجل يفهم إن ده محل حقيقي: الاسم والعنوان والتليفون والمواعيد واللوجو والسوشيال — من الهوية والتواصل أوتوماتيك.')
+                ->columns(2)->collapsible()
+                ->schema([
+                    Toggle::make('schema_enabled')->label('فعّل بيانات المحل')->inline(false)->withHelp('seo.schema'),
+                    Select::make('business_type')->label('نوع النشاط')->options(SeoSettings::BUSINESS_TYPES)->required()->native(false),
+                    TextInput::make('geo_lat')->label('خط العرض (Latitude)')->placeholder('30.5965')->maxLength(20)
+                        ->rule('nullable')->regex('/^-?\d{1,3}(\.\d+)?$/')->withHelp('seo.geo'),
+                    TextInput::make('geo_lng')->label('خط الطول (Longitude)')->placeholder('32.2715')->maxLength(20)
+                        ->rule('nullable')->regex('/^-?\d{1,3}(\.\d+)?$/'),
+                    Toggle::make('noindex_filtered')->label('صفحات الأقسام بالفلاتر مش تتأرشف')->inline(false)->columnSpanFull()
+                        ->helperText('مستحسن: القسم نفسه بيتأرشف، ونسخه بالفلاتر لأ.'),
                 ]),
 
             Section::make('أدوات جوجل والتتبع')

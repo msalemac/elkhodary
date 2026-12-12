@@ -260,3 +260,10 @@ a.row:hover{outline:1px solid var(--red)}
 .sold-box b{color:var(--red);font-size:18px}
 .badge.sold{background:#7f1d1d;color:#fff}
 .gal.sold img{filter:grayscale(.6)}
+
+/* FIX-40: الأيقونات جوه الشارات والعناوين الصغيرة كانت بتكبر لمقاسها الطبيعي (زي "بتقرير فحص") */
+.fchips a,.fchips button,.chips span,.chips a,.vpick a{display:inline-flex;align-items:center;gap:6px}
+.fchips svg,.chips svg,.vpick svg,.box h3 svg,.crumbs svg,.helpbar svg,.sold-box svg,.rbar svg,.note svg,.spec svg,.pbox svg,.empty svg,.dot-photo svg{width:18px;height:18px;flex:none}
+.box h3{display:flex;align-items:center;gap:8px}
+.soccard svg{width:22px;height:22px}
+.installbar .ic2 svg{width:22px;height:22px}

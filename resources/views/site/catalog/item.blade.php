@@ -105,7 +105,7 @@
 
                     @if ($specs)
                         <table class="spec">
-                            @foreach ($specs as [$k, $v])<tr><td>{{ $k }}</td><td dir="auto">{{ $v }}</td></tr>@endforeach
+                            @foreach ($specs as $row)<tr><td>{{ $row[0] }} @if (! empty($row[2]))<x-store.help :key="'attr.' . $row[2]" />@endif</td><td dir="auto">{{ $row[1] }}</td></tr>@endforeach
                         </table>
                     @endif
 
@@ -114,7 +114,7 @@
                     @endif
 
                     @if ($item->warranty)
-                        <div class="box"><h3><x-site-icon name="shield-check" weight="fill" />{{ t('store.item.warranty', 'الضمان') }}</h3><p style="margin:0">{{ $item->warranty }}</p></div>
+                        <div class="box"><h3><x-site-icon name="shield-check" weight="fill" />{{ t('store.item.warranty', 'الضمان') }} <x-store.help key="site.item.warranty" /></h3><p style="margin:0">{{ $item->warranty }}</p></div>
                     @endif
 
                     @if ($item->description)

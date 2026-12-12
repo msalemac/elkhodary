@@ -94,7 +94,8 @@ final class Storefront
     /** المواصفات (للصفحة): [[name, value], …] بالترتيب */
     public static function specs(Item $item): array
     {
-        return self::values($item, 'show_in_specs')->map(fn ($r) => [$r['name'], $r['value']])->all();
+        // [الاسم, القيمة, مفتاح الخاصية] — المفتاح للـ ⓘ (attr.{key}) في صفحة الطقم (FIX-41)
+        return self::values($item, 'show_in_specs')->map(fn ($r) => [$r['name'], $r['value'], $r['key'] ?? null])->all();
     }
 
     private static function values(Item $item, string $flag): Collection
@@ -112,7 +113,7 @@ final class Storefront
                 default => (string) $v->value_text,
             })->filter(fn ($s) => $s !== '')->implode('، ');
 
-            return ['sort' => $attr->sort_order, 'name' => $attr->name, 'value' => $parts . ($parts !== '' && $attr->unit ? ' ' . $attr->unit : '')];
+            return ['sort' => $attr->sort_order, 'key' => $attr->key, 'name' => $attr->name, 'value' => $parts . ($parts !== '' && $attr->unit ? ' ' . $attr->unit : '')];
         })->filter(fn ($r) => $r['value'] !== '')->sortBy('sort')->values();
     }
 

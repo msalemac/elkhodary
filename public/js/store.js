@@ -202,6 +202,36 @@
         bar?.querySelector('[data-install-no]')?.addEventListener('click', () => { store.set('install_no', '1'); bar.hidden = true; });
     }
 
+    // ── ⓘ للعميل (FIX-41): فتح/قفل الشرح · واحد بس مفتوح · برّه أو Esc يقفل
+    const closeQh = (except) => document.querySelectorAll('.qh.open').forEach((q) => {
+        if (q === except) return;
+        q.classList.remove('open'); q.querySelector('.qh-pop').hidden = true;
+        q.querySelector('[data-qh-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-qh-toggle]');
+        if (!b) { if (!e.target.closest('.qh-pop')) closeQh(); return; }
+        e.preventDefault(); e.stopPropagation();
+        const q = b.closest('.qh'), pop = q.querySelector('.qh-pop'), opening = pop.hidden;
+        closeQh(q);
+        pop.hidden = !opening; q.classList.toggle('open', opening); b.setAttribute('aria-expanded', String(opening));
+        if (opening) {   // ما يطلعش برّه الشاشة
+            pop.style.transform = '';
+            const r = pop.getBoundingClientRect();
+            const shift = r.left < 8 ? 8 - r.left : (r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0);
+            if (shift) pop.style.transform = `translateX(${shift}px)`;
+        }
+    }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQh(); });
+
+    // ── الفلاتر من تحت على الموبايل (FIX-41)
+    const fp = $('filtPanel');
+    const filt = (on) => { if (!fp) return; fp.classList.toggle('open', on); document.body.classList.toggle('filt-open', on); };
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-filt-open]')) filt(true);
+        else if (e.target.closest('[data-filt-close]') || (document.body.classList.contains('filt-open') && !e.target.closest('#filtPanel'))) filt(false);
+    });
+
     // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
     document.addEventListener('submit', (e) => {
         const f = e.target.closest('form[data-wa]');

@@ -77,7 +77,7 @@ final class ItemPage
         if ($variant) {
             foreach ($variant->axisValues as $av) {
                 if ($av->attribute?->show_in_specs) {
-                    $specs[] = [$av->attribute->name, $av->display() . ($av->attribute->unit && $av->value_number !== null ? ' ' . $av->attribute->unit : '')];
+                    $specs[] = [$av->attribute->name, $av->display() . ($av->attribute->unit && $av->value_number !== null ? ' ' . $av->attribute->unit : ''), $av->attribute->key];
                 }
             }
         }

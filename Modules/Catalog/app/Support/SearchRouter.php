@@ -10,7 +10,7 @@ use Modules\Catalog\Models\ItemVariant;
  * 🔎 بحث الهيدر (STEP 18) — بيفهم اللي العميل كتبه ويوديه للمكان الصح:
  *   1) كودنا (ST-0142) أو كود نسخة (AC-0007-2) ← صفحة الصنف
  *   2) كود التاجر لنسخة ظاهرة ← صفحة الصنف (🔒 الكود نفسه عمره ما بيظهر في أي صفحة)
- *   3) مقاس كاوتش (205/55R16 · 205 55 16) ← قسم الكاوتش بالفلاتر
+ *   3) مقاس كاوتش (205/55R16 · 205 55 16) ← حاسبة المقاسات (STEP 22) أو قسم الكاوتش بالفلاتر
  *   4) PCD (5x114.3) أو جنط R17 ← قسم الجنوط بالفلاتر
  *   5) غير كده ← نتايج بالاسم والماركة
  * الأرقام العربي بتتحوّل لإنجليزي.
@@ -46,9 +46,14 @@ final class SearchRouter
         }
 
         // 3) مقاس كاوتش
-        if (preg_match('~(\d{3})\s*[/\\\\\-\s]\s*(\d{2})\s*(?:Z?R|-|/|\s)?\s*(\d{2})~iu', $q, $m)
-            && ($url = self::categoryWith('tires', ['tire_width' => $m[1], 'tire_ratio' => $m[2], 'tire_diameter' => $m[3]]))) {
-            return ['redirect' => $url];
+        // (01 §11) المقاس ← "اختار لعربيتك" والمقاس مكتوب. لحد STEP 25: حاسبة المقاسات (فيها "متاح عندنا") — ولو الأدوات مقفولة ← قسم الكاوتش
+        if (preg_match('~(\d{3})\s*[/\\\\\-\s]\s*(\d{2})\s*(?:Z?R|-|/|\s)?\s*(\d{2})~iu', $q, $m)) {
+            if (\Illuminate\Support\Facades\Route::has('fitment.calculator') && rescue(fn () => TireMath::settings()->tools_enabled, false, false)) {
+                return ['redirect' => route('fitment.calculator', ['size' => "{$m[1]}/{$m[2]}R{$m[3]}"])];
+            }
+            if ($url = self::categoryWith('tires', ['tire_width' => $m[1], 'tire_ratio' => $m[2], 'tire_diameter' => $m[3]])) {
+                return ['redirect' => $url];
+            }
         }
 
         // 4) جنوط: PCD أو قطر

@@ -37,11 +37,20 @@ class CatalogServiceProvider extends ServiceProvider
         $this->loadViewsFrom($base . '/resources/views', 'catalog');   // view('catalog::…')
 
         if ($this->app->runningInConsole()) {
-            $this->commands([\Modules\Catalog\Console\PurgeContactsCommand::class]);   // STEP 21
+            $this->commands([\Modules\Catalog\Console\PurgeContactsCommand::class,   // STEP 21
+                \Modules\Catalog\Console\FitmentImportCommand::class, \Modules\Catalog\Console\FitmentRestoreCommand::class]);   // STEP 23
         }
         $this->registerDashboard();
         $this->registerTour();
         $this->registerCustomers($base);
+        // 🚗 اختار لعربيتك (STEP 23): مجموعة في اللوحة
+        Nav::register('fitment', [
+            'label' => 'اختار لعربيتك', 'color' => '#0EA5E9', 'icon' => 'steering-wheel', 'sort' => 16,
+            'desc' => 'بيانات العربيات (الماركات والموديلات والمقاسات) اللي بتشغّل "اختار لعربيتك".',
+        ]);
+        Nav::stat('fitment', fn () => \Modules\Catalog\Filament\Resources\Cars\CarResource::canViewAny()
+            ? ['label' => 'عربية', 'value' => \Modules\Catalog\Models\Car::count(), 'color' => 'info', 'url' => \Modules\Catalog\Filament\Resources\Cars\CarResource::getUrl('index')]
+            : null);
 
         // 🔔 إشعارات المراجعة (STEP 13): مستني مراجعة · رجع بملاحظة · اتنشر
         Item::saved(fn (Item $item) => ReviewNotifier::handle($item));

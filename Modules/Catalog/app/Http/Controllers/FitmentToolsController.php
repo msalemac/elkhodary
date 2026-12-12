@@ -1,0 +1,93 @@
+<?php
+
+namespace Modules\Catalog\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Modules\Catalog\Support\TireMath;
+use Modules\System\Support\Site;
+
+/**
+ * 🛞 أدوات المقاسات (STEP 22 — 01 §10، 02 §5):
+ *   /fitment/read-your-tire  🔎 اقرا كاوتشك
+ *   /fitment/calculator      🧮 حاسبة المقاسات (?size=205/55R16&rim=17)
+ *   /fitment/compare         ⚖️ قارن مقاسين (?a=…&b=…)
+ * الحساب نفسه في المتصفح (public/js/fitment.js) عشان يبقى فوري — والأرقام والجداول من هنا.
+ */
+class FitmentToolsController
+{
+    private function guard(): void
+    {
+        abort_unless(rescue(fn () => TireMath::settings()->tools_enabled, true, false), 404);
+    }
+
+    /** البيانات المشتركة اللي fitment.js بيقراها */
+    private function config(): array
+    {
+        $s = TireMath::settings();
+
+        return [
+            'excellent' => (float) $s->tolerance_excellent,
+            'max' => (float) $s->tolerance_max,
+            'widthRange' => (int) $s->width_range,
+            'stock' => $s->show_stock ? TireMath::stockSizes() : null,
+            'notifyBase' => $s->show_stock ? TireMath::notifyBase() : null,
+            'load' => TireMath::LOAD,
+            'speed' => TireMath::SPEED,
+            'wa' => Site::whatsapp(''),
+            't' => [
+                'excellent' => t('fit.excellent', 'ممتاز'),
+                'ok' => t('fit.ok', 'مقبول'),
+                'in_stock' => t('fit.in_stock', 'متاح عندنا'),
+                'notify' => t('fit.notify', 'بلّغني'),
+                'original' => t('fit.original', 'الأصلي'),
+                'higher' => t('fit.higher', 'بتعلى'),
+                'lower' => t('fit.lower', 'بتوطى'),
+                'same' => t('fit.same', 'زي ما هي'),
+                'mm' => t('fit.mm', 'مم'),
+                'total' => t('fit.total', 'القطر'),
+                'side' => t('fit.side', 'الجنب'),
+                'circ' => t('fit.circ', 'المحيط'),
+                'revs' => t('fit.revs', 'لفّة / كم'),
+                'width' => t('fit.width', 'العرض'),
+                'rim_d' => t('fit.rim_d', 'قطر الجنط'),
+                'speedo' => t('fit.speedo', 'العداد 100 ='),
+                'height' => t('fit.height', 'الارتفاع'),
+                'none' => t('fit.none', 'مفيش مقاسات في الحدود المسموحة على الجنط ده — جرّب قطر تاني أو كلّمنا.'),
+                'bad_size' => t('fit.bad_size', 'اكتب المقاس زي المثال: 205/55 R16'),
+                'wa_calc' => t('fit.wa_calc', 'السلام عليكم، استخدمت حاسبة المقاسات: مقاسي :size وعايز جنط :rim — ممكن تساعدني؟'),
+                'wa_compare' => t('fit.wa_compare', 'مقارنة مقاسين من موقع الخضري: :a مقابل :b — فرق القطر :diff، العداد 100 = :speedo'),
+                'wa_read' => t('fit.wa_read', 'السلام عليكم، كود الكاوتش بتاعي :code — ممكن تشرحهولي أو تقولي البديل؟'),
+            ],
+        ];
+    }
+
+    private function show(string $tool, array $data = [])
+    {
+        $this->guard();
+
+        return view('site.fitment.' . $tool, $data + ['tool' => $tool, 'fit' => $this->config()]);
+    }
+
+    public function read(Request $request)
+    {
+        $code = trim((string) $request->query('code', 'P215/65R15 95H'));
+
+        return $this->show('read', ['code' => mb_substr($code, 0, 40)]);
+    }
+
+    public function calculator(Request $request)
+    {
+        $size = TireMath::parseSize($request->query('size')) ?? [205, 55, 16];
+        $rim = (int) $request->query('rim', $size[2]);
+
+        return $this->show('calculator', ['size' => $size, 'rim' => ($rim >= 12 && $rim <= 26) ? $rim : $size[2]]);
+    }
+
+    public function compare(Request $request)
+    {
+        return $this->show('compare', [
+            'a' => TireMath::parseSize($request->query('a')) ?? [205, 55, 16],
+            'b' => TireMath::parseSize($request->query('b')) ?? [225, 45, 17],
+        ]);
+    }
+}

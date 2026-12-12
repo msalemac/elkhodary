@@ -36,6 +36,9 @@ class CatalogServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom($base . '/database/migrations');
         $this->loadViewsFrom($base . '/resources/views', 'catalog');   // view('catalog::…')
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Modules\Catalog\Console\PurgeContactsCommand::class]);   // STEP 21
+        }
         $this->registerDashboard();
         $this->registerTour();
         $this->registerCustomers($base);

@@ -14,6 +14,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Support\ServiceProvider;
 use Modules\System\Console\DemoClearCommand;
 use Modules\System\Console\DemoSeedCommand;
+use Modules\System\Console\LaunchCheckCommand;
 use Modules\System\Console\SyncHelpCommand;
 use Modules\System\Console\SyncTextsCommand;
 use Modules\System\Support\Brand;
@@ -46,7 +47,7 @@ class SystemServiceProvider extends ServiceProvider
         View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class]);
+            $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class, LaunchCheckCommand::class]);
         }
 
         // ⓘ الشروحات: أي خانة ← ->withHelp('key') · أي صفحة ← زرار "شرح الصفحة" لو فيه شرح page.{اسم_الصفحة}

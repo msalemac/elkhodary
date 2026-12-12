@@ -117,6 +117,8 @@ final class ItemPage
             'ask' => ['title' => $what, 'code' => $code, 'img' => $gallery[0]['thumb'] ?? null, 'wa' => $wa, 'item' => $item->id],
             'phone' => Site::data()['contact']['phones'][0]['number'] ?? null,
             'related' => $related,
+            // 🚗 "هيركب على عربيتي؟" + "يركب على: …" (STEP 26 — 01 §9.6)
+            'fitment' => self::fitment($item),
             // "بلّغني" لطقم زيه (المباع): نفس القسم + خصائص الفلتر بتاعته
             'notifyCategory' => $item->category,
             'notifyFilters' => self::filterValues($item),
@@ -124,6 +126,24 @@ final class ItemPage
             'share' => ['url' => $base, 'text' => $item->title . ' — ' . $item->code, 'wa' => 'https://wa.me/?text=' . rawurlencode($item->title . ' ' . $base)],
             'image' => $gallery[0]['web'] ?? null,
         ];
+    }
+
+    /** بيانات "هيركب على عربيتي؟" — بس للجنوط والكاوتش والإكسسوارات، ولما الأداة شغالة وفيه عربيات */
+    public static function fitment(Item $item): ?array
+    {
+        return rescue(function () use ($item) {
+            if (! class_exists(\Modules\Catalog\Support\Fitment\Engine::class) || ! \Modules\Catalog\Support\Fitment\Engine::settings()->finder_enabled
+                || ! \Illuminate\Support\Facades\Route::has('fitment.api.check')) {
+                return null;
+            }
+            $x = \Modules\Catalog\Support\Fitment\StockIndex::all()[$item->id] ?? null;
+            if (! $x || ! in_array($x['root'], ['rims', 'tires', 'accessories'], true)) {
+                return null;
+            }
+            $makes = \Modules\Catalog\Http\Controllers\FitmentController::makes();
+
+            return $makes ? ['makes' => $makes, 'fits' => \Modules\Catalog\Support\Fitment\Engine::fitsCars($item), 'root' => $x['root']] : null;
+        }, null, true);
     }
 
     /** قيم خصائص الفلتر للصنف ← نفس شكل ?f[] (عشان "بلّغني" بطقم زيه يتطابق لوحده) */

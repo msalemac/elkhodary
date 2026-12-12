@@ -113,6 +113,10 @@
                         @include('site.catalog.inspection', ['insp' => $inspection])
                     @endif
 
+                    @if (($fitment ?? null) && ! ($sold ?? false))
+                        @include('site.fitment.check', ['item' => $item, 'fit' => $fitment])
+                    @endif
+
                     @if ($item->warranty)
                         <div class="box"><h3><x-site-icon name="shield-check" weight="fill" />{{ t('store.item.warranty', 'الضمان') }} <x-store.help key="site.item.warranty" /></h3><p style="margin:0">{{ $item->warranty }}</p></div>
                     @endif

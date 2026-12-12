@@ -53,7 +53,7 @@ final class Help
             ->mapWithKeys(fn (HelpEntry $e) => [$e->key => [
                 'area' => $e->area, 'title' => $e->title, 'short' => $e->short,
                 'body_staff' => $e->body_staff, 'body_customer' => $e->body_customer,
-                'examples_ok' => $e->examples_ok ?? [], 'examples_bad' => $e->examples_bad ?? [],
+                'examples_ok' => (array) ($e->examples_ok ?? []), 'examples_bad' => (array) ($e->examples_bad ?? []),
                 'image' => $e->image, 'is_visible' => $e->is_visible,
             ]])->all()), [], false);
     }
@@ -75,8 +75,8 @@ final class Help
                     'short' => $row['short'] ?? null,
                     'body_staff' => $row['staff'] ?? null,
                     'body_customer' => $row['customer'] ?? null,
-                    'examples_ok' => $row['ok'] ?? [],
-                    'examples_bad' => $row['bad'] ?? [],
+                    'examples_ok' => (array) ($row['ok'] ?? []),
+                    'examples_bad' => (array) ($row['bad'] ?? []),
                     'image' => null,
                     'is_visible' => true,
                 ];

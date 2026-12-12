@@ -232,43 +232,68 @@
         else if (e.target.closest('[data-filt-close]') || (document.body.classList.contains('filt-open') && !e.target.closest('#filtPanel'))) filt(false);
     });
 
-    // ── 🛞 بوكس "اختار لعربيتك" (STEP 25): الماركة ← الموديل ← السنة (← الفئة) — "ورّيني المناسب" مقفول لحد السنة
-    document.querySelectorAll('[data-fit-box]').forEach((box) => {
-        const f = box.querySelector('[data-fit-car]');
-        if (!f) return;
-        const api = box.dataset.api, base = box.dataset.result;
+    // ── 🛞 "اختار لعربيتك" (STEP 25) + "هيركب على عربيتي؟" (STEP 26): الماركة ← الموديل ← السنة (← الفئة)
+    //     form[data-fit-car] — جوه [data-fit-box] بيودّي لصفحة النتيجة · وبـ data-check بيفحص الطقم ده ويعرض النتيجة جنبه
+    const esc2 = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.querySelectorAll('form[data-fit-car]').forEach((f) => {
+        const holder = f.closest('[data-fit-box]');
+        const api = f.dataset.api || holder?.dataset.api, base = holder?.dataset.result;
+        const check = f.dataset.check, wrap = f.closest('.fit-check');
         const [mk, md, yr, tr] = ['make', 'model', 'year', 'car'].map((n) => f.elements[n]);
         const trimWrap = f.querySelector('.fit-trim'), btn = f.querySelector('button[type=submit]');
         const pick = mk.options[0]?.textContent || '';
+        let single = null;
         const fill = (sel, rows, map) => {
-            sel.innerHTML = `<option value="">${pick}</option>` + rows.map((r) => { const [v, l] = map(r); return `<option value="${String(v).replace(/"/g, '&quot;')}">${String(l).replace(/</g, '&lt;')}</option>`; }).join('');
+            sel.innerHTML = `<option value="">${esc2(pick)}</option>` + rows.map((r) => { const [v, l] = map(r); return `<option value="${esc2(v)}">${esc2(l)}</option>`; }).join('');
             sel.disabled = !rows.length;
         };
         const get = (path, q) => fetch(`${api}/${path}?${new URLSearchParams(q)}`, { headers: { Accept: 'application/json' } }).then((r) => r.ok ? r.json() : []).catch(() => []);
-        const ready = () => { btn.disabled = !(mk.value && md.value && yr.value && (trimWrap.hidden || tr.value)); };
-        mk.addEventListener('change', async () => {
-            fill(md, [], () => []); fill(yr, [], () => []); trimWrap.hidden = true; tr.disabled = true; ready();
-            if (mk.value) fill(md, await get('models', { make: mk.value }), (r) => [r.slug, r.label]);
-        });
-        md.addEventListener('change', async () => {
-            fill(yr, [], () => []); trimWrap.hidden = true; tr.disabled = true; ready();
-            if (md.value) fill(yr, await get('years', { make: mk.value, model: md.value }), (y) => [y, y]);
-        });
+        const ok = () => mk.value && md.value && yr.value && (trimWrap.hidden ? (!check || single) : tr.value);
+        const ready = () => { btn.disabled = !ok(); };
+        const reset = (...sels) => { sels.forEach((x) => fill(x, [], () => [])); trimWrap.hidden = true; tr.disabled = true; single = null; ready(); };
+        mk.addEventListener('change', async () => { reset(md, yr); if (mk.value) fill(md, await get('models', { make: mk.value }), (r) => [r.slug, r.label]); });
+        md.addEventListener('change', async () => { reset(yr); if (md.value) fill(yr, await get('years', { make: mk.value, model: md.value }), (y) => [y, y]); });
         yr.addEventListener('change', async () => {
-            trimWrap.hidden = true; tr.disabled = true; ready();
+            trimWrap.hidden = true; tr.disabled = true; single = null; ready();
             if (!yr.value) return;
             const trims = await get('trims', { make: mk.value, model: md.value, year: yr.value });
             if (trims.length > 1) {
                 fill(tr, trims, (t) => [t.id, t.label]);
-                tr.insertAdjacentHTML('beforeend', `<option value="unsure">${tr.closest('form').dataset.unsure || 'مش متأكد'}</option>`);
+                if (!check) tr.insertAdjacentHTML('beforeend', `<option value="unsure">${esc2(f.dataset.unsure || 'مش متأكد')}</option>`);
                 trimWrap.hidden = false;
+            } else if (trims.length === 1) {
+                single = trims[0].id;
             }
             ready();
         });
         tr.addEventListener('change', ready);
+
+        // "هيركب على عربيتي؟" — النتيجة + العربية بتتفتكر على الجهاز ده
+        const out = wrap?.querySelector('[data-fit-out]'), saved = wrap?.querySelector('[data-fit-saved]');
+        const store2 = { get: () => { try { return JSON.parse(localStorage.getItem('fit_car') || 'null'); } catch (x) { return null; } },
+                         set: (v) => { try { v ? localStorage.setItem('fit_car', JSON.stringify(v)) : localStorage.removeItem('fit_car'); } catch (x) {} } };
+        const runCheck = async (carId) => {
+            if (!out) return;
+            out.hidden = false; out.innerHTML = '…';
+            const r = await fetch(`${check}?${new URLSearchParams({ item: f.dataset.item, car: carId })}`, { headers: { Accept: 'application/json' } }).then((x) => x.ok ? x.json() : null).catch(() => null);
+            if (!r) { out.innerHTML = '⚠'; return; }
+            out.className = `fit-check-out ${r.status}`;
+            out.innerHTML = `<b>${esc2(r.title)}</b><small>${esc2(r.car)}</small>${(r.notes || []).length ? '<ul>' + r.notes.map((n) => `<li>${esc2(n)}</li>`).join('') + '</ul>' : ''}`
+                + `<a href="${esc2(r.url)}">${esc2(wrap.dataset.more || 'شوف كل اللي يركب على عربيتك ←')}</a>`;
+            store2.set({ id: carId, label: r.car });
+            if (saved) { saved.hidden = false; saved.querySelector('[data-fit-saved-label]').textContent = r.car; f.hidden = true; }
+        };
+        if (check) {
+            const mine = store2.get();
+            if (mine?.id) runCheck(mine.id);
+            wrap.querySelector('[data-fit-forget]')?.addEventListener('click', () => { store2.set(null); saved.hidden = true; out.hidden = true; f.hidden = false; });
+        }
+
         f.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (!(mk.value && md.value && yr.value) || (!trimWrap.hidden && !tr.value)) { ready(); return; }
+            if (!ok()) { ready(); return; }
+            const carId = !trimWrap.hidden ? tr.value : single;
+            if (check) { runCheck(carId); return; }
             const q = !trimWrap.hidden && tr.value ? (tr.value === 'unsure' ? '?unsure=1' : `?car=${encodeURIComponent(tr.value)}`) : '';
             location.href = `${base}/${encodeURIComponent(mk.value)}/${encodeURIComponent(md.value)}/${encodeURIComponent(yr.value)}${q}`;
         });

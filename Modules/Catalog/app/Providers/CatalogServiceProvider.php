@@ -38,7 +38,8 @@ class CatalogServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([\Modules\Catalog\Console\PurgeContactsCommand::class,   // STEP 21
-                \Modules\Catalog\Console\FitmentImportCommand::class, \Modules\Catalog\Console\FitmentRestoreCommand::class]);   // STEP 23
+                \Modules\Catalog\Console\FitmentImportCommand::class, \Modules\Catalog\Console\FitmentRestoreCommand::class,   // STEP 23
+                \Modules\Catalog\Console\FitmentCheckUpdateCommand::class]);   // STEP 24
         }
         $this->registerDashboard();
         $this->registerTour();
@@ -48,6 +49,14 @@ class CatalogServiceProvider extends ServiceProvider
             'label' => 'اختار لعربيتك', 'color' => '#0EA5E9', 'icon' => 'steering-wheel', 'sort' => 16,
             'desc' => 'بيانات العربيات (الماركات والموديلات والمقاسات) اللي بتشغّل "اختار لعربيتك".',
         ]);
+        // 🔔 فحص أسبوعي لتحديثات بيانات العربيات (STEP 24) — من سطر schedule:run الموجود
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+            $schedule->command('fitment:check-update')->weeklyOn(0, '04:00')->withoutOverlapping();
+        });
+        Nav::stat('fitment', fn () => \Modules\Catalog\Filament\Resources\FitmentWatches\FitmentWatchResource::canViewAny()
+            ? ['label' => 'موديل ناقص (تغطية مصر)', 'value' => (fn ($c) => $c['partial'] + $c['missing'])(\Modules\Catalog\Support\Fitment\Coverage::summary(cached: true)), 'color' => 'warning',
+                'url' => \Modules\Catalog\Filament\Resources\FitmentWatches\FitmentWatchResource::getUrl('index')]
+            : null);
         Nav::stat('fitment', fn () => \Modules\Catalog\Filament\Resources\Cars\CarResource::canViewAny()
             ? ['label' => 'عربية', 'value' => \Modules\Catalog\Models\Car::count(), 'color' => 'info', 'url' => \Modules\Catalog\Filament\Resources\Cars\CarResource::getUrl('index')]
             : null);

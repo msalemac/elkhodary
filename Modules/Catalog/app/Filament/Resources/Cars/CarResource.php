@@ -55,6 +55,17 @@ class CarResource extends Resource
         return 1;
     }
 
+    /** 🔄 شارة لما الفحص الأسبوعي يلاقي إصدار جديد (STEP 24) */
+    public static function getNavigationBadge(): ?string
+    {
+        return rescue(fn () => app(\Modules\Catalog\Settings\FitmentSettings::class)->update_available ? '🔄' : null, null, false);
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'فيه تحديث لبيانات العربيات';
+    }
+
     public static function getModelLabel(): string
     {
         return 'عربية';

@@ -269,6 +269,7 @@ final class Ankusi
             $s->last_import_at = now()->toDateTimeString();
             $s->last_import_version = substr(sha1_file($sourcePath) ?: '', 0, 12);
             $s->last_import_summary = $plan;
+            $s->update_available = false;   // STEP 24: الشارة بتختفي بعد التحديث
             $s->save();
         }, report: true);
 

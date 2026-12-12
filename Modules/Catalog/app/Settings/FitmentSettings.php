@@ -38,6 +38,11 @@ class FitmentSettings extends Settings
 
     public ?array $last_import_summary;
 
+    // ── الفحص الأسبوعي (STEP 24)
+    public bool $update_available;
+
+    public ?string $remote_checked_at;
+
     public static function group(): string
     {
         return 'fitment';

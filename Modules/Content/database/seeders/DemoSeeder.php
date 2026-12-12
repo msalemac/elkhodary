@@ -3,7 +3,9 @@
 namespace Modules\Content\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Modules\Content\Models\HomeBlock;
+use Modules\Content\Models\HomeBox;
+use Modules\Content\Models\HomeLayout;
+use Modules\Content\Models\HomeRow;
 use Modules\Content\Models\MenuItem;
 use Modules\Content\Models\Page;
 use Modules\Content\Models\Redirect;
@@ -40,15 +42,16 @@ class DemoSeeder extends Seeder
             }
         }
 
-        // بلوك بانر تجريبي في الرئيسية (بعد الأصناف المميزة لو موجودة)
-        if (! HomeBlock::where('type', 'banner')->exists()) {
-            $after = (int) (HomeBlock::where('type', 'featured')->value('sort') ?? HomeBlock::max('sort'));
-            HomeBlock::where('sort', '>', $after)->increment('sort');
-            Demo::create(HomeBlock::class, [
-                'type' => 'banner', 'title' => 'عرض تجريبي: ضبط زوايا مع أي طقم كاوتش',
-                'subtitle' => 'ده بلوك تجريبي — بيتمسح مع "مسح البيانات التجريبية".',
-                'background' => 'brand', 'settings' => ['icon' => 'steering-wheel', 'button_label' => 'احجز على واتساب'],
-                'is_active' => true, 'sort' => $after + 1,
+        // بوكس بانر تجريبي في الرئيسية المنشورة (صف جديد بعد "وصل حديثًا") — بيتمسح مع "مسح البيانات التجريبية"
+        $layout = HomeLayout::published();
+        if ($layout && ! HomeBox::whereHas('row', fn ($q) => $q->where('layout_id', $layout->id))->where('type', 'banner')->exists()) {
+            $after = (int) ($layout->rows()->whereHas('boxes', fn ($q) => $q->where('type', 'items'))->value('sort_order') ?? $layout->rows()->max('sort_order'));
+            $layout->rows()->where('sort_order', '>', $after)->increment('sort_order');
+            $row = Demo::create(HomeRow::class, ['layout_id' => $layout->id, 'preset' => 'full', 'background' => 'default', 'sort_order' => $after + 1]);
+            Demo::create(HomeBox::class, [
+                'row_id' => $row->id, 'slot' => 0, 'type' => 'banner', 'devices' => 'both', 'is_visible' => true,
+                'settings' => ['title' => 'عرض تجريبي: ضبط زوايا مع أي طقم كاوتش', 'sub' => 'ده بوكس تجريبي — بيتمسح مع "مسح البيانات التجريبية".',
+                    'icon' => 'steering-wheel', 'button_label' => 'احجز على واتساب'],
             ]);
         }
 

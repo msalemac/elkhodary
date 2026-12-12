@@ -16,6 +16,7 @@ use Modules\Catalog\Models\Condition;
 use Modules\Catalog\Models\Item;
 use Modules\Catalog\Models\StorageLocation;
 use Modules\Catalog\Filament\Pages\QuickAddItem;
+use Modules\Catalog\Support\CatalogRoutes;
 use Modules\Catalog\Support\ReviewNotifier;
 use Modules\System\Support\Nav;
 use Modules\System\Support\Tour;
@@ -34,6 +35,12 @@ class CatalogServiceProvider extends ServiceProvider
 
         // 🔔 إشعارات المراجعة (STEP 13): مستني مراجعة · رجع بملاحظة · اتنشر
         Item::saved(fn (Item $item) => ReviewNotifier::handle($item));
+
+        // 🧭 روابط الموقع (STEP 16/17): /{قسم}/{فرعي}… ← صفحة القسم · /{جذر}/{صنف} ← صفحة الصنف
+        if (class_exists(\Modules\Content\Support\SiteRoutes::class)) {
+            \Modules\Content\Support\SiteRoutes::register(fn ($request, array $segments) => CatalogRoutes::resolve($request, $segments), 10);
+            \Modules\Content\Support\SiteRoutes::sitemap(fn () => CatalogRoutes::sitemap());
+        }
     }
 
     /** 🧭 خطوات الجولة الخاصة بالمعرض */

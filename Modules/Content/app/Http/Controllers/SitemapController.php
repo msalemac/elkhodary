@@ -3,8 +3,9 @@
 namespace Modules\Content\Http\Controllers;
 
 use Modules\Content\Models\Page;
+use Modules\Content\Support\SiteRoutes;
 
-/** /sitemap.xml — الرئيسية + الصفحات المنشورة (الكتالوج هيتضاف من موديوله) */
+/** /sitemap.xml — الرئيسية + الصفحات المنشورة + اللي الموديولات بتسجّله (SiteRoutes::sitemap: الأقسام والأصناف) */
 class SitemapController
 {
     public function __invoke()
@@ -15,6 +16,7 @@ class SitemapController
             ->each(function (Page $page) use (&$urls) {
                 $urls[] = ['loc' => $page->url(), 'lastmod' => $page->updated_at?->toAtomString()];
             });
+        $urls = array_merge($urls, SiteRoutes::sitemapUrls());
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";

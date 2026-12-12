@@ -1,0 +1,277 @@
+<?php
+
+namespace Modules\Content\Support;
+
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\DB;
+use Modules\Content\Models\HomeBox;
+use Modules\Content\Models\HomeLayout;
+use Modules\System\Filament\Forms\IconPicker;
+use Modules\System\Support\Site;
+
+/**
+ * 🧱 باني شبكة الرئيسية (STEP 15) — أنواع البوكسات: اسمها، خاناتها في اللوحة، وبياناتها للموقع.
+ * الشكل = النموذج المعتمد (index.html). كل نوع ليه view في resources/views/site/home/boxes/{type}.blade.php
+ * نوع جديد = سطر في TYPES + خانات في fields() + بيانات في data() + view.
+ * البوكس اللي مالوش بيانات (مثلًا مفيش أصناف) بيستخبى لوحده.
+ */
+final class HomeGrid
+{
+    /** bleed = بياخد عرض الشاشة كله بخلفيته (لازم يبقى لوحده في صف "عرض كامل") */
+    public const TYPES = [
+        'hero' => ['label' => 'الواجهة (العجلة + الأزرار)', 'bleed' => true],
+        'search' => ['label' => 'البحث بالمقاس / بالعربية', 'bleed' => true],
+        'categories' => ['label' => 'الأقسام', 'bleed' => false],
+        'items' => ['label' => 'أصناف (وصل حديثًا / مميزة / قسم)', 'bleed' => false],
+        'services' => ['label' => 'الخدمات', 'bleed' => false],
+        'videos' => ['label' => 'الفيديوهات', 'bleed' => false],
+        'tip' => ['label' => 'شريط نصيحة (أحمر)', 'bleed' => true],
+        'payments' => ['label' => 'طرق الدفع والتقسيط', 'bleed' => false],
+        'contact' => ['label' => 'التواصل والخريطة', 'bleed' => true],
+        'text' => ['label' => 'نص حر', 'bleed' => false],
+        'banner' => ['label' => 'بانر (عنوان + زرار)', 'bleed' => false],
+    ];
+
+    // ───────────────────────────── الموقع
+
+    /** النسخة اللي هتترسم: المعاينة (للي يقدر يعدّل) أو المنشورة */
+    public static function layout(): ?HomeLayout
+    {
+        $preview = request()->integer('preview');
+        if ($preview && auth()->check() && rescue(fn () => auth()->user()->can('Update:HomeLayout') || auth()->user()->hasRole('developer'), false, false)) {
+            return HomeLayout::find($preview);
+        }
+
+        return HomeLayout::published();
+    }
+
+    /** البيانات اللي الـ view محتاجها — null ← البوكس بيستخبى */
+    public static function data(HomeBox $box): ?array
+    {
+        return rescue(fn () => match ($box->type) {
+            'hero' => ['wa' => Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع'))],
+            'search' => self::search($box),
+            'categories' => self::categories($box),
+            'items' => self::items($box),
+            'services', 'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
+            'videos' => ($v = Site::data()['videos'])['items'] ? $v : null,
+            'tip' => filled($box->opt('text')) ? [] : null,
+            'contact' => ['contact' => Site::data()['contact']],
+            'text' => filled($box->opt('content')) ? [] : null,
+            'banner' => filled($box->opt('title')) ? ['url' => $box->opt('button_url') ?: Site::whatsapp($box->opt('title'))] : null,
+            default => null,
+        }, null, true);
+    }
+
+    private static function catalog(string $class): ?string
+    {
+        $fqcn = 'Modules\\Catalog\\' . $class;
+
+        return class_exists($fqcn) ? $fqcn : null;
+    }
+
+    private static function search(HomeBox $box): ?array
+    {
+        $cat = self::catalog('Models\\Category');
+        $out = ['tabs' => [], 'wa' => Site::whatsapp()];
+        if ($cat) {
+            foreach (['tires' => 'tires_category_id', 'rims' => 'rims_category_id'] as $tab => $key) {
+                $c = $box->opt($key) ? $cat::find($box->opt($key)) : $cat::where('key', $tab)->first();
+                if ($c && $c->is_visible) {
+                    $out['tabs'][$tab] = \Modules\Catalog\Support\Storefront::categoryUrl($c);
+                }
+            }
+        }
+        $values = fn (string $key, array $fallback) => ($v = self::distinctNumbers($key)) ? $v : $fallback;
+        $out['width'] = $values('tire_width', range(155, 285, 10));
+        $out['ratio'] = $values('tire_ratio', range(35, 75, 5));
+        $out['diameter'] = $values('tire_diameter', range(13, 20));
+        $out['rim'] = $values('rim_diameter', range(13, 22));
+        $out['pcd'] = rescue(fn () => DB::table('attribute_options')->join('attributes', 'attributes.id', '=', 'attribute_options.attribute_id')
+            ->where('attributes.key', 'pcd')->orderBy('attribute_options.sort_order')->pluck('attribute_options.value')->all(), [], false);
+        $out['car'] = (bool) $box->opt('car_tab', true) && $out['wa'];
+
+        return ($out['tabs'] || $out['car']) ? $out : null;
+    }
+
+    /** القيم الموجودة فعلًا في الأصناف الظاهرة (عشان البحث ما يطلعش فاضي) */
+    private static function distinctNumbers(string $key): array
+    {
+        return rescue(fn () => DB::table('item_attribute_values as v')
+            ->join('attributes as a', 'a.id', '=', 'v.attribute_id')
+            ->join('items as i', 'i.id', '=', 'v.item_id')
+            ->where('a.key', $key)->whereNotNull('v.value_number')
+            ->whereIn('i.status', ['available', 'reserved'])->where('i.is_training', false)->whereNull('i.deleted_at')
+            ->distinct()->orderBy('v.value_number')->pluck('v.value_number')
+            ->map(fn ($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.'))->all(), [], false);
+    }
+
+    private static function categories(HomeBox $box): ?array
+    {
+        $cat = self::catalog('Models\\Category');
+        if (! $cat) {
+            return null;
+        }
+        $items = $cat::visible()->whereNull('parent_id')->orderBy('sort_order')->limit((int) $box->opt('limit', 4))->get()
+            ->map(fn ($c) => ['name' => $c->name, 'text' => $c->description, 'icon' => $c->icon, 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($c)])->all();
+
+        return $items ? ['items' => $items] : null;
+    }
+
+    private static function items(HomeBox $box): ?array
+    {
+        if (! self::catalog('Support\\Storefront')) {
+            return null;
+        }
+        $q = \Modules\Catalog\Support\Storefront::query();
+        if ($box->opt('source') === 'featured') {
+            $q->where('is_featured', true);
+        }
+        if ($box->opt('source') === 'category' && $box->opt('category_id')) {
+            $root = \Modules\Catalog\Models\Category::find($box->opt('category_id'));
+            $ids = $root ? array_merge([$root->id], $root->descendantIds()) : [];
+            $q->where(fn ($w) => $w->whereIn('primary_category_id', $ids)->orWhereHas('extraCategories', fn ($e) => $e->whereIn('categories.id', $ids)));
+        }
+        $cards = $q->latest('published_at')->latest('id')->limit((int) $box->opt('limit', 8))->get()
+            ->map(fn ($i) => \Modules\Catalog\Support\Storefront::card($i))->all();
+
+        return $cards ? ['cards' => $cards] : null;
+    }
+
+    // ───────────────────────────── اللوحة
+
+    /** خانات كل نوع (جوه settings) — بتظهر حسب النوع */
+    public static function fields(): array
+    {
+        $is = fn (string ...$t) => fn (Get $get) => in_array($get('type'), $t, true);
+        $cats = fn () => rescue(fn () => \Modules\Catalog\Models\Category::query()->orderBy('tree_path')->get()
+            ->mapWithKeys(fn ($c) => [$c->id => str_repeat('— ', (int) $c->depth) . $c->name])->all(), [], false);
+
+        $groups = fn (string $itemsLabel) => Repeater::make('settings.groups')->label('المجموعات')
+            ->schema([
+                TextInput::make('title')->label('العنوان')->required()->maxLength(80),
+                TextInput::make('url')->label('رابط (اختياري)')->maxLength(300),
+                TagsInput::make('items')->label($itemsLabel)->reorderable()->columnSpanFull(),
+                TextInput::make('note')->label('سطر صغير (اختياري)')->maxLength(120)->columnSpanFull(),
+            ])->columns(2)->collapsible()->reorderable()->defaultItems(0)
+            ->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('إضافة مجموعة');
+
+        return [
+            // عام لأغلب الأنواع
+            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact'))->schema([
+                TextInput::make('settings.title')->label('العنوان')->maxLength(120),
+                TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250),
+            ]),
+
+            Grid::make(2)->visible($is('hero'))->schema([
+                TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية'),
+                TextInput::make('settings.title')->label('العنوان الكبير')->maxLength(150)->required(),
+                TextInput::make('settings.highlight')->label('كلمة ملوّنة في العنوان')->maxLength(60)->helperText('لازم تكون مكتوبة جوه العنوان'),
+                Textarea::make('settings.sub')->label('الوصف')->rows(2)->maxLength(300),
+                TagsInput::make('settings.trust')->label('شارات الثقة')->reorderable()->columnSpanFull(),
+                TextInput::make('settings.button_label')->label('زرار تاني (اختياري)')->maxLength(40),
+                TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
+                Toggle::make('settings.wheel')->label('العجلة المتحركة')->default(true)->inline(false),
+                Toggle::make('settings.whatsapp')->label('زرار واتساب')->default(true)->inline(false),
+            ]),
+
+            Grid::make(2)->visible($is('search'))->schema([
+                Select::make('settings.tires_category_id')->label('قسم الكاوتش (تاب المقاس)')->options($cats)->native(false)->placeholder('تلقائي (key = tires)'),
+                Select::make('settings.rims_category_id')->label('قسم الجنوط')->options($cats)->native(false)->placeholder('تلقائي (key = rims)'),
+                Toggle::make('settings.car_tab')->label('تاب "بالعربية" (لحد "اختار لعربيتك" ← واتساب)')->default(true)->inline(false)->columnSpanFull(),
+            ]),
+
+            Grid::make(3)->visible($is('categories', 'items'))->schema([
+                Select::make('settings.source')->label('الأصناف')->native(false)->visible($is('items'))
+                    ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم'])->default('latest')->live(),
+                Select::make('settings.category_id')->label('القسم')->options($cats)->native(false)
+                    ->visible(fn (Get $get) => $get('type') === 'items' && $get('settings.source') === 'category'),
+                TextInput::make('settings.limit')->label('العدد')->numeric()->minValue(1)->maxValue(24)->default(8),
+                TextInput::make('settings.button_label')->label('زرار "الكل" (اختياري)')->maxLength(40),
+                TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
+            ]),
+
+            $groups('البنود')->visible($is('services')),
+            $groups('الطرق (Enter بعد كل واحدة)')->visible($is('payments')),
+
+            Grid::make(2)->visible($is('tip', 'banner'))->schema([
+                TextInput::make('settings.text')->label('النص')->maxLength(200)->visible($is('tip'))
+                    ->helperText('حط الكلمة اللي عايزها مميّزة بين نجمتين: كل *5000* كم'),
+                TextInput::make('settings.title')->label('العنوان')->maxLength(150)->visible($is('banner')),
+                Textarea::make('settings.sub')->label('سطر')->rows(2)->maxLength(250)->visible($is('banner')),
+                IconPicker::make('settings.icon')->visible($is('banner')),
+                TextInput::make('settings.button_label')->label('كلام الزرار')->maxLength(50),
+                TextInput::make('settings.button_url')->label('الرابط')->maxLength(300)->placeholder('فاضي ← واتساب'),
+            ]),
+
+            Grid::make(2)->visible($is('contact'))->schema([
+                Toggle::make('settings.hours')->label('المواعيد')->default(true)->inline(false),
+                Toggle::make('settings.map')->label('الخريطة')->default(true)->inline(false),
+            ]),
+
+            RichEditor::make('settings.content')->label('المحتوى')->visible($is('text'))
+                ->toolbarButtons(['bold', 'italic', 'link', 'h2', 'h3', 'bulletList', 'orderedList', 'blockquote']),
+        ];
+    }
+
+    // ───────────────────────────── البداية (نفس النموذج)
+
+    public static function defaultRows(): array
+    {
+        $box = fn (string $type, array $settings = []) => ['type' => $type, 'settings' => $settings];
+
+        return [
+            ['full', 'default', [$box('hero', [
+                'tag' => 'الخضري بتاع الزوايا · الإسماعيلية',
+                'title' => 'ضبط زوايا وترصيص على أجهزة Hunter الأمريكية', 'highlight' => 'Hunter',
+                'sub' => 'كاوتش وجنوط جديد واستيراد، وإكسسوارات، وتجديد جنوط. اسأل عن أي حاجة وإحنا نرد عليك بالسعر والتفاصيل.',
+                'trust' => ['تقسيط في المركز', 'شحن لكل المحافظات', 'تقرير فحص لكل طقم استيراد'],
+                'wheel' => true, 'whatsapp' => true, 'button_label' => 'تصفّح الجنوط',
+            ])]],
+            ['full', 'default', [$box('search', ['car_tab' => true])]],
+            ['full', 'default', [$box('categories', ['limit' => 4])]],
+            ['full', 'default', [$box('items', ['title' => 'وصل حديثًا', 'lead' => 'أطقم استيراد وأستوك، كل طقم ليه صوره وكوده وتقرير فحص.', 'source' => 'latest', 'limit' => 8])]],
+            ['full', 'soft', [$box('services', ['title' => 'خدماتنا في المركز', 'lead' => 'بأحدث الأجهزة، وعلى يد فنيين محترفين.', 'groups' => [
+                ['title' => 'الزوايا والعفشة', 'items' => ['ضبط زوايا بالكمبيوتر (Hunter)', 'أعمال عفشة على يد فنيين محترفين', 'خرط طنابير بأحدث الأجهزة', 'فتح وقفل الشاسيه (هيدروليك)', 'استعدال الأكس الخلفي']],
+                ['title' => 'الكاوتش', 'items' => ['ترصيص عجل (Hunter)', 'فك وتركيب كاوتش بأحدث الأجهزة', 'لحام كاوتش عالي الجودة', 'تركيب جميع أنواع البلوف']],
+                ['title' => 'تجديد الجنوط', 'items' => ['استعدال جميع أنواع الجنوط', 'لحام أرجون عالي الجودة', 'تشكيل الجنوط (هاند ميد)', 'إزالة الخرابيش', 'دهان جنوط (فرن)']],
+                ['title' => 'حساسات ضغط الإطارات', 'items' => ['تكويد الحساسات', 'برمجة الحساسات', 'صيانة الحساسات لجميع السيارات'], 'note' => 'بالتعاون مع مركز الدهمشاوي'],
+            ]])]],
+            ['full', 'soft', [$box('videos', ['title' => 'أحدث فيديوهاتنا'])]],
+            ['full', 'default', [$box('tip', ['text' => 'اضبط الزوايا كل *5000* كم أو كل 3 شهور، حفاظًا على العفشة والكاوتش'])]],
+            ['full', 'default', [$box('payments', ['title' => 'ادفع وقسّط بسهولة', 'lead' => 'التقسيط متاح في المركز.', 'groups' => [
+                ['title' => 'كاش', 'items' => ['كاش في المركز']],
+                ['title' => 'كروت', 'items' => ['Visa', 'Mastercard', 'ميزة']],
+                ['title' => 'تقسيط', 'items' => ['valU', 'Contact', 'sympl', 'سهولة', 'Premium Card', 'فرصة', 'أمان', 'حالا', 'klivvr', 'خزنة', 'seven', 'TRU']],
+                ['title' => 'محافظ', 'items' => ['المحافظ الإلكترونية']],
+            ]])]],
+            ['full', 'default', [$box('contact', ['title' => 'تواصل معنا', 'lead' => 'الأسعار والشحن بالتواصل، لأنها بتتغير حسب الصنف والمحافظة.', 'hours' => true, 'map' => true])]],
+        ];
+    }
+
+    /** بيعمل النسخة الافتراضية ومنشورة — لو مفيش ولا نسخة */
+    public static function seedDefault(): ?HomeLayout
+    {
+        if (HomeLayout::query()->exists()) {
+            return null;
+        }
+        $layout = HomeLayout::create(['name' => 'الرئيسية — النموذج المعتمد', 'is_published' => true, 'published_at' => now()]);
+        foreach (self::defaultRows() as $i => [$preset, $bg, $boxes]) {
+            $row = $layout->rows()->create(['preset' => $preset, 'background' => $bg, 'sort_order' => $i + 1]);
+            foreach ($boxes as $slot => $b) {
+                $row->boxes()->create($b + ['slot' => $slot, 'devices' => 'both', 'is_visible' => true]);
+            }
+        }
+        $layout->duplicate('قالب: النموذج المعتمد', true);
+
+        return $layout;
+    }
+}

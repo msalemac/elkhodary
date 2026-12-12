@@ -6,9 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\Content\Models\Page;
 use Modules\Content\Models\Redirect;
+use Modules\Content\Support\SiteRoutes;
 
 /**
- * أي رابط مالوش Route: تحويل (لو متسجّل) ← صفحة ثابتة بنفس الرابط ← 404.
+ * أي رابط مالوش Route: تحويل (لو متسجّل) ← روابط الموديولات (SiteRoutes: الأقسام والأصناف) ← صفحة ثابتة بنفس الرابط ← 404.
  * عشان كده أي Route حقيقي (الكتالوج وغيره) دايمًا بيكسب على الصفحات.
  */
 class SiteFallbackController
@@ -30,6 +31,11 @@ class SiteFallbackController
             $to = str_starts_with($redirect->to_url, '/') ? url($redirect->to_url) : $redirect->to_url;
 
             return redirect()->to($to, in_array($redirect->status_code, [301, 302], true) ? $redirect->status_code : 301);
+        }
+
+        $resolved = SiteRoutes::resolve($request);
+        if ($resolved !== null) {
+            return $resolved;
         }
 
         $page = Page::published()->where('slug', ltrim($path, '/'))->first();

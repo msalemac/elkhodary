@@ -1,45 +1,62 @@
 {{--
-    الرئيسية = بلوكات من اللوحة (المحتوى ← الرئيسية): الترتيب والظهور والعناوين والإعدادات.
-    كل نوع ليه view في site/blocks/{type}. بلوك من غير بيانات (مثلًا مفيش أصناف) بيستخبى لوحده.
-    لو مفيش ولا بلوك ← الرئيسية القديمة (site/home-classic).
+    🧱 الرئيسية = شبكة (STEP 15): النسخة المنشورة (أو ?preview=ID للي يقدر يعدّل) ← صفوف ← بوكسات.
+    كل نوع بوكس ليه view في site/home/boxes/{type}. البوكس الفاضي بيستخبى · الجدولة والأجهزة من اللوحة.
+    لو مفيش نسخة منشورة ← الرئيسية القديمة (site/home-classic).
 --}}
 @extends('layouts.site')
 
 @section('content')
     @php
-        $registry = \Modules\Content\Support\HomeBlocks::class;
-        $blocks = class_exists($registry) ? $registry::visible() : collect();
-        $shown = 0;
-        $backgrounds = [
-            'default' => '',
-            'white' => 'bg-white dark:bg-gray-900',
-            'tint' => 'bg-brand/5 dark:bg-white/5',
-            'dark' => 'bg-navy text-white',
-            'brand' => 'bg-brand text-white',
-        ];
+        $grid = \Modules\Content\Support\HomeGrid::class;
+        $layout = class_exists($grid) ? $grid::layout() : null;
+        $rows = [];
+        foreach ($layout?->rows()->with('boxes')->get() ?? [] as $row) {
+            $boxes = [];
+            foreach ($row->boxes as $box) {
+                if (! $box->isLive() || ! view()->exists('site.home.boxes.' . $box->type)) {
+                    continue;
+                }
+                $d = $grid::data($box);
+                if ($d !== null) {
+                    $boxes[] = ['box' => $box, 'd' => $d, 'bleed' => $grid::TYPES[$box->type]['bleed'] ?? false];
+                }
+            }
+            if ($boxes) {
+                $rows[] = ['row' => $row, 'boxes' => $boxes];
+            }
+        }
+        $bgClass = ['soft' => 'svc', 'dark' => 'visit', 'red' => 'tip'];
+        $devClass = ['desktop' => 'only-desktop', 'mobile' => 'only-mobile'];
     @endphp
 
-    @foreach ($blocks as $block)
-        @php
-            $d = $registry::data($block);
-            $view = 'site.blocks.' . $block->type;
-            $ok = $d !== null && view()->exists($view);
-            if ($ok) {
-                $shown++;
-            }
-        @endphp
-        @if ($ok)
-            @include($view, [
-                'block' => $block,
-                'd' => $d,
-                'bg' => $backgrounds[$block->background] ?? '',
-                'onDark' => in_array($block->background, ['dark', 'brand'], true),
-                'first' => $shown === 1,
-            ])
-        @endif
-    @endforeach
-
-    @if ($shown === 0)
-        @include('site.home-classic')
+    @if (request()->integer('preview') && $layout)
+        <div class="topbar" style="background:#1d4ed8">{{ t('home.preview', 'معاينة') }}: {{ $layout->name }}</div>
     @endif
+
+    @forelse ($rows as $r)
+        @php
+            $row = $r['row'];
+            $solo = count($r['boxes']) === 1 && $row->preset === 'full';
+        @endphp
+        @if ($solo && $r['boxes'][0]['bleed'])
+            @php($b = $r['boxes'][0])
+            <div class="{{ $devClass[$b['box']->devices] ?? '' }}">
+                @include('site.home.boxes.' . $b['box']->type, ['box' => $b['box'], 'd' => $b['d'], 'inline' => false])
+            </div>
+        @else
+            <section class="band {{ $bgClass[$row->background] ?? '' }}">
+                <div class="wrap">
+                    <div class="hrow {{ $row->preset }}">
+                        @foreach ($r['boxes'] as $b)
+                            <div class="{{ $devClass[$b['box']->devices] ?? '' }}" style="--mo: {{ (int) $b['box']->mobile_sort }}">
+                                @include('site.home.boxes.' . $b['box']->type, ['box' => $b['box'], 'd' => $b['d'], 'inline' => true])
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+    @empty
+        @include('site.home-classic')
+    @endforelse
 @endsection

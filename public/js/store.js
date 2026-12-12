@@ -127,7 +127,7 @@
         const f = e.target.closest('form[data-ajax]');
         if (!f) return;
         e.preventDefault();
-        const ok = f.querySelector('.ok'), err = f.querySelector('.err'), btn = f.querySelector('[type=submit]');
+        const ok = f.querySelector('.ok') || f.parentElement.querySelector(':scope > .ok'), err = f.querySelector('.err') || f.parentElement.querySelector(':scope > .err'), btn = f.querySelector('[type=submit]');
         ok && (ok.hidden = true); err && (err.hidden = true); btn && (btn.disabled = true);
         try {
             const res = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
@@ -136,6 +136,26 @@
             else if (err) { err.textContent = data.message || Object.values(data.errors || {})[0]?.[0] || err.textContent; err.hidden = false; }
         } catch (x) { err && (err.hidden = false); }
         btn && (btn.disabled = false);
+    });
+
+    // ── فلاتر القسم: أي تغيير ← تتبعت لوحدها (والخانات الفاضية ما بتدخلش الرابط)
+    document.addEventListener('change', (e) => {
+        const el = e.target.closest('select, input');
+        const f = el?.form;
+        if (!f || !(f.hasAttribute('data-autosubmit') || el.hasAttribute('data-autosubmit'))) return;
+        [...f.elements].forEach((x) => { if (x.name && x.value === '') x.disabled = true; });
+        f.querySelectorAll('[name=page]').forEach((x) => x.remove());
+        f.submit();
+    });
+
+    // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
+    document.addEventListener('submit', (e) => {
+        const f = e.target.closest('form[data-wa]');
+        if (!f) return;
+        e.preventDefault();
+        const vals = Object.fromEntries(new FormData(f).entries());
+        const text = (f.dataset.template || '').replace(/\{(\w+)\}/g, (_, k) => (vals[k] || '').trim()).replace(/\s{2,}/g, ' ').trim();
+        window.open(`${f.dataset.wa}${f.dataset.wa.includes('?') ? '&' : '?'}text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     });
 
     // ── صفحة الصنف: زرار ثابت تحت على الموبايل

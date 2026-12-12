@@ -304,3 +304,15 @@ a.row:hover{outline:1px solid var(--red)}
   body.filt-open{overflow:hidden}
   body.filt-open::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:64}
 }
+
+/* FIX-43: الهيدر مصمت (كان ورا منه بيبان اللي تحته على بعض الموبايلات) + بديل للمتصفحات اللي ما بتدعمش color-mix (آيفون قبل iOS 16.2) */
+.s-header{background:var(--dark)}
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root{--red2:var(--red);--dark2:#2a2c31}
+  .s-footer{background:#050506}
+  .hero{background:var(--dark)}
+  .tag{color:#ff8a8d}
+  .media{background:var(--soft)}
+  .ic2{background:rgba(227,30,36,.16);color:#ff6b6f}
+  .fsel select.on{box-shadow:0 0 0 2px rgba(227,30,36,.25)}
+}

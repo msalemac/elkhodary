@@ -218,3 +218,11 @@ a.row:hover{outline:1px solid var(--red)}
 .lbx{position:absolute;top:14px;inset-inline-end:14px;z-index:2}
 .lbnav{display:flex;gap:10px;align-items:center;color:#fff}
 .lbnav button{border:0;background:rgba(255,255,255,.15);color:#fff;width:46px;height:46px;border-radius:50%;font-size:22px}
+
+/* STEP 18: فورم "اطلب نكلمك" + صفحة البحث */
+.form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.form .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label,.nform label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.bigsearch{display:flex;gap:8px;max-width:720px}
+.bigsearch input{flex:1;min-height:52px;font-size:17px}
+@media(max-width:520px){.form .two2{grid-template-columns:1fr}}

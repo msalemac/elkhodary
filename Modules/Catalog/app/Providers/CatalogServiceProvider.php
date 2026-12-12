@@ -17,7 +17,13 @@ use Modules\Catalog\Models\Item;
 use Modules\Catalog\Models\StorageLocation;
 use Modules\Catalog\Filament\Pages\QuickAddItem;
 use Modules\Catalog\Support\CatalogRoutes;
+use Modules\Catalog\Support\NotifyMatcher;
 use Modules\Catalog\Support\ReviewNotifier;
+use Modules\Catalog\Filament\Resources\Inquiries\InquiryResource;
+use Modules\Catalog\Filament\Resources\NotifyRequests\NotifyRequestResource;
+use Modules\Catalog\Models\Inquiry;
+use Modules\Catalog\Models\NotifyRequest;
+use Illuminate\Support\Facades\Route;
 use Modules\System\Support\Nav;
 use Modules\System\Support\Tour;
 
@@ -32,15 +38,37 @@ class CatalogServiceProvider extends ServiceProvider
 
         $this->registerDashboard();
         $this->registerTour();
+        $this->registerCustomers($base);
 
         // 🔔 إشعارات المراجعة (STEP 13): مستني مراجعة · رجع بملاحظة · اتنشر
         Item::saved(fn (Item $item) => ReviewNotifier::handle($item));
+        // 🔔 طلبات "بلّغني" (STEP 18): صنف اتنشر ← يطابق مين؟
+        Item::saved(fn (Item $item) => NotifyMatcher::handle($item));
 
         // 🧭 روابط الموقع (STEP 16/17): /{قسم}/{فرعي}… ← صفحة القسم · /{جذر}/{صنف} ← صفحة الصنف
         if (class_exists(\Modules\Content\Support\SiteRoutes::class)) {
             \Modules\Content\Support\SiteRoutes::register(fn ($request, array $segments) => CatalogRoutes::resolve($request, $segments), 10);
             \Modules\Content\Support\SiteRoutes::sitemap(fn () => CatalogRoutes::sitemap());
         }
+    }
+
+    /** 👥 العملاء (STEP 18): البحث والفورمات في الموقع + مجموعة "العملاء" في اللوحة */
+    private function registerCustomers(string $base): void
+    {
+        if (! $this->app->routesAreCached()) {
+            Route::group([], $base . '/routes/web.php');
+        }
+
+        Nav::register('customers', [
+            'label' => 'العملاء', 'color' => '#2563EB', 'icon' => 'users-three', 'sort' => 15,
+            'desc' => 'الاستفسارات وطلبات "بلّغني لما ييجي" والعملاء.',
+        ]);
+        Nav::stat('customers', fn () => InquiryResource::canViewAny()
+            ? ['label' => 'استفسارات جديدة', 'value' => Inquiry::where('status', 'new')->count(), 'color' => 'danger', 'url' => InquiryResource::getUrl('index')]
+            : null);
+        Nav::stat('customers', fn () => NotifyRequestResource::canViewAny()
+            ? ['label' => 'وصل مطابق لطلب', 'value' => NotifyRequest::where('status', 'matched')->count(), 'color' => 'warning', 'url' => NotifyRequestResource::getUrl('index')]
+            : null);
     }
 
     /** 🧭 خطوات الجولة الخاصة بالمعرض */

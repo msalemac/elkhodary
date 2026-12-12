@@ -1,0 +1,86 @@
+<?php
+
+namespace Modules\Catalog\Support;
+
+use Illuminate\Database\Eloquent\Builder;
+use Modules\Catalog\Models\Category;
+use Modules\Catalog\Models\ItemVariant;
+
+/**
+ * 🔎 بحث الهيدر (STEP 18) — بيفهم اللي العميل كتبه ويوديه للمكان الصح:
+ *   1) كودنا (ST-0142) أو كود نسخة (AC-0007-2) ← صفحة الصنف
+ *   2) كود التاجر لنسخة ظاهرة ← صفحة الصنف (🔒 الكود نفسه عمره ما بيظهر في أي صفحة)
+ *   3) مقاس كاوتش (205/55R16 · 205 55 16) ← قسم الكاوتش بالفلاتر
+ *   4) PCD (5x114.3) أو جنط R17 ← قسم الجنوط بالفلاتر
+ *   5) غير كده ← نتايج بالاسم والماركة
+ * الأرقام العربي بتتحوّل لإنجليزي.
+ */
+final class SearchRouter
+{
+    /** ['redirect' => url] أو ['query' => Builder, 'q' => …] */
+    public static function route(string $raw): array
+    {
+        $q = trim(preg_replace('/\s+/u', ' ', Phone::digits($raw)));
+        if ($q === '') {
+            return ['empty' => true, 'q' => ''];
+        }
+        $upper = mb_strtoupper(str_replace(' ', '', $q));
+
+        // 1) كودنا
+        if ($item = Storefront::query()->where('code', $upper)->first()) {
+            return ['redirect' => Storefront::itemUrl($item)];
+        }
+        $variant = ItemVariant::query()->where('sku', $upper)->where('is_visible', true)->whereHas('item', fn (Builder $i) => self::public($i))->first();
+        if ($variant) {
+            return ['redirect' => Storefront::itemUrl($variant->item, $variant->id)];
+        }
+
+        // 2) كود التاجر (مطابقة كاملة بس — مفيش "شبه" عشان محدش يخمّن أكواد)
+        $bySupplier = ItemVariant::query()->where('supplier_code', $q)->where('is_visible', true)
+            ->whereHas('item', fn (Builder $i) => self::public($i))->with('item')->get();
+        if ($bySupplier->pluck('item_id')->unique()->count() === 1) {
+            return ['redirect' => Storefront::itemUrl($bySupplier->first()->item)];
+        }
+        if ($bySupplier->isNotEmpty()) {
+            return ['query' => Storefront::query()->whereIn('items.id', $bySupplier->pluck('item_id')), 'q' => $q];
+        }
+
+        // 3) مقاس كاوتش
+        if (preg_match('~(\d{3})\s*[/\\\\\-\s]\s*(\d{2})\s*(?:Z?R|-|/|\s)?\s*(\d{2})~iu', $q, $m)
+            && ($url = self::categoryWith('tires', ['tire_width' => $m[1], 'tire_ratio' => $m[2], 'tire_diameter' => $m[3]]))) {
+            return ['redirect' => $url];
+        }
+
+        // 4) جنوط: PCD أو قطر
+        if (preg_match('~\b(\d)\s*[xX×*]\s*(\d{3}(?:\.\d)?)\b~u', $q, $m)
+            && ($url = self::categoryWith('rims', ['pcd' => $m[1] . 'x' . $m[2]]))) {
+            return ['redirect' => $url];
+        }
+        if (preg_match('~^(?:R|جنط|جنوط)\s*(1[2-9]|2[0-4])$~iu', $q, $m) && ($url = self::categoryWith('rims', ['rim_diameter' => $m[1]]))) {
+            return ['redirect' => $url];
+        }
+
+        // 5) بالاسم
+        $words = array_slice(array_filter(explode(' ', $q), fn ($w) => mb_strlen($w) > 1), 0, 6);
+        $query = Storefront::query();
+        foreach ($words as $w) {
+            $like = '%' . addcslashes($w, '%_\\') . '%';
+            $query->where(fn (Builder $x) => $x->where('title', 'like', $like)->orWhere('code', 'like', $like)
+                ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', $like)));
+        }
+
+        return ['query' => $query, 'q' => $q];
+    }
+
+    private static function public(Builder $i): Builder
+    {
+        return $i->whereIn('status', Storefront::PUBLIC_STATUSES)->where('is_training', false);
+    }
+
+    private static function categoryWith(string $key, array $filters): ?string
+    {
+        $cat = Category::query()->where('key', $key)->where('is_visible', true)->first();
+
+        return $cat ? Storefront::categoryUrl($cat) . '?' . http_build_query(['f' => $filters]) : null;
+    }
+}

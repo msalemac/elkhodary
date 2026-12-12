@@ -2,6 +2,10 @@
 
 namespace Modules\Catalog\Database\Seeders;
 
+use Modules\Catalog\Models\Customer;
+use Modules\Catalog\Models\Inquiry;
+use Modules\Catalog\Models\NotifyRequest;
+use Modules\Catalog\Support\Storefront;
 use Illuminate\Database\Seeder;
 use Modules\Catalog\Models\Attribute;
 use Modules\Catalog\Models\Brand;
@@ -44,6 +48,8 @@ class DemoSeeder extends Seeder
         }
 
         $this->items();
+
+        $this->customers();
     }
 
     private function cat(string $rootKey, ?string ...$path): ?Category
@@ -246,6 +252,31 @@ class DemoSeeder extends Seeder
             $nuts->variants()->update(['stock_qty' => 200, 'storage_location_id' => $loc('C-02')]);
             $nuts->units()->create(['name' => 'طقم', 'factor' => 20, 'sellable' => true, 'purchasable' => false, 'sort_order' => 2]);
             $nuts->units()->create(['name' => 'علبة', 'factor' => 100, 'sellable' => true, 'purchasable' => true, 'sort_order' => 3]);
+        }
+    }
+
+    /** 👥 عملاء واستفسارات وطلبات "بلّغني" تجريبية (STEP 18) — أرقام وهمية 0100000000x */
+    private function customers(): void
+    {
+        $tires = Category::where('key', 'tires')->first();
+        $item = Storefront::query()->latest('id')->first();
+        $people = [['أحمد سمير', '01000000001', 'الإسماعيلية'], ['محمود علي', '01000000002', 'القاهرة'], ['كريم حسن', '01000000003', 'بورسعيد']];
+
+        foreach ($people as $i => [$name, $phone, $gov]) {
+            $c = Demo::firstOrCreate(Customer::class, ['phone' => $phone], ['name' => $name, 'governorate' => $gov, 'last_contact_at' => now()->subHours($i * 5)]);
+            if ($i < 2) {
+                Demo::create(Inquiry::class, [
+                    'customer_id' => $c->id, 'item_id' => $i === 0 ? $item?->id : null, 'name' => $name, 'phone' => $phone, 'governorate' => $gov,
+                    'subject' => $i === 0 && $item ? $item->title . ' (' . $item->code . ')' : 'طقم جنوط 17 لإلنترا',
+                    'status' => $i === 0 ? 'new' : 'contacted', 'contacted_at' => $i === 0 ? null : now()->subHour(), 'source' => 'callback',
+                ]);
+            }
+            if ($i === 2 && $tires) {
+                Demo::create(NotifyRequest::class, [
+                    'customer_id' => $c->id, 'category_id' => $tires->id, 'filters' => ['tire_width' => '205', 'tire_ratio' => '55', 'tire_diameter' => '16'],
+                    'name' => $name, 'phone' => $phone, 'governorate' => $gov, 'expires_at' => now()->addDays(NotifyRequest::DAYS),
+                ]);
+            }
         }
     }
 }

@@ -148,6 +148,19 @@
         f.submit();
     });
 
+    // ── مشاركة الصنف: data-share='{"url","text"}' ← مشاركة الموبايل، أو نسخ الرابط
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-share]');
+        if (!b) return;
+        const d = parse(b.dataset.share) || {};
+        if (navigator.share) { try { await navigator.share({ title: d.text, text: d.text, url: d.url }); } catch (x) {} return; }
+        try {
+            await navigator.clipboard.writeText(d.url);
+            const old = b.lastChild.textContent; b.lastChild.textContent = ' ✓';
+            setTimeout(() => { b.lastChild.textContent = old; }, 1600);
+        } catch (x) { window.prompt('', d.url); }
+    });
+
     // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
     document.addEventListener('submit', (e) => {
         const f = e.target.closest('form[data-wa]');

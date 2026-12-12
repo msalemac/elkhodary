@@ -107,8 +107,8 @@ final class Storefront
             $attr = $group->first()->attribute;
             $parts = $group->map(fn ($v) => match (true) {
                 $v->option !== null => $v->option->display(),
+                $attr->type === 'boolean' => $v->value_number ? t('yes', 'نعم') : t('no', 'لا'),
                 $v->value_number !== null => ItemAttributes::formatNumber($v->value_number, $attr),
-                $attr->type === 'boolean' => $v->value_text ? t('yes', 'نعم') : t('no', 'لا'),
                 default => (string) $v->value_text,
             })->filter(fn ($s) => $s !== '')->implode('، ');
 

@@ -1,0 +1,114 @@
+<?php
+
+namespace Modules\Catalog\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Filament\Resources\Inquiries\InquiryResource;
+use Modules\Catalog\Filament\Resources\NotifyRequests\NotifyRequestResource;
+use Modules\Catalog\Models\Category;
+use Modules\Catalog\Models\Customer;
+use Modules\Catalog\Models\Inquiry;
+use Modules\Catalog\Models\Item;
+use Modules\Catalog\Models\NotifyRequest;
+use Modules\Catalog\Support\Egypt;
+use Modules\Catalog\Support\Phone;
+use Modules\Catalog\Support\SearchRouter;
+use Modules\Catalog\Support\StaffAlerts;
+use Modules\Catalog\Support\Storefront;
+
+/** 🛒 الموقع (STEP 18): البحث · "اطلب نكلمك" · "بلّغني لما ييجي" — الفورمات JSON (store.js data-ajax) */
+class StoreController
+{
+    public function search(Request $request)
+    {
+        $result = SearchRouter::route((string) $request->query('q', ''));
+        if (isset($result['redirect'])) {
+            return redirect()->to($result['redirect']);
+        }
+
+        $page = isset($result['query'])
+            ? $result['query']->latest('published_at')->paginate(24)->withQueryString()
+            : null;
+
+        return view('site.catalog.search', [
+            'q' => $result['q'] ?? '',
+            'page' => $page,
+            'cards' => $page ? $page->getCollection()->map(fn ($i) => Storefront::card($i))->all() : [],
+            'categories' => Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->get()
+                ->map(fn ($c) => ['name' => $c->name, 'url' => Storefront::categoryUrl($c), 'icon' => $c->icon])->all(),
+        ]);
+    }
+
+    public function inquiry(Request $request): JsonResponse
+    {
+        $data = $this->validated($request, [
+            'item_id' => ['nullable', 'integer'],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'message' => ['nullable', 'string', 'max:1000'],
+            'source' => ['nullable', Rule::in(array_keys(Inquiry::SOURCES))],
+        ]);
+        $item = ! empty($data['item_id']) ? Storefront::query()->find($data['item_id']) : null;
+        $customer = Customer::touchFromContact($data['name'], $data['phone'], $data['governorate'] ?? null);
+
+        $inquiry = Inquiry::create([
+            'customer_id' => $customer->id, 'item_id' => $item?->id,
+            'name' => $data['name'], 'phone' => $customer->phone, 'governorate' => $data['governorate'] ?? null,
+            'subject' => $item ? $item->title . ' (' . $item->code . ')' : ($data['subject'] ?? null),
+            'message' => $data['message'] ?? null, 'source' => $data['source'] ?? 'callback', 'ip' => $request->ip(),
+        ]);
+
+        StaffAlerts::send('ViewAny:Inquiry', 'استفسار جديد 📞', $inquiry->name . ($inquiry->subject ? ' — ' . $inquiry->subject : ''),
+            InquiryResource::getUrl('index'), 'danger');
+
+        return response()->json(['message' => t('store.form.thanks', 'وصلنا طلبك، وهنكلمك في أقرب وقت.')]);
+    }
+
+    public function notify(Request $request): JsonResponse
+    {
+        $data = $this->validated($request, [
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_visible', true)],
+            'condition_id' => ['nullable', 'integer', Rule::exists('conditions', 'id')],
+            'filters' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $filters = collect((array) json_decode($data['filters'] ?? '[]', true))
+            ->filter(fn ($v, $k) => is_string($k) && preg_match('/^[a-z0-9_]{1,50}$/', $k) && is_scalar($v) && mb_strlen((string) $v) <= 60)
+            ->map(fn ($v) => (string) $v)->take(10)->all();
+        $customer = Customer::touchFromContact($data['name'], $data['phone'], $data['governorate'] ?? null);
+
+        $dup = NotifyRequest::active()->where('phone', $customer->phone)->where('category_id', $data['category_id'])
+            ->where('condition_id', $data['condition_id'] ?? null)->get()->first(fn ($r) => (array) $r->filters == $filters);
+        if (! $dup) {
+            $r = NotifyRequest::create([
+                'customer_id' => $customer->id, 'category_id' => $data['category_id'], 'condition_id' => $data['condition_id'] ?? null,
+                'filters' => $filters ?: null, 'name' => $data['name'], 'phone' => $customer->phone,
+                'governorate' => $data['governorate'] ?? null, 'expires_at' => now()->addDays(NotifyRequest::DAYS), 'ip' => $request->ip(),
+            ]);
+            StaffAlerts::send('ViewAny:NotifyRequest', 'طلب "بلّغني" جديد 🔔', $r->name . ' — ' . $r->wanted(), NotifyRequestResource::getUrl('index'));
+        }
+
+        return response()->json(['message' => t('store.notify.thanks', 'تمام، هنبلّغك على واتساب أول ما ييجي (الطلب ساري :d يوم).', ['d' => NotifyRequest::DAYS])]);
+    }
+
+    /** الاسم + الموبايل + المحافظة + فخ للبوتات */
+    private function validated(Request $request, array $rules): array
+    {
+        if (filled($request->input('website'))) {
+            throw ValidationException::withMessages(['name' => t('store.form.error', 'حصلت مشكلة، جرّب تاني.')]);
+        }
+        $data = $request->validate($rules + [
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'string', 'max:25', function ($attr, $value, $fail) {
+                if (! Phone::valid((string) $value)) {
+                    $fail(t('store.form.bad_phone', 'رقم الموبايل مش مظبوط.'));
+                }
+            }],
+            'governorate' => ['nullable', Rule::in(Egypt::GOVERNORATES)],
+        ], [], ['name' => t('store.form.name', 'الاسم'), 'phone' => t('store.form.phone', 'الموبايل')]);
+        $data['name'] = trim(strip_tags($data['name']));
+
+        return $data;
+    }
+}

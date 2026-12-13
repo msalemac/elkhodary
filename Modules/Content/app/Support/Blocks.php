@@ -48,7 +48,7 @@ final class Blocks
             ]),
             Block::make('bullets')->label('نقط')->icon('heroicon-o-list-bullet')->schema([
                 TextInput::make('title')->label('عنوان (اختياري)')->maxLength(150),
-                Textarea::make('items')->label('النقط — كل سطر نقطة')->rows(5)->required(),
+                Textarea::make('items')->withHelp('content.blocks.bullets')->label('النقط — كل سطر نقطة')->rows(5)->required(),
                 Select::make('style')->label('الشكل')->options(['check' => '✓ علامات صح', 'steps' => '① خطوات مرقّمة', 'dot' => '• نقط'])->default('check')->native(false),
             ]),
             Block::make('image')->label('صورة')->icon('heroicon-o-photo')->schema([
@@ -62,17 +62,17 @@ final class Blocks
                 RichEditor::make('html')->label('النص')->toolbarButtons(['bold', 'italic', 'link', 'bulletList', 'undo', 'redo'])->columnSpanFull(),
             ]),
             Block::make('before_after')->label('قبل وبعد')->icon('heroicon-o-arrows-right-left')->columns(2)->schema([
-                $img('before', 'قبل')->required(),
+                $img('before', 'قبل')->required()->withHelp('content.blocks.before_after'),
                 $img('after', 'بعد')->required(),
                 TextInput::make('caption')->label('تعليق')->maxLength(200)->columnSpanFull(),
             ]),
             Block::make('video')->label('فيديو')->icon('heroicon-o-play-circle')->schema([
-                TextInput::make('url')->label('رابط يوتيوب')->url()->required()->maxLength(300)->placeholder('https://www.youtube.com/watch?v=…'),
+                TextInput::make('url')->withHelp('content.blocks.video')->label('رابط يوتيوب')->url()->required()->maxLength(300)->placeholder('https://www.youtube.com/watch?v=…'),
                 TextInput::make('caption')->label('عنوان (اختياري)')->maxLength(150),
             ]),
             Block::make('faq')->label('سؤال وجواب')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('عنوان (اختياري)')->maxLength(150)->placeholder('أسئلة'),
-                Repeater::make('items')->label('الأسئلة')->defaultItems(1)->schema([
+                Repeater::make('items')->withHelp('content.blocks.faq')->label('الأسئلة')->defaultItems(1)->schema([
                     TextInput::make('q')->label('السؤال')->required()->maxLength(250),
                     Textarea::make('a')->label('الجواب')->rows(3)->required(),
                 ]),
@@ -81,7 +81,7 @@ final class Blocks
                 TextInput::make('title')->label('العنوان')->maxLength(150)->placeholder('محتاج الخدمة دي؟'),
                 TextInput::make('text')->label('سطر تحت')->maxLength(250),
                 TextInput::make('button')->label('نص الزرار')->maxLength(40)->placeholder('كلّمنا على واتساب'),
-                TextInput::make('url')->label('رابط (اختياري)')->maxLength(300)->helperText('فاضي = واتساب برسالة باسم الصفحة'),
+                TextInput::make('url')->withHelp('content.blocks.cta')->label('رابط (اختياري)')->maxLength(300)->helperText('فاضي = واتساب برسالة باسم الصفحة'),
             ]),
         ];
         foreach (self::$extra as $type => [$label, $make]) {

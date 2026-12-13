@@ -55,11 +55,11 @@ class ServiceCategoryResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('name')->label('الاسم')->required()->maxLength(100),
-            TextInput::make('slug')->label('الرابط')->maxLength(150)->unique(ignoreRecord: true)->helperText('فاضي = من الاسم'),
+            TextInput::make('slug')->withHelp('svc.slug')->label('الرابط')->maxLength(150)->unique(ignoreRecord: true)->helperText('فاضي = من الاسم'),
             IconPicker::make('icon'),
-            TextInput::make('summary')->label('سطر تعريف')->maxLength(300),
+            TextInput::make('summary')->withHelp('svc.cat_summary')->label('سطر تعريف')->maxLength(300),
             TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
-            Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
+            Toggle::make('is_visible')->withHelp('svc.visible')->label('ظاهر في الموقع')->default(true),
         ]);
     }
 

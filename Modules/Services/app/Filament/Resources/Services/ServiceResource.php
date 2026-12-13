@@ -68,17 +68,17 @@ class ServiceResource extends Resource
         return $schema->columns(1)->components([
             Tabs::make()->persistTabInQueryString()->tabs([
                 Tab::make('الأساسي')->columns(2)->schema([
-                    Select::make('service_category_id')->label('القسم')->relationship('category', 'name')->required()->preload()->native(false),
+                    Select::make('service_category_id')->withHelp('svc.category')->label('القسم')->relationship('category', 'name')->required()->preload()->native(false),
                     TextInput::make('name')->label('اسم الخدمة')->required()->maxLength(150),
-                    TextInput::make('slug')->label('الرابط')->maxLength(180)->unique(ignoreRecord: true)->prefix(fn () => url('services') . '/')
+                    TextInput::make('slug')->withHelp('svc.slug')->label('الرابط')->maxLength(180)->unique(ignoreRecord: true)->prefix(fn () => url('services') . '/')
                         ->helperText('فاضي = من الاسم'),
                     TextInput::make('duration')->label('المدة')->maxLength(60)->placeholder('~30 دقيقة')->withHelp('svc.duration'),
-                    Textarea::make('summary')->label('وصف قصير')->rows(2)->maxLength(400)->columnSpanFull(),
+                    Textarea::make('summary')->withHelp('svc.summary')->label('وصف قصير')->rows(2)->maxLength(400)->columnSpanFull(),
                     IconPicker::make('icon'),
-                    FileUpload::make('image')->label('صورة')->image()->disk('public')->directory('services')->visibility('public')
+                    FileUpload::make('image')->withHelp('svc.image')->label('صورة')->image()->disk('public')->directory('services')->visibility('public')
                         ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(4096),
-                    Toggle::make('is_visible')->label('ظاهرة في الموقع')->default(true),
-                    Toggle::make('is_featured')->label('مميزة (في الرئيسية)'),
+                    Toggle::make('is_visible')->withHelp('svc.visible')->label('ظاهرة في الموقع')->default(true),
+                    Toggle::make('is_featured')->withHelp('svc.featured')->label('مميزة (في الرئيسية)'),
                 ]),
                 Tab::make('الاختيارات والأسعار')->schema([
                     Toggle::make('show_prices')->label('اعرض الأسعار للعميل')->withHelp('svc.prices')
@@ -86,13 +86,13 @@ class ServiceResource extends Resource
                     Repeater::make('optionGroups')->label('مجموعات الاختيارات')->relationship()->orderColumn('sort_order')
                         ->addActionLabel('+ مجموعة')->collapsible()->itemLabel(fn (array $state) => $state['name'] ?? null)->defaultItems(0)
                         ->schema([
-                            TextInput::make('name')->label('اسم المجموعة')->required()->maxLength(100)->placeholder('النوع · المكان'),
-                            Toggle::make('multiple')->label('يختار أكتر من واحد')->inline(false),
+                            TextInput::make('name')->withHelp('svc.option_group')->label('اسم المجموعة')->required()->maxLength(100)->placeholder('النوع · المكان'),
+                            Toggle::make('multiple')->withHelp('svc.multiple')->label('يختار أكتر من واحد')->inline(false),
                             Repeater::make('options')->label('الاختيارات')->relationship()->orderColumn('sort_order')->columns(2)
                                 ->addActionLabel('+ اختيار')->defaultItems(1)->columnSpanFull()
                                 ->schema([
                                     TextInput::make('name')->label('الاختيار')->required()->maxLength(100),
-                                    TextInput::make('price')->label('السعر (داخلي)')->numeric()->minValue(0)->suffix('ج'),
+                                    TextInput::make('price')->withHelp('svc.option_price')->label('السعر (داخلي)')->numeric()->minValue(0)->suffix('ج'),
                                 ]),
                         ])->columns(2)->withHelp('svc.options'),
                 ]),
@@ -100,8 +100,8 @@ class ServiceResource extends Resource
                     \Modules\Content\Support\Blocks::builder('blocks')->withHelp('content.blocks'),
                 ]),
                 Tab::make('السيو')->columns(1)->schema([
-                    TextInput::make('meta_title')->label('عنوان جوجل')->maxLength(70)->placeholder('لو فاضي ← اسم الخدمة'),
-                    Textarea::make('meta_description')->label('وصف جوجل')->rows(2)->maxLength(300)->placeholder('لو فاضي ← الوصف القصير'),
+                    TextInput::make('meta_title')->withHelp('seo.title')->label('عنوان جوجل')->maxLength(70)->placeholder('لو فاضي ← اسم الخدمة'),
+                    Textarea::make('meta_description')->withHelp('seo.description')->label('وصف جوجل')->rows(2)->maxLength(300)->placeholder('لو فاضي ← الوصف القصير'),
                 ]),
             ]),
         ]);
@@ -121,9 +121,12 @@ class ServiceResource extends Resource
             ])
             ->filters([SelectFilter::make('service_category_id')->label('القسم')->relationship('category', 'name')])
             ->recordActions([
-                Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                EditAction::make(),
+                \Filament\Actions\ActionGroup::make([
+                    Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (Service $r) => $r->url(), true)->visible(fn (Service $r) => $r->is_visible),
-                EditAction::make(), DeleteAction::make(),
+                    DeleteAction::make(),
+                ])->tooltip('المزيد')->color('gray'),
             ]);
     }
 

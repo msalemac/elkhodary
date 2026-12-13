@@ -53,7 +53,7 @@ class FaqCategoryResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('name')->label('الاسم')->required()->maxLength(100),
-            TextInput::make('slug')->label('الرابط (#)')->maxLength(150)->unique(ignoreRecord: true)->helperText('فاضي = من الاسم'),
+            TextInput::make('slug')->withHelp('services.faq.cat_slug')->label('الرابط (#)')->maxLength(150)->unique(ignoreRecord: true)->helperText('فاضي = من الاسم'),
             IconPicker::make('icon'),
             TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
         ]);

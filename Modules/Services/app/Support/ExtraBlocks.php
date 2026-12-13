@@ -36,7 +36,7 @@ final class ExtraBlocks
 
         Blocks::extend('stats', 'أرقام', fn () => Block::make('stats')->label('أرقام')->icon('heroicon-o-chart-bar')->schema([
             TextInput::make('title')->label('عنوان (اختياري)')->maxLength(120),
-            Repeater::make('items')->label('الأرقام')->minItems(1)->maxItems(6)->defaultItems(3)->reorderable()->columns(4)->schema([
+            Repeater::make('items')->withHelp('content.blocks.extra')->label('الأرقام')->minItems(1)->maxItems(6)->defaultItems(3)->reorderable()->columns(4)->schema([
                 Select::make('source')->label('المصدر')->options(self::SOURCES)->default('manual')->native(false)->live(),
                 TextInput::make('value')->label(fn (Get $get) => $get('source') === 'years' ? 'سنة البداية' : 'الرقم')->numeric()
                     ->visible(fn (Get $get) => in_array($get('source'), ['manual', 'years', null], true)),
@@ -48,17 +48,17 @@ final class ExtraBlocks
         Blocks::extend('team', 'فريق العمل', fn () => Block::make('team')->label('فريق العمل')->icon('heroicon-o-user-group')->schema([
             Grid::make(2)->schema([
                 TextInput::make('title')->label('العنوان')->maxLength(120)->placeholder('فريقنا'),
-                TextInput::make('limit')->label('العدد (فاضي = الكل)')->numeric()->minValue(1)->maxValue(24),
+                TextInput::make('limit')->withHelp('content.blocks.team')->label('العدد (فاضي = الكل)')->numeric()->minValue(1)->maxValue(24),
             ]),
         ]));
 
         Blocks::extend('payments', 'طرق الدفع', fn () => Block::make('payments')->label('طرق الدفع والتقسيط')->icon('heroicon-o-credit-card')->schema([
-            TextInput::make('title')->label('العنوان')->maxLength(120)->placeholder('ادفع وقسّط بسهولة')
+            TextInput::make('title')->withHelp('content.blocks.payments')->label('العنوان')->maxLength(120)->placeholder('ادفع وقسّط بسهولة')
                 ->helperText('الطرق نفسها من بوكس "طرق الدفع" في الرئيسية (مكان واحد تعدّل فيه)'),
         ]));
 
         Blocks::extend('map', 'الخريطة والمواعيد', fn () => Block::make('map')->label('الخريطة والمواعيد')->icon('heroicon-o-map-pin')->schema([
-            TextInput::make('title')->label('العنوان')->maxLength(120)->placeholder('زورنا'),
+            TextInput::make('title')->withHelp('content.blocks.map')->label('العنوان')->maxLength(120)->placeholder('زورنا'),
             Grid::make(2)->schema([
                 Toggle::make('hours')->label('المواعيد')->default(true),
                 Toggle::make('map')->label('الخريطة')->default(true),

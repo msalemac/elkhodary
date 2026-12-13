@@ -276,7 +276,7 @@ final class HomeGrid
                 TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
             ]),
 
-            Toggle::make('settings.auto')->label('من صفحات الخدمات (أقسامها وخدماتها) — S-2')->default(true)->inline(false)->live()
+            Toggle::make('settings.auto')->withHelp('home.services_auto')->label('من صفحات الخدمات (أقسامها وخدماتها) — S-2')->default(true)->inline(false)->live()
                 ->visible($is('services'))->helperText('مقفولة = المجموعات اللي تحت (يدوي)'),
             $groups('البنود')->visible(fn (Get $get) => $get('type') === 'services' && ! $get('settings.auto')),
             $groups('الطرق (Enter بعد كل واحدة)')->visible($is('payments')),

@@ -73,15 +73,15 @@ class InstalledJobResource extends Resource
                         $set('title', mb_substr($t, 0, 150));
                     }
                 }),
-            TextInput::make('title')->label('العنوان')->required()->maxLength(150)->placeholder('طقم جنوط 18 على توسان'),
-            TextInput::make('car_label')->label('العربية')->maxLength(120)->placeholder('هيونداي توسان 2020'),
-            FileUpload::make('images')->label('الصور (الأولى = الغلاف)')->multiple()->reorderable()->maxFiles(12)->image()
+            TextInput::make('title')->withHelp('services.jobs.title')->label('العنوان')->required()->maxLength(150)->placeholder('طقم جنوط 18 على توسان'),
+            TextInput::make('car_label')->withHelp('services.jobs.car')->label('العربية')->maxLength(120)->placeholder('هيونداي توسان 2020'),
+            FileUpload::make('images')->withHelp('services.jobs.images')->label('الصور (الأولى = الغلاف)')->multiple()->reorderable()->maxFiles(12)->image()
                 ->disk('public')->directory('jobs')->visibility('public')->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                 ->maxSize(4096)->panelLayout('grid')->columnSpanFull(),
             Textarea::make('summary')->label('سطرين عن الشغلانة')->rows(2)->maxLength(400)->columnSpanFull(),
             Grid::make(3)->columnSpanFull()->schema([
-                Select::make('service_id')->label('الخدمة')->options(fn () => Service::query()->orderBy('name')->pluck('name', 'id')->all())->searchable()->native(false),
-                Select::make('item_id')->label('الصنف اللي اتركّب (بالكود)')->searchable()->native(false)
+                Select::make('service_id')->withHelp('services.jobs.service')->label('الخدمة')->options(fn () => Service::query()->orderBy('name')->pluck('name', 'id')->all())->searchable()->native(false),
+                Select::make('item_id')->withHelp('services.jobs.item')->label('الصنف اللي اتركّب (بالكود)')->searchable()->native(false)
                     ->getSearchResultsUsing(fn (string $search) => \Modules\Catalog\Models\Item::query()
                         ->where(fn ($q) => $q->where('code', 'like', "%{$search}%")->orWhere('title', 'like', "%{$search}%"))
                         ->limit(20)->get()->mapWithKeys(fn ($i) => [$i->id => $i->code . ' — ' . $i->title])->all())
@@ -90,7 +90,7 @@ class InstalledJobResource extends Resource
                 DatePicker::make('done_at')->label('التاريخ')->default(now())->native(false),
             ]),
             Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
-            Toggle::make('is_featured')->label('في بوكس الرئيسية')->default(false),
+            Toggle::make('is_featured')->withHelp('services.jobs.featured')->label('في بوكس الرئيسية')->default(false),
         ]);
     }
 
@@ -108,9 +108,12 @@ class InstalledJobResource extends Resource
             ])
             ->filters([SelectFilter::make('service_id')->label('الخدمة')->relationship('service', 'name')])
             ->recordActions([
-                Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                EditAction::make()->modalWidth('4xl'),
+                \Filament\Actions\ActionGroup::make([
+                    Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (InstalledJob $r) => route('jobs.index') . '#job' . $r->id, true)->visible(fn (InstalledJob $r) => $r->is_visible),
-                EditAction::make()->modalWidth('4xl'), DeleteAction::make(),
+                    DeleteAction::make(),
+                ])->tooltip('المزيد')->color('gray'),
             ]);
     }
 

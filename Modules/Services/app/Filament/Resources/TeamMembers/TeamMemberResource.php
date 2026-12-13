@@ -58,9 +58,9 @@ class TeamMemberResource extends Resource
         return $schema->columns(2)->components([
             TextInput::make('name')->label('الاسم')->required()->maxLength(100),
             TextInput::make('role')->label('الوظيفة')->maxLength(120)->placeholder('فني زوايا'),
-            TextInput::make('years')->label('سنين الخبرة')->numeric()->minValue(0)->maxValue(60),
+            TextInput::make('years')->withHelp('services.team.years')->label('سنين الخبرة')->numeric()->minValue(0)->maxValue(60),
             TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
-            FileUpload::make('photo')->label('الصورة')->image()->disk('public')->directory('team')->visibility('public')
+            FileUpload::make('photo')->withHelp('services.team.photo')->label('الصورة')->image()->disk('public')->directory('team')->visibility('public')
                 ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(3072)->imageEditor()->imageCropAspectRatio('1:1'),
             Textarea::make('bio')->label('نبذة (سطرين)')->rows(3)->maxLength(400),
             Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true)->withHelp('services.team'),

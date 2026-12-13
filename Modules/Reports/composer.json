@@ -1,0 +1,12 @@
+{
+    "name": "elkhodary/reports",
+    "description": "التقارير ووضع الأسعار (الملف 06: R-1 → R-4)",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Reports\\": "app/",
+            "Modules\\Reports\\Database\\Factories\\": "database/factories/",
+            "Modules\\Reports\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

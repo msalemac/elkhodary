@@ -24,6 +24,24 @@ class FitmentStats extends Page
     /** يحسب بحث الموظفين ولا لا */
     public bool $staff = false;
 
+    /** R-1: اتنقلت لمركز التقارير (اختار لعربيتك + بحث الموقع) — الرابط القديم بيحوّل */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! self::moved();
+    }
+
+    private static function moved(): bool
+    {
+        return (bool) rescue(fn () => \Nwidart\Modules\Facades\Module::isEnabled('Reports'), false, false);
+    }
+
+    public function mount(): void
+    {
+        if (self::moved()) {
+            $this->redirect(\Modules\Reports\Filament\Pages\ReportView::getUrl(['r' => 'fitment']));
+        }
+    }
+
     public static function getNavigationLabel(): string
     {
         return 'إحصائيات البحث';

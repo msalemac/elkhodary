@@ -1,0 +1,11 @@
+{
+    "name": "Reports",
+    "alias": "reports",
+    "description": "التقارير (الفترة والمقارنة والتصدير) + وضع الأسعار في المعرض (الملف 06: R-1 → R-4)",
+    "keywords": [],
+    "priority": 30,
+    "providers": [
+        "Modules\\Reports\\Providers\\ReportsServiceProvider"
+    ],
+    "files": []
+}

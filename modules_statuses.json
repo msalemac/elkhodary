@@ -3,5 +3,6 @@
     "Content": true,
     "Catalog": true,
     "Stock": true,
-    "Services": true
+    "Services": true,
+    "Reports": true
 }

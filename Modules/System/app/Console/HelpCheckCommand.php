@@ -19,8 +19,11 @@ class HelpCheckCommand extends Command
     public const PATTERNS = [
         '/withHelp\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',
         '/x-store\.help\s+key="([a-z0-9_.\-]+)"/i',
-        '/Help::(?:get|has)\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',
+        '/Help::(?:get|has|fieldAction)\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',
     ];
+
+    /** FIX-56: مفاتيح بتتبني بالكود ('attr.' . $key · 'fit.g.' . $st) — أي شرح بالبادئة دي يتحسب مستخدم */
+    public const DYNAMIC_PREFIXES = ['attr.', 'fit.g.'];
 
     public function handle(): int
     {
@@ -53,6 +56,9 @@ class HelpCheckCommand extends Command
         );
         $used = [];
         foreach (array_unique($files) as $file) {
+            if (str_ends_with($file, 'HelpCheckCommand.php')) {
+                continue;   // FIX-56: أمثلة التعليق هنا مش استخدام حقيقي
+            }
             $src = (string) @file_get_contents($file);
             foreach (self::PATTERNS as $re) {
                 if (preg_match_all($re, $src, $m)) {
@@ -62,10 +68,19 @@ class HelpCheckCommand extends Command
                 }
             }
         }
+        // PRE-1: مفاتيح بتتبني وقت التشغيل — شرح كل تقرير (report.{key}) مستخدم بزرار "شرح التقرير"
+        if (class_exists(\Modules\Reports\Support\Reports::class)) {
+            foreach (\Modules\Reports\Support\Reports::all() as $class) {
+                $used[$class::helpKey()] ??= 'تقرير: ' . $class::label();
+            }
+        }
+        // FIX-56: 'attr.' لوحدها = بادئة لمفتاح ديناميكي، مش مفتاح
+        $used = array_filter($used, fn ($where, $key) => ! str_ends_with((string) $key, '.'), ARRAY_FILTER_USE_BOTH);
         $have = Help::files();
         $missing = array_diff_key($used, $have);
         ksort($missing);
-        $unused = array_values(array_filter(array_keys(array_diff_key($have, $used)), fn ($k) => ! str_starts_with($k, 'page.')));
+        $unused = array_values(array_filter(array_keys(array_diff_key($have, $used)), fn ($k) => ! str_starts_with($k, 'page.')
+            && ! collect(self::DYNAMIC_PREFIXES)->contains(fn ($p) => str_starts_with($k, $p))));
         sort($unused);
 
         return [$missing, $unused, $used];

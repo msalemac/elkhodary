@@ -1,0 +1,11 @@
+{
+    "name": "elkhodary/tradein",
+    "description": "بيع طقمك القديم",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\TradeIn\\": "app/",
+            "Modules\\TradeIn\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

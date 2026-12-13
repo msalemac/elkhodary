@@ -4,5 +4,7 @@
     "Catalog": true,
     "Stock": true,
     "Services": true,
-    "Reports": true
+    "Reports": true,
+    "TradeIn": true,
+    "Fleet": true
 }

@@ -1,0 +1,11 @@
+{
+    "name": "TradeIn",
+    "alias": "tradein",
+    "description": "بيع طقمك القديم (01 §30) — مقفول لحد ما يتفعّل من الإعدادات",
+    "keywords": [],
+    "priority": 40,
+    "providers": [
+        "Modules\\TradeIn\\Providers\\TradeInServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,11 @@
+{
+    "name": "Fleet",
+    "alias": "fleet",
+    "description": "الشركات والأساطيل (01 §30) — مقفول لحد ما يتفعّل من الإعدادات",
+    "keywords": [],
+    "priority": 41,
+    "providers": [
+        "Modules\\Fleet\\Providers\\FleetServiceProvider"
+    ],
+    "files": []
+}

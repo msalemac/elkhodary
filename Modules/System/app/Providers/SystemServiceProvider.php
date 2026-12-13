@@ -49,7 +49,8 @@ class SystemServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class, LaunchCheckCommand::class,
                 \Modules\System\Console\HelpCheckCommand::class,   // CLOSE-4
-                \Modules\System\Console\YouTubeSyncCommand::class]);   // H-1
+                \Modules\System\Console\YouTubeSyncCommand::class,   // H-1
+                \Modules\System\Console\PreLaunchCommand::class]);   // PRE-1
         }
 
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات

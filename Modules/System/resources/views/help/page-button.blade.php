@@ -1,6 +1,6 @@
 {{-- زرار "شرح الصفحة" جنب أزرار الصفحة (render hook) — Alpine من Filament، وستايل inline --}}
 <div x-data="{ open: false }" style="display:inline-block">
-    <button type="button" x-on:click="open = true"
+    <button type="button" x-on:click="open = true; $dispatch('help-opened', @js($h['key'] ?? ''))"
             style="display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:.6rem;font-size:.85rem;font-weight:600;border:1px solid rgba(127,127,127,.3);background:transparent;cursor:pointer;color:inherit">
         <x-heroicon-o-light-bulb style="width:1.1rem;height:1.1rem;color:#f59e0b" />
         <span>شرح الصفحة</span>

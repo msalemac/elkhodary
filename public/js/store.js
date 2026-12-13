@@ -203,6 +203,20 @@
     }
 
     // ── ⓘ للعميل (FIX-41): فتح/قفل الشرح · واحد بس مفتوح · برّه أو Esc يقفل
+    // CLOSE-4: 👍👎 على الشرح ← /help/f (GET، من غير بيانات شخصية)
+    const helpFb = (q, t) => {
+        const k = q.querySelector('[data-qh-key]')?.dataset.qhKey;
+        if (!k) return;
+        try { fetch(`/help/f?${new URLSearchParams({ k, a: 'customer', t })}`, { keepalive: true }); } catch (x) {}
+    };
+    document.addEventListener('click', (e) => {
+        const v = e.target.closest('[data-qh-vote]');
+        if (!v) return;
+        e.preventDefault(); e.stopPropagation();
+        const fb = v.closest('.qh-fb');
+        helpFb(v.closest('.qh'), v.dataset.qhVote);
+        fb.innerHTML = `<small>${fb.dataset.thanks || 'شكرًا ✓'}</small>`;
+    }, true);
     const closeQh = (except) => document.querySelectorAll('.qh.open').forEach((q) => {
         if (q === except) return;
         q.classList.remove('open'); q.querySelector('.qh-pop').hidden = true;
@@ -215,6 +229,7 @@
         const q = b.closest('.qh'), pop = q.querySelector('.qh-pop'), opening = pop.hidden;
         closeQh(q);
         pop.hidden = !opening; q.classList.toggle('open', opening); b.setAttribute('aria-expanded', String(opening));
+        if (opening) helpFb(q, 'view');   // CLOSE-4: عدّ الفتح
         if (opening) {   // ما يطلعش برّه الشاشة
             pop.style.transform = '';
             const r = pop.getBoundingClientRect();

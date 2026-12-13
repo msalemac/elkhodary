@@ -120,7 +120,14 @@ class HelpEntryResource extends Resource
 
     public static function table(Table $table): Table
     {
+        // CLOSE-4: الفتحات والتقييم (آخر 90 يوم) من help_feedback
+        $fb = fn (string $kind) => \Illuminate\Support\Facades\DB::table('help_feedback')->selectRaw('COUNT(*)')
+            ->whereColumn('help_feedback.key', 'help_entries.key')->where('kind', $kind)->where('created_at', '>=', now()->subDays(90));
+
         return $table
+            ->modifyQueryUsing(fn ($query) => \Illuminate\Support\Facades\Schema::hasTable('help_feedback')
+                ? $query->select('help_entries.*')->selectSub($fb('view'), 'fb_views')->selectSub($fb('up'), 'fb_up')->selectSub($fb('down'), 'fb_down')
+                : $query)
             ->columns([
                 TextColumn::make('title')->label('الشرح')->searchable()->weight('bold')
                     ->description(fn (HelpEntry $record) => $record->short ? \Illuminate\Support\Str::limit($record->short, 80) : null),
@@ -130,6 +137,9 @@ class HelpEntryResource extends Resource
                 IconColumn::make('modified')->label('معدّل')->state(fn (HelpEntry $record) => $record->isModified())
                     ->boolean()->trueIcon('heroicon-o-pencil-square')->falseIcon('heroicon-o-minus')->trueColor('warning')->falseColor('gray'),
                 IconColumn::make('is_visible')->label('ظاهر')->boolean(),
+                TextColumn::make('fb_views')->label('اتفتح')->numeric()->sortable()->placeholder('0')->tooltip('آخر 90 يوم'),
+                TextColumn::make('fb_up')->label('👍')->numeric()->sortable()->placeholder('0')->color('success'),
+                TextColumn::make('fb_down')->label('👎')->numeric()->sortable()->placeholder('0')->color('danger'),
             ])
             ->filters([
                 SelectFilter::make('area')->label('فين')->options(HelpEntry::areas()),
@@ -137,6 +147,8 @@ class HelpEntryResource extends Resource
                     ->options(['page' => 'الصفحات', 'attr' => 'الخصائص (جنوط/كاوتش…)', 'catalog' => 'الكتالوج', 'system' => 'النظام', 'content' => 'المحتوى'])
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->where('key', 'like', $data['value'] . '.%') : $query),
                 TernaryFilter::make('in_code')->label('مستخدم في الكود'),
+                \Filament\Tables\Filters\Filter::make('disliked')->label('عليه 👎 (محتاج يتوضّح)')
+                    ->query(fn (Builder $query) => $query->whereExists(fn ($q2) => $q2->from('help_feedback')->whereColumn('help_feedback.key', 'help_entries.key')->where('kind', 'down'))),
             ])
             ->recordActions([
                 EditAction::make(),

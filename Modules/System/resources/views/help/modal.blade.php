@@ -27,4 +27,6 @@
             @endforeach
         </div>
     @endif
+
+    @include('system::help.feedback', ['key' => $h['key'] ?? null, 'audience' => $audience])
 </div>

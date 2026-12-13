@@ -12,6 +12,8 @@
         <span class="qh-pop" role="tooltip" hidden>
             <b>{{ $h['title'] }}</b>
             {{ \Modules\System\Support\Help::html($h['body_customer'] ?: $h['short']) }}
+            {{-- CLOSE-4: 👍👎 + عدّ الفتح (store.js ← /help/f) --}}
+            <span class="qh-fb" data-qh-key="{{ $key }}"><small>{{ t('store.help.useful', 'مفيد؟') }}</small><button type="button" data-qh-vote="up" aria-label="مفيد">👍</button><button type="button" data-qh-vote="down" aria-label="مش واضح">👎</button></span>
         </span>
     </span>
 @endif

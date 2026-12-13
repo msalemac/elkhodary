@@ -47,6 +47,7 @@ class EditItem extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ...array_filter([\Modules\System\Support\Help::fieldAction('catalog.item.review')?->label('المراجعة إزاي؟')->button()->outlined()]),   // FIX-57: ⓘ
             ItemResource::submitAction(),
             ItemResource::approveAction(),
             ItemResource::returnAction(),

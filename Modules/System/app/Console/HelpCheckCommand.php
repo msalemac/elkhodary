@@ -20,6 +20,7 @@ class HelpCheckCommand extends Command
         '/withHelp\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',
         '/x-store\.help\s+key="([a-z0-9_.\-]+)"/i',
         '/Help::(?:get|has|fieldAction)\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',
+        '/Tour::step\(\s*[\'"]([a-z0-9_.\-]+)[\'"]/i',   // FIX-57: خطوات الجولة
     ];
 
     /** FIX-56: مفاتيح بتتبني بالكود ('attr.' . $key · 'fit.g.' . $st) — أي شرح بالبادئة دي يتحسب مستخدم */
@@ -75,7 +76,7 @@ class HelpCheckCommand extends Command
             }
         }
         // FIX-56: 'attr.' لوحدها = بادئة لمفتاح ديناميكي، مش مفتاح
-        $used = array_filter($used, fn ($where, $key) => ! str_ends_with((string) $key, '.'), ARRAY_FILTER_USE_BOTH);
+        $used = array_filter($used, fn ($where, $key) => ! str_ends_with((string) $key, '.') && $key !== 'key', ARRAY_FILTER_USE_BOTH);   // 'key' = مثال في تعليق
         $have = Help::files();
         $missing = array_diff_key($used, $have);
         ksort($missing);

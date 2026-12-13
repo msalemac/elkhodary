@@ -25,16 +25,25 @@ final class PreLaunch
         'prod_space' => 'مساحة الحساب فيها مكان للنسخة التانية + النسخ الاحتياطي (2GB فاضي على الأقل)',
     ];
 
+    /** FIX-57: العلامات في ملف (الكاش كان بيتمسح مع optimize:clear) */
+    private static function tickFile(): string
+    {
+        return storage_path('app/private/prelaunch-ticks.json');
+    }
+
     public static function ticks(): array
     {
-        return (array) rescue(fn () => cache()->get('prelaunch.ticks', []), [], false);
+        $f = self::tickFile();
+
+        return is_file($f) ? (array) (json_decode((string) @file_get_contents($f), true) ?: []) : [];
     }
 
     public static function tick(string $key, bool $on): void
     {
         $t = self::ticks();
         $t[$key] = $on ? now()->format('Y-m-d H:i') . ' · ' . (auth()->user()?->name ?? '') : null;
-        cache()->forever('prelaunch.ticks', array_filter($t));
+        @mkdir(dirname(self::tickFile()), 0750, true);
+        file_put_contents(self::tickFile(), json_encode(array_filter($t), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
     }
 
     /** @return array<string, array{title:string, checks:list<array>}> */
@@ -50,7 +59,13 @@ final class PreLaunch
 
     private static function url(string $resource, string $page = 'index', array $params = []): ?string
     {
-        return class_exists($resource) ? rescue(fn () => $resource::getUrl($page, $params), null, false) : null;
+        if (! class_exists($resource)) {
+            return null;
+        }
+        // صفحة (Page) مش Resource: getUrl(params)
+        return is_subclass_of($resource, \Filament\Pages\Page::class)
+            ? rescue(fn () => $resource::getUrl($params), null, false)
+            : rescue(fn () => $resource::getUrl($page, $params), null, false);
     }
 
     // ── ① العربيات — FIX-56: الإجباري على عربيات "تغطية مصر" بس (ANKUSI مفيهوش مقاسات كاوتش ولا سن صواميل)
@@ -85,8 +100,8 @@ final class PreLaunch
                 'url' => $f(['popular' => ['isActive' => true], 'no_pcd' => ['isActive' => true]])],
             ['ok' => ! $watchNoCars, 'label' => 'موديلات تغطية مصر من غير عربيات: ' . count($watchNoCars), 'detail' => 'مش في بيانات ANKUSI ← ضيفها يدوي (جدول العربيات ← جديد) بالـ PCD والسنتر والمقاسات.',
                 'items' => $watchNoCars],
-            ['ok' => $tires === 0, 'label' => "ناقص مقاس كاوتش (تغطية مصر): {$tires}", 'detail' => 'ANKUSI مفيهوش مقاسات كاوتش — اكتب مقاسات أول عربية في الموديل، وبعدين "انسخ لـ" باقي سنينه.',
-                'url' => $f(['priority' => ['isActive' => true], 'no_tires' => ['isActive' => true]]), 'items' => $byModel],
+            ['ok' => $tires === 0, 'label' => "ناقص مقاس كاوتش (تغطية مصر): {$tires}", 'detail' => 'ANKUSI مفيهوش مقاسات كاوتش — اكتبها مرة واحدة لكل موديل في "مقاسات موديلات مصر" وتتطبّق على كل عربياته.',
+                'url' => self::url('\\Modules\\Catalog\\Filament\\Pages\\CoverageSizes'), 'items' => $byModel],
             ['ok' => $thread === 0, 'label' => "ناقص سن الصواميل (تغطية مصر): {$thread}", 'detail' => 'مهم لو بتبيع صواميل وفلانشات — مش شرط للإطلاق.',
                 'url' => $f(['priority' => ['isActive' => true], 'no_thread' => ['isActive' => true]]), 'soft' => true],
             ['ok' => $offset === 0, 'label' => "ناقص مدى الأوفست (تغطية مصر): {$offset}", 'detail' => 'من غيره الجنوط بتطلع "محتاج تأكيد" — مش شرط.',

@@ -24,6 +24,7 @@ class EditPurchaseInvoice extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ...array_filter([\Modules\System\Support\Help::fieldAction('stock.post')?->label('الترحيل إزاي؟')->button()->outlined()]),   // FIX-57: ⓘ
             \Filament\Actions\Action::make('post')->label('رحّل للمخزون')->icon('heroicon-o-arrow-down-tray')->color('success')
                 ->visible(fn () => $this->record->isDraft())->requiresConfirmation()
                 ->modalDescription('احفظ التعديلات الأول. الكميات هتتضاف للمخزون وكل سطر هيعمل دفعة بتكلفته الصافية.')

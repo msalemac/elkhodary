@@ -62,6 +62,7 @@ class PreLaunch extends Page
     protected function getHeaderActions(): array
     {
         return [
+            ...array_filter([\Modules\System\Support\Help::fieldAction('system.launch')?->label('النسخ الاحتياطي')->button()->outlined()]),   // FIX-57: ⓘ
             Action::make('refresh')->label('افحص تاني')->icon('heroicon-o-arrow-path')->color('gray')->action(fn () => null),
             Action::make('copy_help')->label('انسخ قايمة الشروحات للمطوّر')->icon('heroicon-o-clipboard-document')->color('gray')
                 ->modalHeading('الشروحات المكتوبة ومش مستخدمة')->modalSubmitAction(false)->modalCancelActionLabel('قفل')

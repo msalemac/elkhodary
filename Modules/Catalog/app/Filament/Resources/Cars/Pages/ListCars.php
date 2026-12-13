@@ -34,6 +34,7 @@ class ListCars extends ListRecords
         $pending = filled($s?->import_requested);
 
         return [
+            ...array_filter([\Modules\System\Support\Help::fieldAction('fit.update_check')?->label('التحديث إزاي؟')->button()->outlined()]),   // FIX-57: ⓘ
             // FIX-44: الزرار ما بيعملش أي حاجة تقيلة في المتصفح (10 آلاف سطر كانت بتوقّع الطلب) —
             // بيسجّل طلب ← schedule:run بينفّذه في الخلفية خلال دقيقة ← النتيجة توصلك في الجرس 🔔
             Action::make('import')->label($pending ? '⏳ التحديث مستني التنفيذ…' : '🔄 تحديث بيانات العربيات')->color($pending ? 'gray' : 'info')

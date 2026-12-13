@@ -15,11 +15,65 @@ use Nwidart\Modules\Facades\Module;
  *   Demo::create(Brand::class, [...])                       ← بيتعمل ويتسجّل
  *   Demo::firstOrCreate(Brand::class, ['slug' => 'x'], [...]) ← لو موجود حقيقي ما بيتلمسش
  *   Demo::setting(VideoSettings::class, 'items', [...])     ← بيتحط بس لو فاضي، وبيرجع الأصل مع clear
+ *
+ * المجموعات (CLOSE-2): بيانات للإحصائيات والتقارير، كل مجموعة لوحدها:
+ *   Demo::group('inquiries', 'الاستفسارات', fn ($cmd) => …)   ← في provider الموديول
+ *   php artisan demo:seed --only=inquiries                      ← مجموعة واحدة (حتى لو فيه تجريبي قبل كده)
+ *   php artisan demo:seed                                       ← DemoSeeder كل موديول + كل المجموعات
+ *   Demo::rows('wa_clicks', $ids)                               ← سطور جداول من غير موديل (بتتمسح مع clear)
  */
 final class Demo
 {
     /** وقت التشغيل: سجل العمليات بيسكت (عشان ما يتملاش بآلاف السطور) */
     public static bool $running = false;
+
+    /** @var array<string, array{label:string, seed:callable}> */
+    private static array $groups = [];
+
+    public static function group(string $name, string $label, callable $seed): void
+    {
+        self::$groups[$name] = ['label' => $label, 'seed' => $seed];
+    }
+
+    /** @return array<string, string> الاسم ← الوصف */
+    public static function groups(): array
+    {
+        return array_map(fn ($g) => $g['label'], self::$groups);
+    }
+
+    public static function groupSeeded(string $name): bool
+    {
+        return DB::table('demo_records')->where('kind', 'group')->where('record_type', $name)->exists();
+    }
+
+    /** مجموعة واحدة ← عدد اللي اتضاف */
+    public static function seedGroup(string $name, ?\Illuminate\Console\Command $command = null): int
+    {
+        $g = self::$groups[$name] ?? throw new \InvalidArgumentException("مفيش مجموعة اسمها {$name} — المتاح: " . implode(', ', array_keys(self::$groups)));
+        $before = DB::table('demo_records')->count();
+        self::$running = true;
+        try {
+            DB::transaction(function () use ($g, $name, $command) {
+                $command?->line('▶ ' . $name . ' — ' . $g['label']);
+                ($g['seed'])($command);
+                DB::table('demo_records')->insert(['kind' => 'group', 'record_type' => $name, 'created_at' => now()]);
+            });
+        } finally {
+            self::$running = false;
+        }
+
+        return DB::table('demo_records')->count() - $before - 1;
+    }
+
+    /** سطور اتعملت بـ insert مباشر (من غير موديل) */
+    public static function rows(string $table, array $ids): void
+    {
+        foreach (array_chunk($ids, 500) as $chunk) {
+            DB::table('demo_records')->insert(array_map(fn ($id) => [
+                'kind' => 'row', 'record_type' => $table, 'record_id' => $id, 'created_at' => now(),
+            ], $chunk));
+        }
+    }
 
     public static function seederClasses(): array
     {
@@ -52,6 +106,12 @@ final class Demo
                     $seeder->run();
                 }
             });
+            foreach (array_keys(self::$groups) as $name) {
+                if (! self::groupSeeded($name)) {
+                    self::seedGroup($name, $command);
+                    self::$running = true;
+                }
+            }
         } finally {
             self::$running = false;
         }
@@ -108,6 +168,7 @@ final class Demo
         return DB::table('demo_records')->where('kind', 'model')
             ->selectRaw('record_type, count(*) as c')->groupBy('record_type')->pluck('c', 'record_type')
             ->mapWithKeys(fn ($c, $type) => [class_basename($type) => $c])->all()
+            + DB::table('demo_records')->where('kind', 'row')->selectRaw('record_type, count(*) as c')->groupBy('record_type')->pluck('c', 'record_type')->all()
             + ['إعدادات' => DB::table('demo_records')->where('kind', 'setting')->count()];
     }
 
@@ -134,6 +195,13 @@ final class Demo
                     $deleted++;
                 } else {
                     $missing++;
+                }
+            }
+            foreach (DB::table('demo_records')->where('kind', 'row')->get()->groupBy('record_type') as $table => $rows) {
+                if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
+                    foreach ($rows->pluck('record_id')->chunk(500) as $ids) {
+                        $deleted += DB::table($table)->whereIn('id', $ids->all())->delete();
+                    }
                 }
             }
             foreach (DB::table('demo_records')->where('kind', 'setting')->orderByDesc('id')->get() as $row) {

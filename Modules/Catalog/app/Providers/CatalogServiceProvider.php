@@ -64,6 +64,11 @@ class CatalogServiceProvider extends ServiceProvider
             ? ['label' => 'عربية', 'value' => \Modules\Catalog\Models\Car::count(), 'color' => 'info', 'url' => \Modules\Catalog\Filament\Resources\Cars\CarResource::getUrl('index')]
             : null);
 
+        // 🧪 مجموعات البيانات التجريبية (CLOSE-2+) — php artisan demo:seed --only=<الاسم> · --list
+        if (class_exists(\Modules\System\Support\Demo::class) && method_exists(\Modules\System\Support\Demo::class, 'group')) {
+            \Modules\System\Support\Demo::group('inquiries', 'الاستفسارات (40) + ضغطات واتساب (60)', fn ($cmd) => \Modules\Catalog\Support\Demo\InquiriesDemo::seed($cmd));
+        }
+
         // 🔔 إشعارات المراجعة (STEP 13): مستني مراجعة · رجع بملاحظة · اتنشر
         Item::saved(fn (Item $item) => ReviewNotifier::handle($item));
         // 🔔 طلبات "بلّغني" (STEP 18): صنف اتنشر ← يطابق مين؟

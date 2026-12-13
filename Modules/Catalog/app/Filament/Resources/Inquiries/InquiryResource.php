@@ -67,7 +67,21 @@ class InquiryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Select::make('status')->label('الحالة')->options(Inquiry::STATUSES)->required()->native(false),
+            // CLOSE-2: استفسار جديد من اللوحة (تليفون · زيارة · واتساب) — الاسم والرقم بيظهروا في الإنشاء بس
+            \Filament\Forms\Components\TextInput::make('name')->label('اسم العميل')->required()->maxLength(100)
+                ->visibleOn('create'),
+            \Filament\Forms\Components\TextInput::make('phone')->label('الموبايل')->tel()->required()->maxLength(20)
+                ->rule(fn () => fn ($attr, $value, $fail) => \Modules\Catalog\Support\Phone::valid((string) $value) ? null : $fail('رقم موبايل مصري صحيح (01xxxxxxxxx)'))
+                ->visibleOn('create'),
+            Select::make('channel')->label('جه منين؟')->options(Inquiry::CHANNELS)->default('phone')->required()->native(false)->withHelp('inq.channel'),
+            Select::make('status')->label('الحالة')->options(Inquiry::STATUSES)->default('new')->required()->native(false)->live()->withHelp('inq.status'),
+            Select::make('lost_reason')->label('ضاع ليه؟')->options(array_diff_key(Inquiry::LOST_REASONS, ['old' => 1]))->native(false)
+                ->visible(fn ($get) => $get('status') === 'lost')->required(fn ($get) => $get('status') === 'lost'),
+            Select::make('item_id')->label('الطقم (اختياري)')->searchable()->native(false)
+                ->getSearchResultsUsing(fn (string $search) => \Modules\Catalog\Models\Item::query()->where(fn ($w) => $w->where('code', 'like', "%{$search}%")->orWhere('title', 'like', "%{$search}%"))
+                    ->limit(20)->get()->mapWithKeys(fn ($i) => [$i->id => $i->code . ' — ' . $i->title])->all())
+                ->getOptionLabelUsing(fn ($value) => ($i = \Modules\Catalog\Models\Item::find($value)) ? $i->code . ' — ' . $i->title : null),
+            \Filament\Forms\Components\TextInput::make('subject')->label('بخصوص')->maxLength(200)->placeholder('مثلًا: جنط 17 لتوسان'),
             Select::make('governorate')->label('المحافظة')->options(array_combine(Egypt::GOVERNORATES, Egypt::GOVERNORATES))->native(false),
             Textarea::make('staff_notes')->label('ملاحظات الموظف')->rows(3)->columnSpanFull(),
         ]);
@@ -91,11 +105,17 @@ class InquiryResource extends Resource
                     ->formatStateUsing(fn (string $state) => Inquiry::STATUSES[$state] ?? $state)
                     ->color(fn (string $state) => Inquiry::STATUS_COLORS[$state] ?? 'gray')
                     ->description(fn (Inquiry $r) => $r->handler ? $r->handler->name . ' · ' . $r->contacted_at?->diffForHumans() : null),
+                TextColumn::make('channel')->label('القناة')->badge()->color('gray')->formatStateUsing(fn (?string $state) => Inquiry::CHANNELS[$state] ?? $state),
+                TextColumn::make('lost_reason')->label('ضاع ليه')->formatStateUsing(fn (?string $state) => Inquiry::LOST_REASONS[$state] ?? $state)
+                    ->placeholder('—')->toggleable(),
                 TextColumn::make('source')->label('من')->formatStateUsing(fn (?string $state) => Inquiry::SOURCES[$state] ?? $state)
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('governorate')->label('المحافظة')->options(array_combine(Egypt::GOVERNORATES, Egypt::GOVERNORATES)),
+                SelectFilter::make('channel')->label('القناة')->options(Inquiry::CHANNELS),
+                SelectFilter::make('lost_reason')->label('ضاع ليه')->options(Inquiry::LOST_REASONS),
+                SelectFilter::make('handled_by')->label('الموظف')->relationship('handler', 'name'),
             ])
             ->recordActions([
                 Action::make('wa')->label('واتساب')->icon('heroicon-o-chat-bubble-left-right')->color('success')
@@ -106,14 +126,25 @@ class InquiryResource extends Resource
                 Action::make('contacted')->label('اتكلّمنا')->icon('heroicon-o-check')->color('warning')
                     ->visible(fn (Inquiry $r) => $r->status === 'new')
                     ->action(fn (Inquiry $r) => $r->markContacted()),
-                Action::make('close')->label('اقفل')->icon('heroicon-o-archive-box')->color('gray')
-                    ->visible(fn (Inquiry $r) => $r->status !== 'closed')
-                    ->action(fn (Inquiry $r) => $r->update(['status' => 'closed', 'handled_by' => $r->handled_by ?? auth()->id()])),
+                Action::make('priced')->label('اتسعّر')->icon('heroicon-o-currency-dollar')->color('info')
+                    ->visible(fn (Inquiry $r) => in_array($r->status, ['new', 'contacted'], true))
+                    ->action(fn (Inquiry $r) => $r->moveTo('priced')),
+                Action::make('won')->label('اتباع')->icon('heroicon-o-check-badge')->color('success')
+                    ->visible(fn (Inquiry $r) => $r->isOpen())->requiresConfirmation()
+                    ->action(fn (Inquiry $r) => $r->moveTo('won')),
+                Action::make('lose')->label('ضاع')->icon('heroicon-o-x-circle')->color('gray')
+                    ->visible(fn (Inquiry $r) => $r->isOpen())
+                    ->schema([
+                        Select::make('reason')->label('ضاع ليه؟')->options(array_diff_key(Inquiry::LOST_REASONS, ['old' => 1]))->required()->native(false),
+                        \Filament\Forms\Components\TextInput::make('note')->label('ملاحظة (اختياري)')->maxLength(300),
+                    ])
+                    ->action(fn (Inquiry $r, array $data) => $r->moveTo('lost', $data['reason'], $data['note'] ?? null)),
                 EditAction::make()->label('ملاحظات'),
             ])
             ->toolbarActions([
-                BulkAction::make('closeAll')->label('اقفل المختار')->icon('heroicon-o-archive-box')->requiresConfirmation()
-                    ->action(fn (Collection $records) => $records->each->update(['status' => 'closed'])),
+                BulkAction::make('loseAll')->label('ضاع (المختار)')->icon('heroicon-o-x-circle')
+                    ->schema([Select::make('reason')->label('ضاع ليه؟')->options(array_diff_key(Inquiry::LOST_REASONS, ['old' => 1]))->required()->native(false)])
+                    ->action(fn (Collection $records, array $data) => $records->each(fn (Inquiry $r) => $r->moveTo('lost', $data['reason']))),
             ]);
     }
 

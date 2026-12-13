@@ -17,21 +17,27 @@ class Inquiry extends Model
 
     protected static string $logLabel = 'استفسار';
 
-    public const STATUSES = ['new' => 'جديد', 'contacted' => 'اتكلّمنا معاه', 'closed' => 'مقفول'];
+    /** المسار (CLOSE-2 — 01 §15): جديد ← اتكلّمنا ← اتسعّر ← اتباع / ضاع */
+    public const STATUSES = ['new' => 'جديد', 'contacted' => 'اتكلّمنا معاه', 'priced' => 'اتسعّر', 'won' => 'اتباع ✓', 'lost' => 'ضاع'];
 
-    public const STATUS_COLORS = ['new' => 'danger', 'contacted' => 'warning', 'closed' => 'success'];
+    public const STATUS_COLORS = ['new' => 'danger', 'contacted' => 'warning', 'priced' => 'info', 'won' => 'success', 'lost' => 'gray'];
 
-    public const SOURCES = ['callback' => 'اطلب نكلمك', 'contact' => 'صفحة التواصل'];
+    public const LOST_REASONS = ['price' => 'السعر', 'not_available' => 'المقاس/الطقم مش متوفر', 'elsewhere' => 'اشترى من مكان تاني',
+        'no_answer' => 'مابيردّش', 'just_asking' => 'بيسأل بس', 'later' => 'هيرجع بعدين', 'other' => 'سبب تاني', 'old' => 'مقفول (قبل التحديث)'];
+
+    public const CHANNELS = ['site' => 'الموقع', 'whatsapp' => 'واتساب', 'phone' => 'تليفون', 'walkin' => 'زيارة للمركز', 'social' => 'فيسبوك/سوشيال'];
+
+    public const SOURCES = ['callback' => 'اطلب نكلمك', 'contact' => 'صفحة التواصل', 'panel' => 'من اللوحة'];
 
     /** الميعاد المناسب للمكالمة (01 §15) — الكلام نفسه من النصوص store.cb.time.* */
     public const TIMES = ['now' => 'في أقرب وقت', 'morning' => 'الصبح (10 – 1)', 'afternoon' => 'الضهر (1 – 5)', 'evening' => 'بالليل (5 – 10)'];
 
     protected $fillable = ['customer_id', 'item_id', 'name', 'phone', 'governorate', 'subject', 'message', 'preferred_time', 'source', 'status',
-        'handled_by', 'contacted_at', 'staff_notes', 'ip'];
+        'handled_by', 'contacted_at', 'staff_notes', 'ip', 'channel', 'lost_reason', 'lost_note', 'priced_at', 'closed_at'];
 
     protected function casts(): array
     {
-        return ['contacted_at' => 'datetime'];
+        return ['contacted_at' => 'datetime', 'priced_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 
     public function customer(): BelongsTo
@@ -56,6 +62,30 @@ class Inquiry extends Model
 
     public function markContacted(): void
     {
-        $this->update(['status' => 'contacted', 'contacted_at' => now(), 'handled_by' => auth()->id()]);
+        $this->moveTo('contacted');
+    }
+
+    /** نقل في المسار (الكانبان والأزرار) — الوقت والموظف بيتسجّلوا لوحدهم */
+    public function moveTo(string $status, ?string $reason = null, ?string $note = null): void
+    {
+        if (! isset(self::STATUSES[$status])) {
+            return;
+        }
+        $data = ['status' => $status, 'handled_by' => $this->handled_by ?? auth()->id()];
+        if ($status !== 'new' && ! $this->contacted_at) {
+            $data['contacted_at'] = now();
+        }
+        if ($status === 'priced' && ! $this->priced_at) {
+            $data['priced_at'] = now();
+        }
+        $data['closed_at'] = in_array($status, ['won', 'lost'], true) ? ($this->closed_at ?? now()) : null;
+        $data['lost_reason'] = $status === 'lost' ? ($reason ?: 'other') : null;
+        $data['lost_note'] = $status === 'lost' ? $note : null;
+        $this->update($data);
+    }
+
+    public function isOpen(): bool
+    {
+        return in_array($this->status, ['new', 'contacted', 'priced'], true);
     }
 }

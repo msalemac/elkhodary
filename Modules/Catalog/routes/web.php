@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Catalog\Http\Controllers\FitmentController;
 use Modules\Catalog\Http\Controllers\FitmentToolsController;
 use Modules\Catalog\Http\Controllers\StoreController;
+use Modules\Catalog\Http\Controllers\TrackController;
 
 // 🛒 الموقع (STEP 18/19/22/25) — الأقسام والأصناف نفسها بتتحل من SiteRoutes (مش هنا)
 Route::middleware('web')->group(function () {
@@ -24,5 +25,7 @@ Route::middleware('web')->group(function () {
     Route::get('/fitment/calculator', [FitmentToolsController::class, 'calculator'])->name('fitment.calculator');
     Route::get('/fitment/compare', [FitmentToolsController::class, 'compare'])->name('fitment.compare');
     Route::get('/fitment/{make}/{model}/{year}', [FitmentController::class, 'result'])->whereNumber('year')->name('fitment.result');
+    // 📈 ضغطات واتساب (CLOSE-2) — GET عشان sendBeacon/fetch keepalive من غير CSRF، ومن غير أي بيانات شخصية
+    Route::get('/t/wa', [TrackController::class, 'wa'])->name('track.wa')->middleware('throttle:30,1');
     Route::post('/notify-me', [StoreController::class, 'notify'])->name('store.notify')->middleware('throttle:5,1');
 });

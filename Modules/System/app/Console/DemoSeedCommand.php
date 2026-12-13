@@ -7,7 +7,7 @@ use Modules\System\Support\Demo;
 
 class DemoSeedCommand extends Command
 {
-    protected $signature = 'demo:seed {--force : حتى لو فيه تجريبي قبل كده أو على الإنتاج}';
+    protected $signature = 'demo:seed {--force : حتى لو فيه تجريبي قبل كده أو على الإنتاج} {--only= : مجموعة واحدة (inquiries · search · …) — بتتضاف حتى لو فيه تجريبي} {--list : اعرض المجموعات}';
 
     protected $description = 'إضافة بيانات تجريبية لكل الموديولات المفعّلة (بتتمسح بـ demo:clear)';
 
@@ -17,6 +17,24 @@ class DemoSeedCommand extends Command
             $this->error('ده الموقع الأساسي — البيانات التجريبية للتطوير بس (أو استخدم --force).');
 
             return self::FAILURE;
+        }
+        if ($this->option('list')) {
+            foreach (Demo::groups() as $name => $label) {
+                $this->line(str_pad($name, 14) . $label . (Demo::groupSeeded($name) ? '  ✔ متضافة' : ''));
+            }
+
+            return self::SUCCESS;
+        }
+        if ($only = $this->option('only')) {
+            if (Demo::groupSeeded($only) && ! $this->option('force')) {
+                $this->warn("المجموعة {$only} متضافة قبل كده — demo:clear الأول (أو --force).");
+
+                return self::FAILURE;
+            }
+            $n = Demo::seedGroup($only, $this);
+            $this->info("✔ {$only}: اتضاف {$n} سجل — للمسح: php artisan demo:clear");
+
+            return self::SUCCESS;
         }
         if (Demo::exists() && ! $this->option('force')) {
             $this->warn('فيه بيانات تجريبية بالفعل — امسحها الأول بـ demo:clear (أو --force للإضافة فوقها).');

@@ -299,6 +299,17 @@
         });
     });
 
+    // ── 📈 ضغطات واتساب (CLOSE-2): أي لينك wa.me ← /t/wa (الصفحة ونوعها بس — من غير بيانات شخصية)
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
+        if (!a) return;
+        const path = location.pathname;
+        const p = path === '/' ? 'home' : path.startsWith('/fitment') ? 'fitment' : path.startsWith('/contact') ? 'contact'
+            : document.querySelector('[data-gallery]') ? 'item' : document.querySelector('#filtPanel, [data-filt-open]') ? 'category' : 'other';
+        const i = p === 'item' ? (document.querySelector('input[name=item_id]')?.value || document.querySelector('[data-fit-car][data-item]')?.dataset.item || '') : '';
+        try { fetch(`/t/wa?${new URLSearchParams({ p, i, u: path.slice(0, 200) })}`, { keepalive: true, credentials: 'omit' }); } catch (x) {}
+    }, { capture: true });
+
     // ── فورم بيكوّن رسالة واتساب: <form data-wa="https://wa.me/…" data-template="عربيتي {make} {model} …">
     document.addEventListener('submit', (e) => {
         const f = e.target.closest('form[data-wa]');

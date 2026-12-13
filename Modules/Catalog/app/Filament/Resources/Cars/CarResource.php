@@ -133,7 +133,31 @@ class CarResource extends Resource
                 TextColumn::make('bolt_pattern')->label('PCD')->fontFamily('mono')->placeholder('—')->searchable(),
                 TextColumn::make('center_bore')->label('السنتر')->placeholder('—'),
                 TextColumn::make('oe')->label('الجنط الأصلي')->state(fn (Car $r) => $r->oeLabel())->placeholder('—')->fontFamily('mono'),
-                TextColumn::make('tire_sizes')->label('الكاوتش')->badge()->placeholder('ناقص')->color('gray'),
+                // CLOSE-5: تكميل سريع من الجدول (أي تعديل بيقفل السطر 🔒 ضد تحديث ANKUSI)
+                \Filament\Tables\Columns\TextInputColumn::make('tire_sizes')->label('الكاوتش الأصلي')->placeholder('205/55R16, 215/50R17')
+                    ->state(fn (Car $r) => implode(', ', (array) $r->tire_sizes))
+                    ->rules(['nullable', 'regex:/^\s*(\d{3}\/\d{2}R\d{2}\s*(,\s*\d{3}\/\d{2}R\d{2}\s*)*)?$/i'])
+                    ->updateStateUsing(function (Car $record, $state) {
+                        $sizes = array_values(array_unique(array_filter(array_map(fn ($x) => strtoupper(str_replace(' ', '', $x)), preg_split('/[,،]+/u', (string) $state)))));
+                        $record->update(['tire_sizes' => $sizes ?: null, 'is_locked' => true]);
+
+                        return implode(', ', $sizes);
+                    })
+                    ->extraAttributes(['style' => 'min-width:13rem']),
+                \Filament\Tables\Columns\TextInputColumn::make('nut_thread')->label('السن')->placeholder('M12x1.5')
+                    ->rules(['nullable', 'max:20'])
+                    ->updateStateUsing(function (Car $record, $state) {
+                        $record->update(['nut_thread' => filled($state) ? trim($state) : null, 'is_locked' => true]);
+
+                        return $state;
+                    })
+                    ->extraAttributes(['style' => 'min-width:7rem']),
+                \Filament\Tables\Columns\ToggleColumn::make('has_tpms')->label('TPMS')
+                    ->updateStateUsing(function (Car $record, $state) {
+                        $record->update(['has_tpms' => (bool) $state, 'is_locked' => true]);
+
+                        return $state;
+                    }),
                 TextColumn::make('source')->label('المصدر')->badge()->formatStateUsing(fn ($state) => Car::SOURCES[$state] ?? $state)
                     ->color(fn ($state) => ['ankusi' => 'info', 'manual' => 'success', 'visit' => 'warning'][$state] ?? 'gray'),
                 IconColumn::make('is_locked')->label('🔒')->boolean()->trueIcon('heroicon-o-lock-closed')->falseIcon('heroicon-o-lock-open'),
@@ -148,14 +172,75 @@ class CarResource extends Resource
                     ->query(fn (Builder $query) => $query->where(fn ($w) => $w->whereNull('tire_sizes')->orWhere('tire_sizes', '[]'))),
                 Filter::make('no_thread')->label('ناقص سن صواميل')->query(fn (Builder $query) => $query->whereNull('nut_thread')),
                 Filter::make('no_pcd')->label('ناقص PCD أو سنتر')->query(fn (Builder $query) => $query->where(fn ($w) => $w->whereNull('bolt_pattern')->orWhereNull('center_bore'))),
+                // CLOSE-5: الأولوية = الموديلات اللي في "تغطية عربيات مصر"
+                SelectFilter::make('watch')->label('موديل من تغطية مصر')->searchable()
+                    ->options(fn () => \Modules\Catalog\Models\FitmentWatch::query()->where('is_active', true)->orderBy('sort_order')->get()->mapWithKeys(fn ($w) => [$w->id => $w->label()])->all())
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) && ($w = \Modules\Catalog\Models\FitmentWatch::find($data['value']))
+                        ? $query->whereIn('cars.id', $w->carsQuery()->select('cars.id'))
+                        : $query),
+                Filter::make('priority')->label('كل موديلات تغطية مصر')
+                    ->query(fn (Builder $query) => $query->whereIn('cars.id', \Illuminate\Support\Facades\Cache::remember('fitment:watch-car-ids', 600,
+                        fn () => \Modules\Catalog\Models\FitmentWatch::query()->where('is_active', true)->get()->flatMap(fn ($w) => $w->carsQuery()->pluck('cars.id'))->unique()->values()->all()))),
                 Filter::make('trims')->label('له أكتر من فئة')->query(fn (Builder $query) => $query->whereNotNull('trim')),
             ])
             ->recordActions([
                 Action::make('source')->label('المصدر')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->visible(fn (Car $r) => filled($r->source_url))->url(fn (Car $r) => $r->source_url, true),
+                Action::make('copyFrom')->label('انسخ من…')->icon('heroicon-o-document-duplicate')->color('gray')
+                    ->modalHeading(fn (Car $r) => 'كمّل ' . $r->label() . ' من عربية تانية')
+                    ->modalDescription('بيكمّل الخانات الفاضية بس (الكاوتش الأصلي · السن · شكل الصامولة · TPMS · PCD · السنتر) من فئة أو سنة تانية لنفس الموديل — والسطر بيتقفل 🔒.')
+                    ->schema([
+                        Select::make('from')->label('من')->required()->native(false)->searchable()
+                            ->options(fn (Car $record) => Car::query()->where('car_make_id', $record->car_make_id)->where('id', '!=', $record->id)
+                                ->where('model', $record->model)->orderByDesc('year_from')->get()
+                                ->mapWithKeys(fn (Car $c) => [$c->id => $c->years() . ($c->trim ? ' · ' . $c->trim : '') . ' — ' . (implode(', ', (array) $c->tire_sizes) ?: 'كاوتش ناقص') . ($c->nut_thread ? ' · ' . $c->nut_thread : '')])->all()),
+                        Toggle::make('overwrite')->label('اكتب فوق الموجود كمان')->default(false),
+                    ])
+                    ->action(function (Car $record, array $data) {
+                        $from = Car::find($data['from']);
+                        if (! $from) {
+                            return;
+                        }
+                        $n = self::copyFields($from, $record, (bool) ($data['overwrite'] ?? false));
+                        \Filament\Notifications\Notification::make()->success()->title("اتكمّل {$n} خانة ✓")->send();
+                    }),
                 EditAction::make(),
                 DeleteAction::make()->visible(fn (Car $r) => $r->source !== 'ankusi'),
+            ])
+            ->toolbarActions([
+                \Filament\Actions\BulkAction::make('copyToSelected')->label('كمّل المختار من عربية')->icon('heroicon-o-document-duplicate')
+                    ->schema([
+                        Select::make('from')->label('من العربية')->required()->native(false)->searchable()
+                            ->getSearchResultsUsing(fn (string $search) => Car::query()->with('make')->where(fn ($w) => $w->where('model', 'like', "%{$search}%")->orWhere('model_ar', 'like', "%{$search}%"))
+                                ->limit(30)->get()->mapWithKeys(fn (Car $c) => [$c->id => $c->label() . ' — ' . (implode(', ', (array) $c->tire_sizes) ?: 'كاوتش ناقص')])->all())
+                            ->getOptionLabelUsing(fn ($value) => Car::find($value)?->label()),
+                    ])
+                    ->action(function (\Illuminate\Support\Collection $records, array $data) {
+                        $from = Car::find($data['from']);
+                        $n = $from ? $records->sum(fn (Car $r) => $r->id === $from->id ? 0 : self::copyFields($from, $r, false)) : 0;
+                        \Filament\Notifications\Notification::make()->success()->title("اتكمّل {$n} خانة في " . $records->count() . ' عربية ✓')->send();
+                    }),
             ]);
+    }
+
+    /** تكميل الخانات من عربية لعربية (CLOSE-5) ← عدد الخانات اللي اتكتبت */
+    public static function copyFields(Car $from, Car $to, bool $overwrite): int
+    {
+        $n = 0;
+        foreach (['tire_sizes', 'nut_thread', 'nut_seat', 'has_tpms', 'bolt_pattern', 'center_bore', 'lug_count'] as $f) {
+            $src = $from->{$f};
+            $empty = $to->{$f} === null || $to->{$f} === [] || $to->{$f} === '' || ($f === 'has_tpms' && ! $to->{$f});
+            if ($src !== null && $src !== [] && $src !== '' && ($overwrite || $empty) && $to->{$f} !== $src) {
+                $to->{$f} = $src;
+                $n++;
+            }
+        }
+        if ($n) {
+            $to->is_locked = true;
+            $to->save();
+        }
+
+        return $n;
     }
 
     public static function getPages(): array

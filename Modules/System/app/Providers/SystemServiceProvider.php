@@ -63,6 +63,10 @@ class SystemServiceProvider extends ServiceProvider
         }
 
         // ⓘ الشروحات: أي خانة ← ->withHelp('key') · أي صفحة ← زرار "شرح الصفحة" لو فيه شرح page.{اسم_الصفحة}
+        // 📐 FIX-54: أي Section في اللوحة بياخد عرض الصفحة كله افتراضيًا (كانت بتقف جنب بعض وتضيّق الخانات —
+        // الكلام بينزل حرف تحت حرف). اللي محتاج يقف جنب التاني يكتب ->columnSpan(1) صريح بعدها.
+        \Filament\Schemas\Components\Section::configureUsing(fn (\Filament\Schemas\Components\Section $s) => $s->columnSpanFull());
+
         Field::macro('withHelp', function (string $key) {
             /** @var Field $this */
             $action = Help::fieldAction($key);

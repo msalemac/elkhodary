@@ -47,7 +47,13 @@ class SystemServiceProvider extends ServiceProvider
         View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class, LaunchCheckCommand::class]);
+            $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class, LaunchCheckCommand::class,
+                \Modules\System\Console\HelpCheckCommand::class]);   // CLOSE-4
+        }
+
+        // 🧪 مجموعة "help" للبيانات التجريبية (CLOSE-4): فتحات وتقييمات للشروحات
+        if (method_exists(\Modules\System\Support\Demo::class, 'group')) {
+            \Modules\System\Support\Demo::group('help', 'الشروحات (500 فتحة + 120 تقييم)', fn ($cmd) => \Modules\System\Support\HelpDemo::seed($cmd));
         }
 
         // ⓘ الشروحات: أي خانة ← ->withHelp('key') · أي صفحة ← زرار "شرح الصفحة" لو فيه شرح page.{اسم_الصفحة}

@@ -19,7 +19,11 @@ Artisan::command('inspire', function () {
 */
 
 // نبضة: الـ cron شغال — بتظهر في لوحة التحكم ← حالة النظام
-Schedule::call(fn () => Cache::forever('system:scheduler_heartbeat', now()->toIso8601String()))
+// (CLOSE-1) + ملف — عشان "مسح الكاش" ما يطلّعش إنذار غلط في الصيانة
+Schedule::call(function () {
+    Cache::forever('system:scheduler_heartbeat', now()->toIso8601String());
+    @file_put_contents(storage_path('framework/scheduler-heartbeat'), now()->toIso8601String());
+})
     ->everyMinute()
     ->name('system:heartbeat');
 

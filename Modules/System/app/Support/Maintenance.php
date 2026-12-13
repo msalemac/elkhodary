@@ -86,6 +86,10 @@ final class Maintenance
 
         // الـ cron (النبضة من routes/console.php كل دقيقة)
         $beat = Cache::get('system:scheduler_heartbeat');
+        $file = storage_path('framework/scheduler-heartbeat');   // CLOSE-1: الكاش ممكن يتمسح ← الملف بيكمّل
+        if (is_file($file) && (! $beat || filemtime($file) > Carbon::parse($beat)->getTimestamp())) {
+            $beat = Carbon::createFromTimestamp(filemtime($file))->toIso8601String();
+        }
         $ago = $beat ? Carbon::parse($beat)->diffInSeconds(now()) : null;
         $rows[] = ['label' => 'الـ cron (schedule:run)', 'ok' => $ago !== null && $ago < 180,
             'value' => $beat ? 'آخر نبضة من ' . Carbon::parse($beat)->diffForHumans() : 'مفيش نبضة خالص',

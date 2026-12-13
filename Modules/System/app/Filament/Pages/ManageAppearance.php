@@ -66,6 +66,20 @@ class ManageAppearance extends SettingsPage
     protected function getHeaderActions(): array
     {
         return [
+            // CLOSE-1: هوية الخضري (01 §5): أحمر + كحلي + أبيض — بضغطة
+            Action::make('brandColors')->label('🎨 ألوان الخضري')->color('gray')
+                ->requiresConfirmation()
+                ->modalHeading('ألوان الخضري: أحمر + كحلي')
+                ->modalDescription('اللون الأساسي ← أحمر الخضري (#C8102E) · الثانوي ← كحلي (#1B2A4A — الهيدر والفوتر والهيرو) · وألوان اللوحة تمشي على الأساسي. باقي الإعدادات ما بتتلمسش.')
+                ->action(function (): void {
+                    $s = app(AppearanceSettings::class);
+                    $s->primary_color = \Modules\System\Support\Brand::DEFAULT_PRIMARY;
+                    $s->secondary_color = \Modules\System\Support\Brand::DEFAULT_SECONDARY;
+                    $s->panel_brand_colors = true;
+                    $s->save();
+                    Notification::make()->success()->title('اتطبّقت ألوان الخضري ✓')->body('افتح الموقع واعمل Ctrl+F5')->send();
+                    $this->redirect(static::getUrl());
+                }),
             Action::make('resetTheme')->label('رجوع للافتراضي')->icon('heroicon-o-arrow-uturn-left')->color('gray')
                 ->requiresConfirmation()
                 ->modalDescription('شكل اللوحة وحجم الخط والحواف والظلال وألوان المجموعات هيرجعوا للأصل. ألوان الموقع والخط والشريط العلوي والفوتر مش هيتغيّروا.')

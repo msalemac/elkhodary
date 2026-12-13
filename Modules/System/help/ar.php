@@ -219,4 +219,20 @@ return [
         'ok' => ['elkdev · mohamed'],
         'bad' => [],
     ],
+
+    // ===== H-1: يوتيوب أوتوماتيك =====
+    'videos.youtube_auto' => [
+        'title' => 'يوتيوب أوتوماتيك',
+        'short' => 'آخر فيديوهات القناة بتتضاف لوحدها',
+        'staff' => "كل 6 ساعات بنسحب آخر فيديوهات القناة (RSS يوتيوب — من غير مفتاح API)، وبتظهر قبل الفيديوهات اللي متضافة بإيدك ومن غير تكرار.\n\"اسحب دلوقتي\" فوق لو نزّلت فيديو ومش عايز تستنى.",
+        'ok' => [],
+        'bad' => [],
+    ],
+    'videos.youtube_channel' => [
+        'title' => 'القناة',
+        'short' => 'رابط القناة أو @الاسم أو UC…',
+        'staff' => "أي شكل ينفع: https://www.youtube.com/@elkhodary · @elkhodary · https://www.youtube.com/channel/UC… — والموقع بيجيب الـ ID مرة واحدة.",
+        'ok' => ['https://www.youtube.com/@elkhodary'],
+        'bad' => ['رابط فيديو بدل رابط القناة'],
+    ],
 ];

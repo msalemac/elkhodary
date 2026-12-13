@@ -41,6 +41,7 @@ final class HomeGrid
         'banner' => ['label' => 'بانر (عنوان + زرار)', 'bleed' => false],
         'social' => ['label' => 'تابعنا (السوشيال)', 'bleed' => false],
         'jobs' => ['label' => '📸 شغل ركّبناه (موديول الخدمات)', 'bleed' => false],
+        'why' => ['label' => '⭐ ليه الخضري (مميزات)', 'bleed' => false],
     ];
 
     // ───────────────────────────── الموقع
@@ -68,7 +69,8 @@ final class HomeGrid
             'services' => self::services($box),
             'jobs' => self::jobs($box),
             'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
-            'videos' => ($v = Site::data()['videos'])['items'] ? $v : null,
+            'videos' => self::videos($box),
+            'why' => ($w = array_values(array_filter((array) $box->opt('items', []), fn ($x) => filled($x['title'] ?? null)))) ? ['items' => $w] : null,
             'tip' => filled($box->opt('text')) ? [] : null,
             'contact' => ['contact' => Site::data()['contact']],
             'text' => filled($box->opt('content')) ? [] : null,
@@ -76,6 +78,23 @@ final class HomeGrid
             'banner' => filled($box->opt('title')) ? ['url' => $box->opt('button_url') ?: Site::whatsapp($box->opt('title'))] : null,
             default => null,
         }, null, true);
+    }
+
+    /** H-1: الفيديوهات — كلها أو منصة واحدة (بأيقونتها ولونها وزرار "تابعنا") */
+    private static function videos(HomeBox $box): ?array
+    {
+        $v = Site::data()['videos'];
+        $platform = (string) $box->opt('platform', 'all');
+        $items = $platform === 'all' ? $v['items'] : array_values(array_filter($v['items'], fn ($x) => ($x['source'] ?? '') === $platform));
+        $items = array_slice($items, 0, max(1, min(24, (int) $box->opt('limit', 12) ?: 12)));
+        if (! $items) {
+            return null;
+        }
+        $look = \Modules\System\Settings\VideoSettings::PLATFORM_LOOK[$platform] ?? null;
+        $follow = $platform === 'all' ? null : collect(Site::data()['social'])->firstWhere('platform', $platform);
+
+        return ['items' => $items, 'title' => $v['title'], 'platform' => $platform, 'look' => $look, 'follow' => $follow,
+            'name' => \Modules\System\Settings\VideoSettings::sources()[$platform] ?? null];
     }
 
     /** S-5: شغل ركّبناه — المميّز، ولو مفيش فالأحدث */
@@ -241,12 +260,33 @@ final class HomeGrid
 
         return [
             // عام لأغلب الأنواع
-            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social'))->schema([
+            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why'))->schema([
                 TextInput::make('settings.title')->label('العنوان')->maxLength(120),
                 TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250),
             ]),
 
             TextInput::make('settings.title')->label('العنوان')->maxLength(80)->placeholder('اختار لعربيتك')->visible($is('fitment')),
+
+            // H-1: الفيديوهات بمنصة
+            Grid::make(2)->visible($is('videos'))->schema([
+                Select::make('settings.platform')->label('المنصة')->native(false)->default('all')->selectablePlaceholder(false)->withHelp('home.videos_platform')
+                    ->options(['all' => 'كل الفيديوهات'] + \Modules\System\Settings\VideoSettings::sources()),
+                TextInput::make('settings.limit')->label('أقصى عدد')->numeric()->minValue(1)->maxValue(24)->default(12),
+            ]),
+
+            // H-1: ليه الخضري
+            Repeater::make('settings.items')->label('المميزات')->visible($is('why'))->withHelp('home.why')
+                ->schema([
+                    IconPicker::make('icon'),
+                    TextInput::make('title')->label('العنوان')->required()->maxLength(60),
+                    Textarea::make('text')->label('سطرين')->rows(2)->maxLength(200)->columnSpanFull(),
+                ])->columns(2)->reorderable()->collapsible()->maxItems(8)->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('ميزة')
+                ->default([
+                    ['icon' => 'crosshair', 'title' => 'أجهزة Hunter', 'text' => 'ضبط زوايا بأجهزة Hunter الأمريكية، وتقرير قبل وبعد لكل عربية.'],
+                    ['icon' => 'camera', 'title' => 'صور حقيقية وكود', 'text' => 'كل طقم بصوره الحقيقية وكوده — اللي هتشوفه هو اللي هتستلمه.'],
+                    ['icon' => 'magnifying-glass', 'title' => 'تقرير فحص', 'text' => 'نسبة الوش وسنة الصنع وأي ملاحظة مكتوبة لكل طقم استيراد.'],
+                    ['icon' => 'wallet', 'title' => 'ادفع وقسّط', 'text' => 'كاش وفيزا وتقسيط — وشحن لكل المحافظات.'],
+                ]),
 
             Grid::make(2)->visible($is('hero'))->schema([
                 TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية'),

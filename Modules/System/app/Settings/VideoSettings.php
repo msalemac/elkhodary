@@ -16,6 +16,27 @@ class VideoSettings extends Settings
 
     public array $items;
 
+    // ── H-1: يوتيوب أوتوماتيك (RSS القناة — من غير API key) كل 6 ساعات
+    public ?string $youtube_channel = null;
+
+    public bool $youtube_auto = false;
+
+    public int $youtube_limit = 6;
+
+    /** آخر فيديوهات القناة: [['title','url','published'], …] */
+    public array $youtube_latest = [];
+
+    public ?string $youtube_synced_at = null;
+
+    /** شكل كل منصة (البوكس بتاعها في الرئيسية) */
+    public const PLATFORM_LOOK = [
+        'youtube' => ['icon' => 'youtube-logo', 'color' => '#FF0000'],
+        'tiktok' => ['icon' => 'tiktok-logo', 'color' => '#111111'],
+        'facebook' => ['icon' => 'facebook-logo', 'color' => '#1877F2'],
+        'instagram' => ['icon' => 'instagram-logo', 'color' => '#E1306C'],
+        'file' => ['icon' => 'film-strip', 'color' => '#DC2626'],
+    ];
+
     public static function sources(): array
     {
         return [
@@ -34,8 +55,22 @@ class VideoSettings extends Settings
             return [];
         }
 
-        return array_values(array_filter($this->items, fn ($v) => ! empty($v['visible'])
+        $manual = array_values(array_filter($this->items, fn ($v) => ! empty($v['visible'])
             && (($v['source'] ?? null) === 'file' ? ! empty($v['file']) : ! empty($v['url']))));
+        if (! $this->youtube_auto || ! $this->youtube_latest) {
+            return $manual;
+        }
+        // H-1: آخر فيديوهات القناة الأول (من غير تكرار مع اللي متضاف بإيدك)
+        $have = array_filter(array_map(fn ($v) => ($v['source'] ?? '') === 'youtube' ? self::youtubeId($v['url'] ?? null) : null, $manual));
+        $auto = [];
+        foreach (array_slice($this->youtube_latest, 0, max(1, min(15, $this->youtube_limit ?: 6))) as $v) {
+            $id = self::youtubeId($v['url'] ?? null);
+            if ($id && ! in_array($id, $have, true)) {
+                $auto[] = ['title' => (string) ($v['title'] ?? ''), 'source' => 'youtube', 'url' => $v['url'], 'visible' => true, 'auto' => true];
+            }
+        }
+
+        return array_merge($auto, $manual);
     }
 
     /** رقم فيديو يوتيوب من أي شكل رابط (watch / youtu.be / shorts / embed) */

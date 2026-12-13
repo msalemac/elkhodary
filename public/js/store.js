@@ -381,6 +381,28 @@
     // ── صفحة الصنف: زرار ثابت تحت على الموبايل
     if (document.querySelector('.sticky-cta')) document.body.classList.add('has-cta');
 
+    // ── H-1: فيديوهات — يوتيوب بيتحمّل لما تدوس بس · أسهم الشريط
+    document.addEventListener('click', (e) => {
+        const yt = e.target.closest('[data-yt]');
+        if (yt) {
+            const f = document.createElement('iframe');
+            f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt.dataset.yt) + '?autoplay=1&rel=0';
+            f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+            f.allowFullscreen = true;
+            f.title = yt.getAttribute('aria-label') || 'video';
+            yt.replaceWith(f);
+            return;
+        }
+        const nav = e.target.closest('[data-vnav]');
+        if (nav) {
+            const track = nav.closest('[data-vbox]')?.querySelector('[data-vtrack]');
+            if (!track) return;
+            const rtl = getComputedStyle(track).direction === 'rtl';
+            const dir = (nav.dataset.vnav === 'next' ? 1 : -1) * (rtl ? -1 : 1);
+            track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' });
+        }
+    });
+
     // ── S-4: بحث فوري في /faq (من غير تشكيل/همزات) + فتح السؤال من #qID
     const fq = document.querySelector('[data-faq-search]');
     if (fq) {

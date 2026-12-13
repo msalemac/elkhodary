@@ -48,6 +48,19 @@ class ManageVideos extends SettingsPage
         return 'فيديوهات المركز';
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            \Filament\Actions\Action::make('yt_sync')->label('اسحب من يوتيوب دلوقتي')->icon('heroicon-o-arrow-path')->color('gray')
+                ->visible(fn () => app(VideoSettings::class)->youtube_auto)
+                ->action(function () {
+                    $r = \Modules\System\Support\YouTubeFeed::sync();
+                    \Filament\Notifications\Notification::make()->{$r['ok'] ? 'success' : 'danger'}()->title($r['ok'] ? 'اتسحب ✓ ' . $r['msg'] : 'ما اتسحبش')->body($r['ok'] ? null : $r['msg'])->send();
+                    $this->redirect(static::getUrl());
+                }),
+        ];
+    }
+
     public function form(Schema $schema): Schema
     {
         $isFile = fn (Get $get): bool => $get('source') === 'file';
@@ -58,6 +71,20 @@ class ManageVideos extends SettingsPage
                 ->schema([
                     Toggle::make('section_enabled')->label('قسم الفيديوهات يظهر في الموقع')->inline(false),
                     TextInput::make('section_title')->label('عنوان القسم')->maxLength(100)->placeholder('فيديوهات'),
+                ]),
+
+            // H-1: يوتيوب أوتوماتيك
+            Section::make('▶ يوتيوب أوتوماتيك')->columns(['default' => 1, 'md' => 3])
+                ->description('آخر فيديوهات القناة بتتضاف لوحدها كل 6 ساعات (من غير API key) — وبتظهر قبل اللي متضاف بإيدك')
+                ->schema([
+                    Toggle::make('youtube_auto')->label('شغال')->inline(false)->live()->withHelp('videos.youtube_auto'),
+                    TextInput::make('youtube_channel')->label('القناة')->maxLength(200)->placeholder('https://www.youtube.com/@elkhodary أو UC…')
+                        ->required(fn (Get $get) => (bool) $get('youtube_auto'))->withHelp('videos.youtube_channel'),
+                    TextInput::make('youtube_limit')->label('كام فيديو')->numeric()->minValue(1)->maxValue(15)->default(6),
+                    \Filament\Forms\Components\Placeholder::make('yt_status')->label('آخر سحب')->columnSpanFull()
+                        ->content(fn () => ($s = app(VideoSettings::class))->youtube_synced_at
+                            ? $s->youtube_synced_at . ' · ' . count($s->youtube_latest) . ' فيديو' . ($s->youtube_latest ? ' — آخرهم: ' . ($s->youtube_latest[0]['title'] ?? '') : '')
+                            : 'لسه — احفظ ودوس "اسحب دلوقتي"'),
                 ]),
 
             Section::make('الفيديوهات')

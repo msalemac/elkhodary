@@ -48,8 +48,14 @@ class SystemServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncTextsCommand::class, SyncHelpCommand::class, DemoSeedCommand::class, DemoClearCommand::class, LaunchCheckCommand::class,
-                \Modules\System\Console\HelpCheckCommand::class]);   // CLOSE-4
+                \Modules\System\Console\HelpCheckCommand::class,   // CLOSE-4
+                \Modules\System\Console\YouTubeSyncCommand::class]);   // H-1
         }
+
+        // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+            $schedule->command('videos:youtube-sync')->everySixHours()->withoutOverlapping();
+        });
 
         // 🧪 مجموعة "help" للبيانات التجريبية (CLOSE-4): فتحات وتقييمات للشروحات
         if (method_exists(\Modules\System\Support\Demo::class, 'group')) {

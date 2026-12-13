@@ -1,0 +1,1 @@
+<details id="q{{ $f->id }}" data-faq-item><summary>{{ $f->question }}</summary><div class="page-content">{{ \Modules\Content\Support\Blocks::html(str_contains($f->answer, '<') ? $f->answer : nl2br(e($f->answer))) }}</div></details>

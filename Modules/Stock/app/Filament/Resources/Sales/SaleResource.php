@@ -69,7 +69,7 @@ class SaleResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make('البيعة')->columns(['default' => 1, 'md' => 4])->schema([
-                Select::make('customer_id')->label('العميل (اختياري)')->searchable()->columnSpan(['md' => 2])
+                Select::make('customer_id')->withHelp('stock.sale.customer')->label('العميل (اختياري)')->searchable()->columnSpan(['md' => 2])
                     ->getSearchResultsUsing(fn (string $search) => Customer::query()->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
                         ->limit(20)->get()->mapWithKeys(fn ($c) => [$c->id => $c->name . ' — ' . $c->phone])->all())
                     ->getOptionLabelUsing(fn ($value) => ($c = Customer::find($value)) ? $c->name . ' — ' . $c->phone : null)
@@ -78,20 +78,20 @@ class SaleResource extends Resource
                         TextInput::make('phone')->label('الموبايل')->tel()->required()->maxLength(20),
                     ])
                     ->createOptionUsing(fn (array $data) => Customer::touchFromContact($data['name'], $data['phone'])->id),
-                DateTimePicker::make('sale_date')->label('التاريخ')->default(now())->required()->native(false)->seconds(false),
-                Select::make('payment_method')->label('الدفع')->options(Sale::PAYMENTS)->default('cash')->required()->native(false),
+                DateTimePicker::make('sale_date')->withHelp('stock.sale.date')->label('التاريخ')->default(now())->required()->native(false)->seconds(false),
+                Select::make('payment_method')->withHelp('stock.sale.payment')->label('الدفع')->options(Sale::PAYMENTS)->default('cash')->required()->native(false),
                 Hidden::make('inquiry_id'),
                 Hidden::make('reservation_id'),
             ]),
             Section::make('السطور')->schema([
-                Repeater::make('lines')->hiddenLabel()->columns(['default' => 1, 'md' => 12])->defaultItems(1)->minItems(1)->addActionLabel('+ سطر')
+                Repeater::make('lines')->withHelp('stock.sale.lines')->hiddenLabel()->columns(['default' => 1, 'md' => 12])->defaultItems(1)->minItems(1)->addActionLabel('+ سطر')
                     ->schema([
-                        Select::make('variant_id')->label('الصنف')->required()->searchable()->live()
+                        Select::make('variant_id')->withHelp('stock.line.variant')->label('الصنف')->required()->searchable()->live()
                             ->getSearchResultsUsing(fn (string $search) => VariantPicker::search($search))
                             ->getOptionLabelUsing(fn ($value) => VariantPicker::label((int) $value))
                             ->afterStateUpdated(fn ($state, Set $set) => $set('unit_price', $state ? DB::table('item_variants')->where('id', $state)->value('sale_price') : null))
                             ->columnSpan(['md' => 5]),
-                        Select::make('item_unit_id')->label('الوحدة')->placeholder('الأساسية')->native(false)->live()
+                        Select::make('item_unit_id')->withHelp('stock.line.unit')->label('الوحدة')->placeholder('الأساسية')->native(false)->live()
                             ->options(fn (Get $get) => VariantPicker::units((int) $get('variant_id') ?: null, 'sellable'))
                             ->afterStateUpdated(function ($state, Get $get, Set $set) {
                                 $base = (float) DB::table('item_variants')->where('id', $get('variant_id'))->value('sale_price');
@@ -99,20 +99,20 @@ class SaleResource extends Resource
                                 $set('unit_price', $unitPrice ?: ($base ? round($base * VariantPicker::factor($state ? (int) $state : null), 2) : null));
                             })
                             ->columnSpan(['md' => 2]),
-                        TextInput::make('qty')->label('العدد')->numeric()->minValue(0.001)->default(1)->required()->live(debounce: 500)->columnSpan(['md' => 1]),
-                        TextInput::make('unit_price')->label('سعر البيع')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2]),
+                        TextInput::make('qty')->withHelp('stock.line.qty')->label('العدد')->numeric()->minValue(0.001)->default(1)->required()->live(debounce: 500)->columnSpan(['md' => 1]),
+                        TextInput::make('unit_price')->withHelp('stock.sale.price')->label('سعر البيع')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2]),
                         Placeholder::make('lt')->label('الإجمالي')->columnSpan(['md' => 2])
                             ->content(fn (Get $get) => InvoiceMath::money((float) $get('qty') * (float) $get('unit_price'))),
                     ]),
             ]),
             Section::make('الحساب')->columns(['default' => 1, 'md' => 3])->schema([
-                TextInput::make('discount_amount')->label('خصم على البيعة')->numeric()->minValue(0)->default(0)->suffix('ج')->live(debounce: 500),
+                TextInput::make('discount_amount')->withHelp('stock.sale.discount')->label('خصم على البيعة')->numeric()->minValue(0)->default(0)->suffix('ج')->live(debounce: 500),
                 Placeholder::make('sum')->label('المطلوب')->content(function (Get $get) {
                     $sub = collect((array) $get('lines'))->sum(fn ($l) => (float) ($l['qty'] ?? 0) * (float) ($l['unit_price'] ?? 0));
 
                     return InvoiceMath::money(max(0, $sub - (float) $get('discount_amount')));
                 }),
-                Textarea::make('notes')->label('ملاحظات')->rows(2),
+                Textarea::make('notes')->withHelp('stock.notes')->label('ملاحظات')->rows(2),
             ]),
         ]);
     }

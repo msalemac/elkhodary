@@ -65,7 +65,7 @@ class ManageFinance extends SettingsPage
             ]),
             Section::make('ضريبة القيمة المضافة')->columns(3)->schema([
                 Toggle::make('vat_enabled')->label('الضريبة شغالة في النظام')->inline(false)->live()->withHelp('stock.vat'),
-                TextInput::make('vat_rate')->label('النسبة')->numeric()->minValue(0)->maxValue(50)->step(0.5)->suffix('%')->required()
+                TextInput::make('vat_rate')->withHelp('stock.vat_rate')->label('النسبة')->numeric()->minValue(0)->maxValue(50)->step(0.5)->suffix('%')->required()
                     ->visible(fn (Get $get) => $get('vat_enabled')),
                 Toggle::make('vat_in_cost')->label('الضريبة بتدخل في تكلفة الفردة')->inline(false)
                     ->visible(fn (Get $get) => $get('vat_enabled'))->withHelp('stock.vat_in_cost'),

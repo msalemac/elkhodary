@@ -13,6 +13,12 @@
             'description' => $s->summary, 'url' => $s->url(), 'areaServed' => 'الإسماعيلية',
             'provider' => ['@type' => 'AutoRepair', 'name' => $site['identity']['name'] ?? 'مركز الخضري', 'url' => url('/')]];
         $faqs = \Modules\Content\Support\Blocks::faqs($s->blocks);
+        // S-4: + الأسئلة المرتبطة بالخدمة (FAQPage واحدة للصفحة)
+        if (class_exists(\Modules\Services\Models\Faq::class)) {
+            foreach (\Modules\Services\Models\Faq::related(service: $s->id) as $f) {
+                $faqs[] = ['q' => $f->question, 'a' => strip_tags($f->answer)];
+            }
+        }
     @endphp
     <script type="application/ld+json">{!! json_encode(array_filter($ld), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @if ($faqs)
@@ -57,7 +63,8 @@
             @if ($s->blocks)
                 <div style="margin-top:18px">{{ \Modules\Content\Support\Blocks::render($s->blocks, ['title' => $s->name]) }}</div>
             @endif
-            {{-- @@SHOW_AFTER@@ --}}
+            @include('site.faq.related', ['service' => $s->id, 'schema' => false])
+            @include('site.jobs.on-page', ['service' => $s->id])
 
             @if ($related->isNotEmpty())
                 <h2 class="svc-h" style="margin-top:28px">{{ t('services.related', 'خدمات تانية في') }} {{ $s->category?->name }}</h2>

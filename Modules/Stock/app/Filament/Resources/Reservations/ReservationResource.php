@@ -65,17 +65,17 @@ class ReservationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Select::make('variant_id')->label('الصنف')->required()->searchable()->columnSpanFull()
+            Select::make('variant_id')->withHelp('stock.line.variant')->label('الصنف')->required()->searchable()->columnSpanFull()
                 ->getSearchResultsUsing(fn (string $search) => VariantPicker::search($search))
                 ->getOptionLabelUsing(fn ($value) => VariantPicker::label((int) $value)),
-            TextInput::make('qty')->label('الكمية')->numeric()->minValue(0.001)->default(1)->required(),
-            TextInput::make('hours')->label('لمدة')->numeric()->minValue(1)->maxValue(720)->suffix('ساعة')
+            TextInput::make('qty')->withHelp('stock.res.qty')->label('الكمية')->numeric()->minValue(0.001)->default(1)->required(),
+            TextInput::make('hours')->withHelp('stock.reservation')->label('لمدة')->numeric()->minValue(1)->maxValue(720)->suffix('ساعة')
                 ->default(fn () => rescue(fn () => app(\Modules\Stock\Settings\FinanceSettings::class)->reservation_hours, 24, false)),
-            Select::make('customer_id')->label('العميل')->searchable()
+            Select::make('customer_id')->withHelp('stock.res.customer')->label('العميل')->searchable()
                 ->getSearchResultsUsing(fn (string $search) => Customer::query()->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
                     ->limit(20)->get()->mapWithKeys(fn ($c) => [$c->id => $c->name . ' — ' . $c->phone])->all())
                 ->getOptionLabelUsing(fn ($value) => Customer::find($value)?->name),
-            TextInput::make('note')->label('ملاحظة')->maxLength(300),
+            TextInput::make('note')->withHelp('stock.res.note')->label('ملاحظة')->maxLength(300),
         ]);
     }
 
@@ -99,12 +99,14 @@ class ReservationResource extends Resource
                 Action::make('sell')->label('اتباع ← بيعة')->icon('heroicon-o-shopping-cart')->color('success')
                     ->visible(fn (Reservation $r) => $r->isActive() && SaleResource::canCreate())
                     ->url(fn (Reservation $r) => SaleResource::getUrl('create', ['reservation' => $r->id])),
+                \Filament\Actions\ActionGroup::make([
                 Action::make('extend')->label('مدّ 24 ساعة')->icon('heroicon-o-clock')->color('gray')
                     ->visible(fn (Reservation $r) => $r->isActive())
                     ->action(fn (Reservation $r) => $r->update(['expires_at' => $r->expires_at->copy()->addDay()])),
                 Action::make('release')->label('فك الحجز')->icon('heroicon-o-lock-open')->color('gray')->requiresConfirmation()
                     ->visible(fn (Reservation $r) => $r->isActive())
                     ->action(fn (Reservation $r) => \Illuminate\Support\Facades\DB::transaction(fn () => SalesService::release($r))),
+                ])->label('المزيد')->icon('heroicon-m-chevron-down')->button()->size('sm')->color('gray'),
             ]);
     }
 

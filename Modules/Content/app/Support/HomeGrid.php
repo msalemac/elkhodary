@@ -40,6 +40,7 @@ final class HomeGrid
         'text' => ['label' => 'نص حر', 'bleed' => false],
         'banner' => ['label' => 'بانر (عنوان + زرار)', 'bleed' => false],
         'social' => ['label' => 'تابعنا (السوشيال)', 'bleed' => false],
+        'jobs' => ['label' => '📸 شغل ركّبناه (موديول الخدمات)', 'bleed' => false],
     ];
 
     // ───────────────────────────── الموقع
@@ -65,6 +66,7 @@ final class HomeGrid
             'categories' => self::categories($box),
             'items' => self::items($box),
             'services' => self::services($box),
+            'jobs' => self::jobs($box),
             'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
             'videos' => ($v = Site::data()['videos'])['items'] ? $v : null,
             'tip' => filled($box->opt('text')) ? [] : null,
@@ -74,6 +76,21 @@ final class HomeGrid
             'banner' => filled($box->opt('title')) ? ['url' => $box->opt('button_url') ?: Site::whatsapp($box->opt('title'))] : null,
             default => null,
         }, null, true);
+    }
+
+    /** S-5: شغل ركّبناه — المميّز، ولو مفيش فالأحدث */
+    private static function jobs(HomeBox $box): ?array
+    {
+        $cls = 'Modules\\Services\\Models\\InstalledJob';
+        if (! class_exists($cls)) {
+            return null;
+        }
+        $limit = max(1, min(12, (int) $box->opt('limit', 4)));
+        $q = fn () => $cls::query()->visible()->with(['service', 'item.category'])->limit($limit);
+        $jobs = $q()->where('is_featured', true)->get();
+        $jobs = $jobs->isNotEmpty() ? $jobs : $q()->get();
+
+        return $jobs->isNotEmpty() ? ['jobs' => $jobs] : null;
     }
 
     /** S-2: بوكس الخدمات — "من صفحات الخدمات" (موديول Services) أو المجموعات المكتوبة يدوي (القديم) */
@@ -249,7 +266,7 @@ final class HomeGrid
                 Toggle::make('settings.car_tab')->label('تاب "بالعربية" (لحد "اختار لعربيتك" ← واتساب)')->default(true)->inline(false)->columnSpanFull(),
             ]),
 
-            Grid::make(3)->visible($is('categories', 'items'))->schema([
+            Grid::make(3)->visible($is('categories', 'items', 'jobs'))->schema([
                 Select::make('settings.source')->label('الأصناف')->native(false)->visible($is('items'))
                     ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم'])->default('latest')->live(),
                 Select::make('settings.category_id')->label('القسم')->options($cats)->native(false)

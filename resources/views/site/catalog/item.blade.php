@@ -143,6 +143,11 @@
                 </div>
             </div>
 
+            {{-- S-4: أسئلة مرتبطة بالصنف أو قسمه --}}
+            @include('site.faq.related', ['item' => $item->id, 'category' => $item->primary_category_id])
+            {{-- S-5: شوفه على عربية --}}
+            @include('site.jobs.on-page', ['item' => $item->id])
+
             @if ($related)
                 <div style="margin-top:36px">
                     <div class="head"><h2>{{ t('store.item.related', 'ممكن يعجبك كمان') }}</h2></div>

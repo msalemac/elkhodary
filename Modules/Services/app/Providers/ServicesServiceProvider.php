@@ -30,10 +30,17 @@ class ServicesServiceProvider extends ServiceProvider
             [['loc' => url('services'), 'lastmod' => null]],
             \Modules\Services\Models\Service::query()->visible()->orderBy('sort_order')->get(['slug', 'updated_at'])
                 ->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at?->toAtomString()])->all(),
+            \Modules\Services\Models\Faq::query()->where('is_published', true)->exists() ? [['loc' => url('faq'), 'lastmod' => null]] : [],
+            \Modules\Services\Models\InstalledJob::query()->where('is_visible', true)->exists() ? [['loc' => url('our-work'), 'lastmod' => null]] : [],
         ));
         // 🧪 البيانات التجريبية
         if (method_exists(\Modules\System\Support\Demo::class, 'group')) {
             \Modules\System\Support\Demo::group('services', 'بلوكات تجريبية لـ 4 خدمات', fn ($cmd) => \Modules\Services\Support\ServicesDemo::blocks($cmd));
+            \Modules\System\Support\Demo::group('team', 'فريق العمل (4 تجريبي)', fn ($cmd) => \Modules\Services\Support\ServicesDemo::team($cmd));
+            \Modules\System\Support\Demo::group('faq', 'أسئلة منشورة مرتبطة (تجريبي)', fn ($cmd) => \Modules\Services\Support\ServicesDemo::faq($cmd));
+            \Modules\System\Support\Demo::group('gallery', 'شغل ركّبناه (6 تجريبي)', fn ($cmd) => \Modules\Services\Support\ServicesDemo::gallery($cmd));
         }
+        // 🧱 بلوكات إضافية (S-3): أرقام · فريق · دفع · خريطة
+        \Modules\Services\Support\ExtraBlocks::register();
     }
 }

@@ -17,6 +17,8 @@ class ServicesMenuSeeder extends Seeder
             return;
         }
         $links = [['header', 'الخدمات', 'wrench', '/services'], ['footer', 'خدماتنا', 'wrench', '/services']];
+        $links[] = ['footer', 'الأسئلة الشائعة', 'question', '/faq'];   // S-4
+        $links[] = ['header', 'شغلنا', 'images', '/our-work'];   // S-5
         foreach ($links as [$menu, $label, $icon, $url]) {
             if (\Illuminate\Support\Facades\Route::has('services.index') === false && $url === '/services') {
                 continue;

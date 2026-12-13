@@ -40,70 +40,45 @@
             @endif
 
             <div class="cwrap">
-                {{-- FIX-41: على الموبايل الفلاتر بتفتح من تحت بزرار ⚙️ (01 §7 · 02 §7) --}}
-                <button type="button" class="ftoggle" data-filt-open>
-                    <x-site-icon name="sliders-horizontal" /> {{ t('store.cat.filters', 'الفلاتر') }}
-                    @if ($activeCount = count($selected) + ($conditionKey ? 1 : 0) + ($checked ? 1 : 0))<span class="fcount">{{ $activeCount }}</span>@endif
-                </button>
-                <aside class="filt" id="filtPanel">
-                    <div class="filt-head">
-                        <b>{{ t('store.cat.filters', 'الفلاتر') }}</b>
-                        <button type="button" class="x" data-filt-close aria-label="{{ t('store.close', 'إغلاق') }}">×</button>
-                    </div>
+                <aside class="filt">
                     <form id="filters" method="get" action="{{ $url }}" data-autosubmit>
-                        @if ($conditions->count() > 1 || $hasInspected)
-                            <div class="fsec">
-                                <div class="flabel">{{ t('store.cat.condition', 'الحالة') }} <x-store.help key="site.filter.condition" /></div>
-                                <div class="fchips">
-                                    @if ($conditions->count() > 1)
-                                        <a href="{{ request()->fullUrlWithQuery(['c' => null, 'page' => null]) }}" class="{{ $conditionKey === '' ? 'on' : '' }}">{{ t('store.cat.all', 'الكل') }}</a>
-                                        @foreach ($conditions as $c)
-                                            <a href="{{ request()->fullUrlWithQuery(['c' => $c->key, 'page' => null]) }}" class="{{ $conditionKey === $c->key ? 'on' : '' }}">{{ $c->name }}</a>
-                                        @endforeach
-                                    @endif
-                                </div>
-                                @if ($hasInspected)
-                                    <div class="fchips" style="margin-top:8px">
-                                        <a href="{{ request()->fullUrlWithQuery(['checked' => $checked ? null : 1, 'page' => null]) }}" class="chk {{ $checked ? 'on' : '' }}">
-                                            <x-site-icon name="clipboard-text" /> {{ t('store.cat.checked', 'بتقرير فحص') }}</a>
-                                        <x-store.help key="site.filter.checked" />
-                                    </div>
-                                @endif
-                            </div>
-                        @endif
-                        @if ($conditionKey)<input type="hidden" name="c" value="{{ $conditionKey }}">@endif
-                        @if ($checked)<input type="hidden" name="checked" value="1">@endif
-
-                        @php
-                            // الأساسية = اللي بتظهر في الكارت (المقاس) · الباقي تحت "فلاتر أكتر" (بيتفتح لوحده لو فيه حاجة مختارة منه)
-                            $main = collect($filters)->filter(fn ($f) => $f['attr']->show_in_card);
-                            if ($main->isEmpty()) {
-                                $main = collect($filters)->take(3);
-                            }
-                            $more = collect($filters)->diffKeys($main);
-                            $moreOpen = $more->keys()->intersect(array_keys($selected))->isNotEmpty();
-                        @endphp
-                        @if ($main->isNotEmpty())
-                            <div class="fsec fgrid">
-                                @foreach ($main as $key => $f)
-                                    @include('site.catalog.filter-select', ['key' => $key, 'f' => $f])
-                                @endforeach
-                            </div>
-                        @endif
-                        @if ($more->isNotEmpty())
-                            <details class="fmore" @if ($moreOpen) open @endif>
-                                <summary>{{ t('store.cat.more_filters', 'فلاتر أكتر') }} <small>({{ $more->count() }})</small></summary>
-                                <div class="fgrid">
-                                    @foreach ($more as $key => $f)
-                                        @include('site.catalog.filter-select', ['key' => $key, 'f' => $f])
+                        @if ($conditions->count() > 1)
+                            <div>
+                                <b>{{ t('store.cat.condition', 'الحالة') }}</b>
+                                <div class="fchips" style="margin-top:8px">
+                                    <a href="{{ request()->fullUrlWithQuery(['c' => null, 'page' => null]) }}" class="{{ $conditionKey === '' ? 'on' : '' }}">{{ t('store.cat.all', 'الكل') }}</a>
+                                    @foreach ($conditions as $c)
+                                        <a href="{{ request()->fullUrlWithQuery(['c' => $c->key, 'page' => null]) }}" class="{{ $conditionKey === $c->key ? 'on' : '' }}">{{ $c->name }}</a>
                                     @endforeach
                                 </div>
-                            </details>
+                                @if ($conditionKey)<input type="hidden" name="c" value="{{ $conditionKey }}">@endif
+                            </div>
+                        @elseif ($conditionKey)
+                            <input type="hidden" name="c" value="{{ $conditionKey }}">
                         @endif
+
+                        @if ($hasInspected)
+                            <div class="fchips">
+                                <a href="{{ request()->fullUrlWithQuery(['checked' => $checked ? null : 1, 'page' => null]) }}" class="{{ $checked ? 'on' : '' }}">
+                                    <x-site-icon name="clipboard-text" /> {{ t('store.cat.checked', 'بتقرير فحص') }}</a>
+                            </div>
+                        @endif
+                        @if ($checked)<input type="hidden" name="checked" value="1">@endif
+
+                        @foreach ($filters as $key => $f)
+                            <label>{{ $f['label'] }}
+                                <select name="f[{{ $key }}]">
+                                    <option value="">{{ t('store.cat.any', 'الكل') }}</option>
+                                    @foreach ($f['options'] as $value => $label)
+                                        <option value="{{ $value }}" @selected(($selected[$key] ?? null) === (string) $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        @endforeach
 
                         <noscript><button class="btn b-red" type="submit">{{ t('store.cat.apply', 'طبّق') }}</button></noscript>
                         @if ($filtered)
-                            <a class="fclear" href="{{ $url }}">× {{ t('store.cat.clear', 'مسح الفلاتر') }}</a>
+                            <a class="btn b-soft" href="{{ $url }}" style="min-height:40px;font-size:14px">{{ t('store.cat.clear', 'مسح الفلاتر') }}</a>
                         @endif
                     </form>
                 </aside>
@@ -141,6 +116,9 @@
                     @if ($category->seo_text && ! $filtered && $page->onFirstPage())
                         <div class="box page-content" style="margin-top:24px">{!! \Modules\Catalog\Support\Storefront::safeHtml($category->seo_text) !!}</div>
                     @endif
+
+                    {{-- S-4: أسئلة مرتبطة بالقسم --}}
+                    @include('site.faq.related', ['category' => $category->id])
 
                     @if ($cards)
                         <div class="ask-strip">

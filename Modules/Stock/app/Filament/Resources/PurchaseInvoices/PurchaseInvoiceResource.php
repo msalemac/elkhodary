@@ -93,35 +93,35 @@ class PurchaseInvoiceResource extends Resource
             Section::make('الفاتورة')->columns(['default' => 1, 'md' => 4])->disabled($locked)->schema([
                 Select::make('supplier_id')->label('التاجر')->relationship('supplier', 'name', fn ($query) => $query->where('is_active', true))
                     ->searchable()->preload()->required()->live()->columnSpan(['md' => 2])->withHelp('stock.inv.supplier'),
-                TextInput::make('supplier_ref')->label('رقم فاتورة التاجر')->maxLength(50),
-                DatePicker::make('invoice_date')->label('التاريخ')->default(now())->required()->native(false)->displayFormat('Y-m-d'),
+                TextInput::make('supplier_ref')->withHelp('stock.inv.ref')->label('رقم فاتورة التاجر')->maxLength(50),
+                DatePicker::make('invoice_date')->withHelp('stock.inv.date')->label('التاريخ')->default(now())->required()->native(false)->displayFormat('Y-m-d'),
                 ToggleButtons::make('discount_type')->label('الخصم على إجمالي الفاتورة')->options(['pct' => 'نسبة %', 'amount' => 'مبلغ'])
                     ->default('pct')->inline()->grouped()->live()->withHelp('stock.inv.discount'),
-                TextInput::make('discount_value')->label('قيمة الخصم')->numeric()->minValue(0)->default(0)->live(debounce: 500)
+                TextInput::make('discount_value')->withHelp('stock.inv.discount_value')->label('قيمة الخصم')->numeric()->minValue(0)->default(0)->live(debounce: 500)
                     ->suffix(fn (Get $get) => $get('discount_type') === 'amount' ? 'ج' : '%')
                     ->maxValue(fn (Get $get) => $get('discount_type') === 'amount' ? null : 100),
                 Toggle::make('vat_applied')->label(fn () => 'ضريبة القيمة المضافة (' . (self::finance()?->vat_rate ?? 14) . '%)')->inline(false)
                     ->default(true)->live()->visible(fn () => self::finance()?->vat_enabled ?? true)->withHelp('stock.vat'),
-                FileUpload::make('image')->label('صورة الفاتورة')->disk('local')->directory('purchase-invoices')->visibility('private')
+                FileUpload::make('image')->withHelp('stock.inv.image')->label('صورة الفاتورة')->disk('local')->directory('purchase-invoices')->visibility('private')
                     ->image()->maxSize(8192)->downloadable()->openable(),
-                Textarea::make('notes')->label('ملاحظات')->rows(2)->columnSpanFull(),
+                Textarea::make('notes')->withHelp('stock.notes')->label('ملاحظات')->rows(2)->columnSpanFull(),
             ]),
 
             Section::make('السطور')->disabled($locked)->schema([
-                Repeater::make('lines')->hiddenLabel()->relationship()->orderColumn('sort_order')
+                Repeater::make('lines')->withHelp('stock.inv.lines')->hiddenLabel()->relationship()->orderColumn('sort_order')
                     ->columns(['default' => 1, 'md' => 12])->defaultItems(1)->minItems(1)->addActionLabel('+ سطر')->reorderable()
                     ->schema([
-                        Select::make('variant_id')->label('الصنف (كودنا أو كود التاجر أو الاسم)')->required()->searchable()->live()
+                        Select::make('variant_id')->withHelp('stock.line.variant')->label('الصنف (كودنا أو كود التاجر أو الاسم)')->required()->searchable()->live()
                             ->getSearchResultsUsing(fn (string $search, Get $get) => VariantPicker::search($search, (int) $get('../../supplier_id') ?: null))
                             ->getOptionLabelUsing(fn ($value) => VariantPicker::label((int) $value))
                             ->suffixAction(Action::make('newItem')->icon('heroicon-o-plus')->tooltip('صنف جديد (بيفتح الإضافة السريعة — ارجع وابحث بكوده)')
                                 ->url(fn () => \Modules\Catalog\Filament\Pages\QuickAddItem::getUrl(), true))
                             ->columnSpan(['md' => 5]),
-                        Select::make('item_unit_id')->label('الوحدة')->placeholder('الأساسية')->native(false)->live()
+                        Select::make('item_unit_id')->withHelp('stock.line.unit')->label('الوحدة')->placeholder('الأساسية')->native(false)->live()
                             ->options(fn (Get $get) => VariantPicker::units((int) $get('variant_id') ?: null))
                             ->columnSpan(['md' => 2]),
-                        TextInput::make('qty')->label('العدد')->numeric()->minValue(0.001)->default(1)->required()->live(debounce: 500)->columnSpan(['md' => 1]),
-                        TextInput::make('unit_price')->label('سعر الفردة')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2]),
+                        TextInput::make('qty')->withHelp('stock.line.qty')->label('العدد')->numeric()->minValue(0.001)->default(1)->required()->live(debounce: 500)->columnSpan(['md' => 1]),
+                        TextInput::make('unit_price')->withHelp('stock.inv.price')->label('سعر الفردة')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2]),
                         Placeholder::make('line_total_view')->label('الإجمالي')->columnSpan(['md' => 2])
                             ->content(fn (Get $get) => InvoiceMath::money((float) $get('qty') * (float) $get('unit_price'))),
                     ]),
@@ -184,7 +184,9 @@ class PurchaseInvoiceResource extends Resource
                     ->modalDescription('الكميات هتتضاف للمخزون، وكل سطر هيعمل دفعة بتكلفته الصافية. بعد الترحيل الفاتورة ما بتتعدّلش (تقدر تلغي الترحيل لو ما اتصرفش منها حاجة).')
                     ->action(fn (PurchaseInvoice $r) => static::runLedger(fn () => \Modules\Stock\Support\StockLedger::postInvoice($r), 'اترحّلت ✓ — الكميات اتضافت للمخزون')),
                 EditAction::make()->label(fn (PurchaseInvoice $r) => $r->isDraft() ? 'تعديل' : 'عرض'),
-                DeleteAction::make()->visible(fn (PurchaseInvoice $r) => $r->isDraft()),
+                \Filament\Actions\ActionGroup::make([
+                    DeleteAction::make()->visible(fn (PurchaseInvoice $r) => $r->isDraft()),
+                ])->tooltip('المزيد')->color('gray'),
             ]);
     }
 

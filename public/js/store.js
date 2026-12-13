@@ -380,4 +380,20 @@
 
     // ── صفحة الصنف: زرار ثابت تحت على الموبايل
     if (document.querySelector('.sticky-cta')) document.body.classList.add('has-cta');
+
+    // ── S-4: بحث فوري في /faq (من غير تشكيل/همزات) + فتح السؤال من #qID
+    const fq = document.querySelector('[data-faq-search]');
+    if (fq) {
+        const norm = (t) => (t || '').toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+        const items = [...document.querySelectorAll('[data-faq-item]')].map((d) => [d, norm(d.textContent)]);
+        const empty = document.querySelector('[data-faq-empty]');
+        fq.addEventListener('input', () => {
+            const words = norm(fq.value).split(/\s+/).filter(Boolean);
+            let shown = 0;
+            items.forEach(([d, t]) => { const ok = words.every((w) => t.includes(w)); d.hidden = !ok; d.open = ok && words.length > 0; shown += ok; });
+            document.querySelectorAll('[data-faq-group]').forEach((g) => { g.hidden = !g.querySelector('[data-faq-item]:not([hidden])'); });
+            if (empty) empty.hidden = shown > 0;
+        });
+    }
+    if (location.hash.startsWith('#q')) { const d = document.querySelector(location.hash + '[data-faq-item]'); if (d) d.open = true; }
 })();

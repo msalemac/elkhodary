@@ -5,7 +5,26 @@
             <div style="line-height:2">
                 بيانات للتجربة والتدريب في كل الموديولات. <strong>كل سجل تجريبي بيتسجّل</strong>،
                 فالمسح بيشيل التجريبي بس — وأي حاجة حقيقية ضفتها ما بتتلمسش. الإعدادات بتتملي بس لو كانت فاضية، وبترجع لأصلها مع المسح.
+                <br>بعد المسح أرصدة المخزون بتتحسب من جديد لوحدها (<code>stock:rebuild</code>).
                 <br>⚠ امسح التجريبي قبل الإطلاق. (على الموقع الأساسي الإضافة مقفولة.)
+            </div>
+        </x-filament::section>
+
+        <x-filament::section>
+            <x-slot name="heading">المجموعات (للإحصائيات والتقارير والشروحات)</x-slot>
+            <x-slot name="description">كل مجموعة بتتضاف لوحدها — نفس <code>php artisan demo:seed --only=اسمها</code></x-slot>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.75rem">
+                @forelse ($this->getGroups() as $name => $g)
+                    <div style="border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem">
+                        <div style="min-width:0">
+                            <div style="font-weight:700"><code>{{ $name }}</code> @if ($g['seeded'])<span style="color:#16a34a">✓ متضافة</span>@endif</div>
+                            <div style="opacity:.7;font-size:.875rem">{{ $g['label'] }}</div>
+                        </div>
+                        <div style="flex:none">{{ ($this->seedGroupAction)(['name' => $name]) }}</div>
+                    </div>
+                @empty
+                    <div style="opacity:.7">مفيش مجموعات متسجّلة.</div>
+                @endforelse
             </div>
         </x-filament::section>
 
@@ -23,7 +42,7 @@
                     @endforeach
                 </div>
             @else
-                <div style="opacity:.7">اضغط "إضافة بيانات تجريبية" فوق.</div>
+                <div style="opacity:.7">اضغط "إضافة بيانات تجريبية" فوق، أو أضف مجموعة لوحدها.</div>
             @endif
         </x-filament::section>
     </div>

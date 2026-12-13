@@ -97,9 +97,9 @@ class VariantCard extends Page
             ->visible(fn () => (bool) $this->variant)
             ->modalWidth('md')
             ->schema([
-                TextInput::make('price')->label('السعر')->numeric()->minValue(0)->required()->suffix('ج')
+                TextInput::make('price')->withHelp('stock.price.new')->label('السعر')->numeric()->minValue(0)->required()->suffix('ج')
                     ->default(fn () => DB::table('item_variants')->where('id', $this->variant)->value('sale_price')),
-                TextInput::make('reason')->label('السبب (اختياري)')->maxLength(200)->placeholder('زيادة سعر التاجر · عرض · تصفية'),
+                TextInput::make('reason')->withHelp('stock.price.reason')->label('السبب (اختياري)')->maxLength(200)->placeholder('زيادة سعر التاجر · عرض · تصفية'),
             ])
             ->action(function (array $data) {
                 SalePrices::set((int) $this->variant, (float) $data['price'], $data['reason'] ?? null);

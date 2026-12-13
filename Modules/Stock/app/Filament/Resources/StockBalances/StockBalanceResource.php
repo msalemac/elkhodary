@@ -102,18 +102,18 @@ class StockBalanceResource extends Resource
             ->columns([
                 TextColumn::make('sku')->label('الكود')->weight('bold')->searchable()
                     ->description(fn (ItemVariant $r) => \Illuminate\Support\Str::limit((string) $r->item?->title, 50)),
-                TextColumn::make('item.category.name')->label('القسم')->toggleable(),
-                TextColumn::make('storageLocation.name')->label('المكان')->placeholder('—'),
+                TextColumn::make('item.category.name')->label('القسم')->wrap()->toggleable(),
+                TextColumn::make('storageLocation.name')->label('المكان')->placeholder('—')->wrap()->toggleable(),
                 TextColumn::make('stock_qty')->label('الرصيد')->formatStateUsing(fn ($state) => StockLedger::qty($state))->sortable(),
                 TextColumn::make('reserved_qty')->label('محجوز')->formatStateUsing(fn ($state) => (float) $state ? StockLedger::qty($state) : '—'),
                 TextColumn::make('available')->label('متاح')->state(fn (ItemVariant $r) => StockLedger::qty((float) $r->stock_qty - (float) $r->reserved_qty))
                     ->badge()->color(fn (ItemVariant $r) => $r->low_stock_threshold !== null && (float) $r->stock_qty - (float) $r->reserved_qty <= (float) $r->low_stock_threshold ? 'danger' : 'gray'),
-                TextColumn::make('low_stock_threshold')->label('حد القلة')->formatStateUsing(fn ($state) => $state === null ? '—' : StockLedger::qty($state))->toggleable(),
+                TextColumn::make('low_stock_threshold')->label('حد القلة')->formatStateUsing(fn ($state) => $state === null ? '—' : StockLedger::qty($state))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('avg_cost')->label('متوسط التكلفة')->formatStateUsing(fn ($state) => $state === null ? '—' : number_format((float) $state, 2))
                     ->visible($cost)->toggleable(),
                 TextColumn::make('value')->label('القيمة')->state(fn (ItemVariant $r) => $r->avg_cost !== null ? number_format((float) $r->avg_cost * (float) $r->stock_qty, 2) : '—')
                     ->visible($cost)->toggleable(),
-                TextColumn::make('last_out_at')->label('آخر صرف')->since()->placeholder('ما اتباعش')->toggleable(),
+                TextColumn::make('last_out_at')->label('آخر صرف')->since()->placeholder('ما اتباعش')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('storage_location_id')->label('المكان')->options(fn () => StorageLocation::query()->where('is_active', true)->pluck('name', 'id')->all()),
@@ -130,8 +130,8 @@ class StockBalanceResource extends Resource
                     ->modalHeading(fn (ItemVariant $r) => 'جرد ' . $r->sku)
                     ->modalDescription(fn (ItemVariant $r) => 'الرصيد في النظام: ' . StockLedger::qty($r->stock_qty) . ' — اكتب اللي عدّيته فعلًا. الفرق بيتسجّل حركة "تسوية" بسببها (الزيادة بالمتوسط · النقص من الأقدم).')
                     ->schema([
-                        TextInput::make('actual')->label('العدد الفعلي')->numeric()->minValue(0)->required()->default(fn (ItemVariant $r) => (float) $r->stock_qty),
-                        TextInput::make('note')->label('السبب')->required()->maxLength(200)->placeholder('جرد شهري · كسر · لقينا زيادة'),
+                        TextInput::make('actual')->withHelp('stock.count.actual')->label('العدد الفعلي')->numeric()->minValue(0)->required()->default(fn (ItemVariant $r) => (float) $r->stock_qty),
+                        TextInput::make('note')->withHelp('stock.count.reason')->label('السبب')->required()->maxLength(200)->placeholder('جرد شهري · كسر · لقينا زيادة'),
                     ])
                     ->action(function (ItemVariant $r, array $data) {
                         try {
@@ -141,8 +141,9 @@ class StockBalanceResource extends Resource
                             Notification::make()->danger()->title('ما اتسجّلش')->body($e->getMessage())->send();
                         }
                     }),
-                Action::make('transfer')->label('نقل')->icon('heroicon-o-arrows-right-left')->color('gray')
-                    ->schema([Select::make('to')->label('للمكان')->required()->native(false)
+                \Filament\Actions\ActionGroup::make([
+                Action::make('transfer')->label('نقل لمكان تاني')->icon('heroicon-o-arrows-right-left')->color('gray')
+                    ->schema([Select::make('to')->withHelp('stock.transfer')->label('للمكان')->required()->native(false)
                         ->options(fn (ItemVariant $record) => StorageLocation::query()->where('is_active', true)->where('id', '!=', $record->storage_location_id)->pluck('name', 'id')->all())])
                     ->action(function (ItemVariant $r, array $data) {
                         DB::transaction(function () use ($r, $data) {
@@ -155,12 +156,13 @@ class StockBalanceResource extends Resource
                         Notification::make()->success()->title('اتنقل ✓')->send();
                     }),
                 Action::make('threshold')->label('حد القلة')->icon('heroicon-o-bell-alert')->color('gray')
-                    ->schema([TextInput::make('t')->label('نبّهني لما المتاح يوصل')->numeric()->minValue(0)->default(fn (ItemVariant $r) => $r->low_stock_threshold)
+                    ->schema([TextInput::make('t')->withHelp('stock.threshold')->label('نبّهني لما المتاح يوصل')->numeric()->minValue(0)->default(fn (ItemVariant $r) => $r->low_stock_threshold)
                         ->helperText('فاضي = من غير تنبيه')])
                     ->action(fn (ItemVariant $r, array $data) => DB::table('item_variants')->where('id', $r->id)
                         ->update(['low_stock_threshold' => filled($data['t']) ? (float) $data['t'] : null])),
-                Action::make('card')->label('البطاقة')->icon('heroicon-o-identification')->color('gray')
+                Action::make('card')->label('كارت الصنف')->icon('heroicon-o-identification')->color('gray')
                     ->visible(fn () => VariantCard::canAccess())->url(fn (ItemVariant $r) => VariantCard::getUrl(['variant' => $r->id])),
+                ])->label('المزيد')->icon('heroicon-m-chevron-down')->button()->size('sm')->color('gray'),
             ]);
     }
 

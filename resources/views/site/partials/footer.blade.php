@@ -58,5 +58,14 @@
             @endif
         </div>
     </div>
-    <div class="copy">{{ $look['copyright'] ?: '© ' . now()->year . ' ' . $site['name'] }}</div>
+    <div class="copy">{{ $look['copyright'] ?: '© ' . now()->year . ' ' . $site['name'] }}
+        {{-- R-4: 🔒 وضع الأسعار (على الشمال · من غير كلمة) — بيتخفى من الإعدادات --}}
+        @if (class_exists(\Modules\Reports\PriceMode\PriceMode::class) && \Modules\Reports\PriceMode\PriceMode::enabled() && \Modules\Reports\PriceMode\PriceMode::settings()?->show_footer_icon)
+            <a class="pm-lock" href="{{ url('price-mode') }}?back={{ urlencode('/' . ltrim(request()->path(), '/')) }}" rel="nofollow" aria-label="🔒" style="float:left">🔒</a>
+        @endif
+    </div>
 </footer>
+@if (class_exists(\Modules\Reports\PriceMode\PriceMode::class) && \Modules\Reports\PriceMode\PriceMode::enabled())
+    <link rel="stylesheet" href="{{ asset('css/price-mode.css') }}?v={{ @filemtime(public_path('css/price-mode.css')) }}">
+    <script src="{{ asset('js/price-mode.js') }}?v={{ @filemtime(public_path('js/price-mode.js')) }}" defer></script>
+@endif

@@ -76,6 +76,9 @@ final class PanelTheme
             ->databaseNotificationsPolling('30s')
             // 🧭 الجولة التعريفية من قائمة المستخدم
             ->userMenuItems([
+                // 👤 ACC-1: حسابي (الاسم واسم الدخول والإيميل وكلمة المرور)
+                'account' => Action::make('account')->label('حسابي')->icon('heroicon-o-user-circle')
+                    ->url(fn () => \Modules\System\Filament\Pages\MyAccount::getUrl()),
                 'tour' => Action::make('tour')->label('الجولة التعريفية')->icon('heroicon-o-map')
                     ->url(fn () => Filament::getUrl() . '?tour=1'),
             ]);

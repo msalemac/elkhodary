@@ -21,7 +21,7 @@ class ReportsServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($base . '/database/migrations');
         }
         if ($this->app->runningInConsole()) {
-            $this->commands([\Modules\Reports\Console\ReportsSyncCommand::class]);
+            $this->commands([\Modules\Reports\Console\ReportsSyncCommand::class, \Modules\Reports\Console\PriceModeExpireCommand::class]);
         }
 
         Nav::register('reports', [
@@ -41,5 +41,17 @@ class ReportsServiceProvider extends ServiceProvider
         Reports::register(\Modules\Reports\Reports\InquiriesReport::class);
         Reports::register(\Modules\Reports\Reports\EntryReport::class);
         Reports::register(\Modules\Reports\Reports\HelpReport::class);
+        // R-4: وضع الأسعار
+        Reports::register(\Modules\Reports\Reports\PriceModeReport::class);
+        // pm_until = وقت انتهاء الجلسة بس (للعدّاد في الصفحة) — مش سر، فمش بيتشفّر عشان الـ JS يقراه
+        if (method_exists(\Illuminate\Cookie\Middleware\EncryptCookies::class, 'except')) {
+            \Illuminate\Cookie\Middleware\EncryptCookies::except(['pm_until']);
+        }
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+            $schedule->command('price-mode:expire')->everyMinute()->withoutOverlapping();
+        });
+        if (method_exists(\Modules\System\Support\Demo::class, 'group')) {
+            \Modules\System\Support\Demo::group('price_mode', 'وضع الأسعار: دخول ومشاهدات ومحاولات (تجريبي)', fn ($cmd) => \Modules\Reports\Support\ReportsDemo::priceMode($cmd));
+        }
     }
 }

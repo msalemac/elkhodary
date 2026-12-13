@@ -35,6 +35,11 @@ class ReportsServiceProvider extends ServiceProvider
         if (rescue(fn () => \Nwidart\Modules\Facades\Module::isEnabled('Stock'), false, false)) {
             Reports::register(\Modules\Reports\Reports\Stock\SalesReport::class);
             Reports::register(\Modules\Reports\Reports\Stock\PurchasesReport::class);
+            Reports::register(\Modules\Reports\Reports\Stock\StockReport::class);   // R-3
         }
+        // R-3
+        Reports::register(\Modules\Reports\Reports\InquiriesReport::class);
+        Reports::register(\Modules\Reports\Reports\EntryReport::class);
+        Reports::register(\Modules\Reports\Reports\HelpReport::class);
     }
 }

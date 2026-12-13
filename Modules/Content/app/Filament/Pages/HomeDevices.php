@@ -16,8 +16,9 @@ class HomeDevices extends Page
 
     protected static bool $shouldRegisterNavigation = false;
 
-    #[Url]
-    public ?int $layout = null;
+    /** ?layout=ID — اسم الخاصية lid لأن Page::$layout محجوزة في Filament */
+    #[Url(as: 'layout')]
+    public ?int $lid = null;
 
     public static function canAccess(): bool
     {
@@ -31,7 +32,7 @@ class HomeDevices extends Page
 
     public function record(): ?HomeLayout
     {
-        return $this->layout ? HomeLayout::find($this->layout) : HomeLayout::published();
+        return $this->lid ? HomeLayout::find($this->lid) : HomeLayout::published();
     }
 
     public function src(): string

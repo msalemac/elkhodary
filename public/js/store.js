@@ -299,6 +299,42 @@
         });
     });
 
+    // ── 🔎 اقتراحات البحث (CLOSE-3): input[data-suggest] ← قايمة تحت الخانة (أسهم + Enter · Esc يقفل)
+    document.querySelectorAll('input[data-suggest]').forEach((inp) => {
+        const url = inp.dataset.suggest;
+        if (!url) return;
+        const box = document.createElement('div');
+        box.className = 'sugg'; box.hidden = true; box.setAttribute('role', 'listbox');
+        inp.parentElement.style.position = 'relative';
+        inp.insertAdjacentElement('afterend', box);
+        let t = null, idx = -1, last = '';
+        const esc3 = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const close = () => { box.hidden = true; idx = -1; };
+        const mark = () => box.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === idx));
+        inp.addEventListener('input', () => {
+            clearTimeout(t);
+            const q = inp.value.trim();
+            if (q.length < 2) { close(); return; }
+            t = setTimeout(async () => {
+                if (q === last) return;
+                last = q;
+                const rows = await fetch(`${url}?${new URLSearchParams({ q })}`, { headers: { Accept: 'application/json' } }).then((r) => r.ok ? r.json() : []).catch(() => []);
+                if (inp.value.trim() !== q) return;
+                box.innerHTML = rows.map((r) => `<a href="${esc3(r.u)}" role="option"><span>${esc3(r.t)}</span>${r.s ? `<small>${esc3(r.s)}</small>` : ''}</a>`).join('');
+                box.hidden = !rows.length; idx = -1;
+            }, 250);
+        });
+        inp.addEventListener('keydown', (e) => {
+            const links = box.querySelectorAll('a');
+            if (box.hidden || !links.length) return;
+            if (e.key === 'ArrowDown') { idx = (idx + 1) % links.length; mark(); e.preventDefault(); }
+            else if (e.key === 'ArrowUp') { idx = (idx - 1 + links.length) % links.length; mark(); e.preventDefault(); }
+            else if (e.key === 'Enter' && idx >= 0) { location.href = links[idx].href; e.preventDefault(); }
+            else if (e.key === 'Escape') close();
+        });
+        document.addEventListener('click', (e) => { if (!box.contains(e.target) && e.target !== inp) close(); });
+    });
+
     // ── 📈 ضغطات واتساب (CLOSE-2): أي لينك wa.me ← /t/wa (الصفحة ونوعها بس — من غير بيانات شخصية)
     document.addEventListener('click', (e) => {
         const a = e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"]');

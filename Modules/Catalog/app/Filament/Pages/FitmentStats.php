@@ -51,7 +51,7 @@ class FitmentStats extends Page
 
     public function getSubheading(): ?string
     {
-        return 'الناس بتدوّر على إيه — و"ملقاش حاجة" معناها فرصة شراء.';
+        return 'الناس بتدوّر على إيه (اختار لعربيتك + بحث الموقع) — و"ملقاش حاجة" معناها فرصة شراء أو مرادف ناقص.';
     }
 
     private function base()
@@ -90,7 +90,19 @@ class FitmentStats extends Page
                     ->map(fn ($r) => ['label' => 'مقاس ' . $r->query, 'n' => (int) $r->n]))
                 ->sortByDesc('n')->values()->take(20);
 
-            return compact('total', 'visitors', 'empty', 'byMode', 'cars', 'sizes', 'rims', 'missing');
-        }, ['total' => 0, 'visitors' => 0, 'empty' => 0, 'byMode' => [], 'cars' => collect(), 'sizes' => collect(), 'rims' => [], 'missing' => collect()], false);
+            // 🔎 بحث الموقع (CLOSE-3)
+            $site = DB::table('search_logs')->where('created_at', '>=', now()->subDays(max(1, min(365, $this->days))))
+                ->when(! $this->staff, fn ($query) => $query->where('is_staff', false));
+            $siteTotal = (clone $site)->count();
+            $siteEmpty = (clone $site)->where('results', 0)->count();
+            $siteKinds = (clone $site)->groupBy('kind')->selectRaw('kind, COUNT(*) as n')->pluck('n', 'kind')->all();
+            $siteTop = (clone $site)->groupBy('q')->selectRaw('q, COUNT(*) as n, SUM(results = 0) as empty')->orderByDesc('n')->limit(15)->get()
+                ->map(fn ($r) => ['label' => $r->q, 'n' => (int) $r->n, 'empty' => (int) $r->empty]);
+            $siteNone = (clone $site)->where('results', 0)->groupBy('q')->selectRaw('q, COUNT(*) as n')->orderByDesc('n')->limit(15)->get()
+                ->map(fn ($r) => ['label' => $r->q, 'n' => (int) $r->n]);
+
+            return compact('total', 'visitors', 'empty', 'byMode', 'cars', 'sizes', 'rims', 'missing', 'siteTotal', 'siteEmpty', 'siteKinds', 'siteTop', 'siteNone');
+        }, ['total' => 0, 'visitors' => 0, 'empty' => 0, 'byMode' => [], 'cars' => collect(), 'sizes' => collect(), 'rims' => [], 'missing' => collect(),
+            'siteTotal' => 0, 'siteEmpty' => 0, 'siteKinds' => [], 'siteTop' => collect(), 'siteNone' => collect()], false);
     }
 }

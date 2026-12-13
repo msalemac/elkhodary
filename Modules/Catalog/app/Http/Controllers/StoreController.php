@@ -26,12 +26,17 @@ class StoreController
     {
         $result = SearchRouter::route((string) $request->query('q', ''));
         if (isset($result['redirect'])) {
+            $this->logSearch($request, $result, 1);
+
             return redirect()->to($result['redirect']);
         }
 
         $page = isset($result['query'])
             ? $result['query']->latest('published_at')->paginate(24)->withQueryString()
             : null;
+        if ($page && $page->currentPage() === 1) {
+            $this->logSearch($request, $result, $page->total());
+        }
 
         return view('site.catalog.search', [
             'q' => $result['q'] ?? '',
@@ -40,6 +45,23 @@ class StoreController
             'categories' => Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->get()
                 ->map(fn ($c) => ['name' => $c->name, 'url' => Storefront::categoryUrl($c), 'icon' => $c->icon])->all(),
         ]);
+    }
+
+    /** 🔎 اقتراحات وانت بتكتب (CLOSE-3) — JSON */
+    public function suggest(Request $request): JsonResponse
+    {
+        return response()->json(SearchRouter::suggest((string) $request->query('q', '')))
+            ->header('Cache-Control', 'public, max-age=300');
+    }
+
+    /** سجل البحث (CLOSE-3): من غير IP — وكود التاجر ما بيتسجّلش نفسه */
+    private function logSearch(Request $request, array $result, int $results): void
+    {
+        rescue(fn () => \Illuminate\Support\Facades\DB::table('search_logs')->insert([
+            'q' => ($result['kind'] ?? '') === 'supplier' ? '[كود تاجر]' : mb_substr(mb_strtolower((string) ($result['q'] ?? $request->query('q', ''))), 0, 80),
+            'kind' => $result['kind'] ?? 'name', 'results' => $results, 'is_staff' => auth()->check(),
+            'visitor' => substr(sha1($request->ip() . '|' . date('Y-m-d') . '|' . config('app.key')), 0, 16), 'created_at' => now(),
+        ]), report: false);
     }
 
     /** 📍 /contact (STEP 19) */

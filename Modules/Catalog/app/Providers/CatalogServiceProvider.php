@@ -66,6 +66,7 @@ class CatalogServiceProvider extends ServiceProvider
 
         // 🧪 مجموعات البيانات التجريبية (CLOSE-2+) — php artisan demo:seed --only=<الاسم> · --list
         if (class_exists(\Modules\System\Support\Demo::class) && method_exists(\Modules\System\Support\Demo::class, 'group')) {
+            \Modules\System\Support\Demo::group('search', 'البحث (200 موقع + 300 اختار لعربيتك)', fn ($cmd) => \Modules\Catalog\Support\Demo\SearchDemo::seed($cmd));
             \Modules\System\Support\Demo::group('inquiries', 'الاستفسارات (40) + ضغطات واتساب (60)', fn ($cmd) => \Modules\Catalog\Support\Demo\InquiriesDemo::seed($cmd));
         }
 

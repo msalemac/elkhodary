@@ -9,7 +9,8 @@
         <div class="wrap">
             <h1 class="pt">{{ t('store.search.title', 'بحث') }}</h1>
             <form class="bigsearch" method="get" action="{{ route('store.search') }}" role="search" style="margin:12px 0 8px">
-                <input type="search" name="q" value="{{ $q }}" required maxlength="80" autofocus
+                <input type="search" name="q" value="{{ $q }}" required maxlength="80" autofocus autocomplete="off"
+                       data-suggest="{{ Route::has('store.search.suggest') ? route('store.search.suggest') : '' }}"
                        placeholder="{{ t('store.search.placeholder', 'الكود (ST-0142) أو المقاس (205/55R16) أو الاسم') }}" aria-label="{{ t('store.search.title', 'بحث') }}">
                 <button class="btn b-red" type="submit"><x-site-icon name="magnifying-glass" />{{ t('store.search.go', 'ابحث') }}</button>
             </form>

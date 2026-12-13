@@ -59,7 +59,38 @@
         </div>
     </div>
 
+    {{-- 🔎 بحث الموقع (CLOSE-3) --}}
+    @php($kinds = ['code' => 'بالكود', 'supplier' => 'كود تاجر', 'size' => 'مقاس كاوتش', 'pcd' => 'PCD', 'rim' => 'قطر جنط', 'name' => 'بالاسم'])
+    <div class="fs-wrap" style="margin-top:1.5rem">
+        <h2 class="fs-h2">🔎 بحث الموقع</h2>
+        <div class="fs-cards">
+            <x-filament::section compact><div class="fs-num">{{ number_format($s['siteTotal']) }}</div><div>بحث</div></x-filament::section>
+            <x-filament::section compact><div class="fs-num fs-red">{{ number_format($s['siteEmpty']) }}</div><div>من غير نتيجة</div></x-filament::section>
+            @foreach ($kinds as $k => $l)
+                @if ($s['siteKinds'][$k] ?? 0)<x-filament::section compact><div class="fs-num">{{ number_format($s['siteKinds'][$k]) }}</div><div>{{ $l }}</div></x-filament::section>@endif
+            @endforeach
+        </div>
+        <div class="fs-grid">
+            <x-filament::section>
+                <x-slot name="heading">من غير نتيجة</x-slot>
+                <x-slot name="description">ضيفها كمرادف (السيو ← مرادفات البحث) أو اشتريها</x-slot>
+                @forelse ($s['siteNone'] as $r)
+                    <div class="fs-row"><span dir="auto">{{ $r['label'] }}</span><b>{{ $r['n'] }}</b></div>
+                @empty <p class="fs-mute">مفيش 👌</p>
+                @endforelse
+            </x-filament::section>
+            <x-filament::section>
+                <x-slot name="heading">أكتر كلمات</x-slot>
+                @forelse ($s['siteTop'] as $r)
+                    <div class="fs-row"><span dir="auto">{{ $r['label'] }}</span><b>{{ $r['n'] }}@if ($r['empty']) <small class="fs-red">({{ $r['empty'] }} فاضي)</small>@endif</b></div>
+                @empty <p class="fs-mute">لسه مفيش بحث</p>
+                @endforelse
+            </x-filament::section>
+        </div>
+    </div>
+
     <style>
+        .fs-h2{font-size:1.15rem;font-weight:800}
         .fs-wrap{display:flex;flex-direction:column;gap:1rem}
         .fs-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}.fs-filters label{display:grid;gap:.25rem;font-size:.875rem;font-weight:600}
         .fs-filters select{border-radius:.5rem;padding:.4rem .75rem;border:1px solid rgba(0,0,0,.15);background:transparent}

@@ -7,7 +7,8 @@
 @section('title', $item->title . ' — ' . $code)
 @section('description', $item->summary ?: ($card['summary'] ?: t('store.item.meta', ':title — كود :code. اسأل على السعر والمتاح على واتساب.', ['title' => $item->title, 'code' => $code])))
 @if ($image)
-    @section('og_image', $image)
+    {{-- CLOSE-3: صورة مشاركة 1200×630 (الصورة + الكود + اللوجو) للطقم الظاهر — والمعاينة/المسودة بالصورة العادية --}}
+    @section('og_image', ($public ?? false) && Route::has('store.og') ? route('store.og', $code) : $image)
 @endif
 @php($sold = $sold ?? false)
 @unless ($public)

@@ -3,12 +3,16 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Catalog\Http\Controllers\FitmentController;
 use Modules\Catalog\Http\Controllers\FitmentToolsController;
+use Modules\Catalog\Http\Controllers\ShareImageController;
 use Modules\Catalog\Http\Controllers\StoreController;
 use Modules\Catalog\Http\Controllers\TrackController;
 
 // 🛒 الموقع (STEP 18/19/22/25) — الأقسام والأصناف نفسها بتتحل من SiteRoutes (مش هنا)
 Route::middleware('web')->group(function () {
     Route::get('/search', [StoreController::class, 'search'])->name('store.search')->middleware('throttle:60,1');
+    // CLOSE-3: اقتراحات وانت بتكتب · صورة المشاركة 1200×630
+    Route::get('/search/suggest', [StoreController::class, 'suggest'])->name('store.search.suggest')->middleware('throttle:120,1');
+    Route::get('/og/{code}.jpg', [ShareImageController::class, 'show'])->where('code', '[A-Za-z0-9\-]+')->name('store.og')->middleware('throttle:60,1');
     Route::get('/contact', [StoreController::class, 'contact'])->name('store.contact');
     Route::get('/payments', [StoreController::class, 'payments'])->name('store.payments');
     Route::post('/inquiry', [StoreController::class, 'inquiry'])->name('store.inquiry')->middleware('throttle:5,1');

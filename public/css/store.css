@@ -398,3 +398,9 @@ a.row:hover{outline:1px solid var(--red)}
 .fit-check-out.direct{border-color:#16a34a}.fit-check-out.alt{border-color:#0ea5e9}.fit-check-out.addon{border-color:#f59e0b}
 .fit-check-out.confirm{border-color:#eab308}.fit-check-out.no{border-color:var(--red)}
 .fit-fits{font-size:14px;line-height:1.8}.fit-fits b{margin-inline-end:4px}
+
+/* CLOSE-3: اقتراحات البحث */
+.sugg{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px rgba(0,0,0,.15);overflow:hidden}
+.sugg a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.sugg a:last-child{border-bottom:0}.sugg a:hover,.sugg a.on{background:var(--soft)}
+.sugg small{color:var(--mute);white-space:nowrap;direction:ltr}

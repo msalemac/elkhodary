@@ -15,7 +15,7 @@ class Supplier extends Model
 
     protected static string $logLabel = 'تاجر';
 
-    protected $fillable = ['name', 'phone', 'address', 'notes', 'is_active'];
+    protected $fillable = ['name', 'code', 'phone', 'address', 'payment_terms', 'notes', 'is_active'];   // code · payment_terms: P-1
 
     protected function casts(): array
     {

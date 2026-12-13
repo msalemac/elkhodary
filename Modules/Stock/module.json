@@ -1,0 +1,11 @@
+{
+    "name": "Stock",
+    "alias": "stock",
+    "description": "المشتريات والمخزون والأسعار: الفواتير، الدفعات، الحركات، التكلفة، الحجز والبيع والمرتجع (المرحلة 3)",
+    "keywords": [],
+    "priority": 15,
+    "providers": [
+        "Modules\\Stock\\Providers\\StockServiceProvider"
+    ],
+    "files": []
+}

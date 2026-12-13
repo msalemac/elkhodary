@@ -1,5 +1,6 @@
 {
     "System": true,
     "Content": true,
-    "Catalog": true
+    "Catalog": true,
+    "Stock": true
 }

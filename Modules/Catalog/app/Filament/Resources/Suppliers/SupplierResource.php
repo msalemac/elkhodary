@@ -57,7 +57,9 @@ class SupplierResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('name')->label('الاسم')->required()->maxLength(150),
+            TextInput::make('code')->label('كود داخلي')->maxLength(20)->unique(ignoreRecord: true)->placeholder('SUP-01')->withHelp('stock.supplier.code'),
             TextInput::make('phone')->label('التليفون')->tel()->maxLength(30),
+            TextInput::make('payment_terms')->label('شروط الدفع')->maxLength(150)->placeholder('كاش · آجل 30 يوم · نص ونص')->withHelp('stock.supplier.terms'),
             TextInput::make('address')->label('العنوان')->maxLength(300)->columnSpanFull(),
             Textarea::make('notes')->label('ملاحظات')->rows(3)->columnSpanFull(),
             Toggle::make('is_active')->label('شغال معانا')->default(true),
@@ -70,7 +72,9 @@ class SupplierResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->withCount('variants'))
             ->columns([
                 TextColumn::make('name')->label('التاجر')->searchable()->weight('bold'),
+                TextColumn::make('code')->label('الكود')->placeholder('—')->searchable(),
                 TextColumn::make('phone')->label('التليفون')->placeholder('—')->copyable(),
+                TextColumn::make('payment_terms')->label('شروط الدفع')->placeholder('—')->toggleable(),
                 TextColumn::make('variants_count')->label('أصناف')->badge()->color('info'),
                 IconColumn::make('is_active')->label('شغال')->boolean(),
             ])

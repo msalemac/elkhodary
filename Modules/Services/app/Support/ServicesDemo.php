@@ -75,6 +75,8 @@ final class ServicesDemo
         $items = \Illuminate\Support\Facades\DB::table('demo_records')->where('kind', 'model')
             ->where('record_type', 'Modules\\Catalog\\Models\\Item')->pluck('record_id')->values();
         $services = Service::query()->visible()->orderBy('sort_order')->pluck('id')->values();
+        // H-2: عربيات من "اختار لعربيتك" (لو البيانات متحمّلة) عشان الشغل يظهر في نتيجتها
+        $carIds = rescue(fn () => \Illuminate\Support\Facades\DB::table('cars')->inRandomOrder()->limit(6)->pluck('id')->values()->all(), [], false);
         $cars = ['هيونداي توسان 2020', 'تويوتا كورولا 2018', 'كيا سبورتاج 2022', 'نيسان صني 2019', 'شيفروليه أوبترا 2021', 'MG ZS 2023'];
         $colors = [[220, 38, 38], [24, 24, 27], [14, 165, 233], [234, 88, 12], [22, 163, 74], [124, 58, 237]];
         foreach ($cars as $k => $car) {
@@ -88,6 +90,7 @@ final class ServicesDemo
                 'car_label' => $car, 'summary' => 'وصف تجريبي — اكتب هنا اللي اتعمل للعربية.', 'images' => $imgs,
                 'service_id' => $services[$k % max(1, $services->count())] ?? null, 'item_id' => $items[$k] ?? null,
                 'done_at' => now()->subDays($k * 9)->toDateString(), 'is_visible' => true, 'is_featured' => $k < 4,
+                'consent' => true, 'consent_note' => 'تجريبي', 'car_id' => $carIds[$k] ?? null,
             ]);
         }
         $cmd?->line('   6 شغلانات (تجريبي)' . (function_exists('imagecreatetruecolor') ? ' بصور' : ' — GD مش موجود: من غير صور'));

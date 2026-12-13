@@ -88,7 +88,7 @@ final class ExtraBlocks
             'sold' => class_exists($item) ? $item::query()->where('status', 'sold')->count() : 0,
             'services' => \Modules\Services\Models\Service::query()->visible()->count(),
             'team' => \Modules\Services\Models\TeamMember::query()->where('is_visible', true)->count(),
-            'jobs' => \Modules\Services\Models\InstalledJob::query()->where('is_visible', true)->count(),
+            'jobs' => \Modules\Services\Models\InstalledJob::query()->where('is_visible', true)->where('consent', true)->count(),
             default => 0,
         };
     }

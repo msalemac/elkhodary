@@ -124,6 +124,9 @@
                     </table></div>
                 </div>
 
+                {{-- H-2: شغل ركّبناه لنفس العربية --}}
+                @include('site.jobs.on-page', ['cars' => $cars->pluck('id')->all()])
+
                 @include('site.fitment.legend')
 
                 <div class="fit-foot">

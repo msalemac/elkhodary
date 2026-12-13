@@ -492,3 +492,10 @@ a.row:hover{outline:1px solid var(--red)}
 .why-i{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:18px;display:grid;gap:6px}
 .why-ic{width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center}.why-ic svg{width:30px;height:30px;color:var(--red)}
 .why-i b{font-size:17px}.why-i p{margin:0;color:var(--mute);font-size:14px}
+
+/* H-2: أماكن الإعلانات + أيقونات شغل ركّبناه */
+.adslot{position:relative;max-width:1200px;margin:14px auto;padding:0 16px}
+.adslot img{width:100%;height:auto;display:block;border-radius:var(--rl)}
+.adslot .ad-tag{position:absolute;top:6px;inset-inline-end:24px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:6px;padding:1px 8px;z-index:1}
+.grid .adslot{grid-column:1/-1;margin:0;padding:0}.grid .adslot .ad-tag{inset-inline-end:8px}
+.job-n{display:inline-flex;align-items:center;gap:4px}.job-n:empty{display:none}.job-n svg{width:15px;height:15px}

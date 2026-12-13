@@ -74,10 +74,13 @@
         @include('site.partials.help-bar', ['text' => $store?->help_bar_text])
     @endif
 
+    @include('site.partials.ad', ['slot' => 'header'])   {{-- H-2 --}}
+
     <main id="main" class="flex-1">
         @yield('content')
     </main>
 
+    @include('site.partials.ad', ['slot' => 'footer'])   {{-- H-2 --}}
     @include('site.partials.footer')
 
     @if ($site['contact']['whatsapp_float'])

@@ -98,6 +98,7 @@
                     <div class="grid">
                         @forelse ($cards as $card)
                             <x-store.card :card="$card" />
+                            @if ($loop->iteration === 6 && ! $loop->last)@include('site.partials.ad', ['slot' => 'category'])@endif   {{-- H-2 --}}
                         @empty
                             @include('site.catalog.notify', ['title' => t('store.cat.empty', 'مفيش حاجة متاحة دلوقتي بالمواصفات دي') . ($summary ? ': ' . $summary : '')])
                         @endforelse

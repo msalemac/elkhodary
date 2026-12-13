@@ -147,6 +147,7 @@
             @include('site.faq.related', ['item' => $item->id, 'category' => $item->primary_category_id])
             {{-- S-5: شوفه على عربية --}}
             @include('site.jobs.on-page', ['item' => $item->id])
+            @include('site.partials.ad', ['slot' => 'item'])   {{-- H-2 --}}
 
             @if ($related)
                 <div style="margin-top:36px">

@@ -89,7 +89,18 @@ class InstalledJobResource extends Resource
                     ->helperText('بيظهر في صفحة الصنف تحت "شوفه على عربية"'),
                 DatePicker::make('done_at')->label('التاريخ')->default(now())->native(false),
             ]),
-            Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
+            // H-2: العربية من بيانات العربيات ← تظهر في نتيجة "اختار لعربيتك" لنفس العربية
+            Select::make('car_id')->label('العربية من "اختار لعربيتك" (اختياري)')->searchable()->native(false)->columnSpanFull()->withHelp('services.jobs.car_link')
+                ->getSearchResultsUsing(fn (string $search) => \Modules\Catalog\Models\Car::query()->with('make')
+                    ->where(fn ($q) => $q->where('model', 'like', "%{$search}%")->orWhere('model_ar', 'like', "%{$search}%")
+                        ->orWhereHas('make', fn ($m) => $m->where('name', 'like', "%{$search}%")->orWhere('name_ar', 'like', "%{$search}%")))
+                    ->limit(30)->get()->mapWithKeys(fn ($c) => [$c->id => $c->label()])->all())
+                ->getOptionLabelUsing(fn ($value) => \Modules\Catalog\Models\Car::with('make')->find($value)?->label()),
+            // H-2: موافقة العميل (إجباري عشان تظهر)
+            Toggle::make('consent')->label('العميل موافق على نشر الصور')->inline(false)->live()->withHelp('services.jobs.consent'),
+            TextInput::make('consent_note')->label('إزاي وافق؟')->maxLength(150)->placeholder('واتساب 12/12 · شفهي في المركز')
+                ->visible(fn (Get $get) => (bool) $get('consent')),
+            Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true)->helperText(fn (Get $get) => $get('consent') ? null : '⚠ مش هتظهر غير لما العميل يوافق'),
             Toggle::make('is_featured')->withHelp('services.jobs.featured')->label('في بوكس الرئيسية')->default(false),
         ]);
     }
@@ -104,6 +115,7 @@ class InstalledJobResource extends Resource
                 TextColumn::make('item.code')->label('الصنف')->badge()->color('info'),
                 TextColumn::make('done_at')->label('التاريخ')->date('d/m/Y')->sortable(),
                 ToggleColumn::make('is_featured')->label('الرئيسية'),
+                \Filament\Tables\Columns\IconColumn::make('consent')->label('موافقة')->boolean()->tooltip(fn (InstalledJob $r) => $r->consent_note),
                 ToggleColumn::make('is_visible')->label('ظاهر'),
             ])
             ->filters([SelectFilter::make('service_id')->label('الخدمة')->relationship('service', 'name')])

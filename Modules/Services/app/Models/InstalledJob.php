@@ -9,13 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** 📸 شغل ركّبناه (S-5) */
 class InstalledJob extends Model
 {
-    protected $fillable = ['title', 'car_label', 'summary', 'images', 'youtube_url', 'item_id', 'service_id', 'done_at', 'is_visible', 'is_featured', 'sort_order'];
+    protected $fillable = ['consent', 'consent_note', 'car_id', 'title', 'car_label', 'summary', 'images', 'youtube_url', 'item_id', 'service_id', 'done_at', 'is_visible', 'is_featured', 'sort_order'];
 
-    protected $casts = ['images' => 'array', 'done_at' => 'date', 'is_visible' => 'boolean', 'is_featured' => 'boolean'];
+    protected $casts = ['consent' => 'boolean', 'images' => 'array', 'done_at' => 'date', 'is_visible' => 'boolean', 'is_featured' => 'boolean'];
 
     public function item(): BelongsTo
     {
         return $this->belongsTo(\Modules\Catalog\Models\Item::class);
+    }
+
+    public function car(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Catalog\Models\Car::class);
     }
 
     public function service(): BelongsTo
@@ -25,7 +30,8 @@ class InstalledJob extends Model
 
     public function scopeVisible(Builder $q): Builder
     {
-        return $q->where('is_visible', true)->orderByDesc('done_at')->orderByDesc('id');
+        // H-2: من غير موافقة العميل ما بيظهرش في الموقع
+        return $q->where('is_visible', true)->where('consent', true)->orderByDesc('done_at')->orderByDesc('id');
     }
 
     public function cover(): ?string

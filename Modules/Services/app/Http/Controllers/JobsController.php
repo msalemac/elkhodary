@@ -10,8 +10,8 @@ class JobsController
 {
     public function index()
     {
-        abort_unless(InstalledJob::query()->where('is_visible', true)->exists(), 404);
-        $services = Service::query()->whereIn('id', InstalledJob::query()->where('is_visible', true)->whereNotNull('service_id')->select('service_id'))
+        abort_unless(InstalledJob::query()->where('is_visible', true)->where('consent', true)->exists(), 404);
+        $services = Service::query()->whereIn('id', InstalledJob::query()->where('is_visible', true)->where('consent', true)->whereNotNull('service_id')->select('service_id'))
             ->orderBy('sort_order')->get(['id', 'name', 'slug']);
         $current = $services->firstWhere('slug', (string) request('s'));
         $jobs = InstalledJob::query()->visible()->with(['service:id,name,slug', 'item.category'])

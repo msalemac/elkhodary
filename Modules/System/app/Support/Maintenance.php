@@ -148,6 +148,43 @@ final class Maintenance
         return $rows;
     }
 
+    // ───────────────────────────── إعدادات السيرفر الضرورية (FIX-49)
+
+    /**
+     * الحاجات اللي لازم تتعمل على أي سيرفر/نسخة (dev أو الإنتاج أو سيرفر جديد) — بتظهر دايمًا في الصيانة جاهزة للنسخ،
+     * بالمسارات الحقيقية للنسخة دي. المرجع: 03 §3.1ث · 05 #39 #40 #42.
+     * @return list<array{title:string, where:string, code:?string, lang:string, why:string, ok:?bool}>
+     */
+    public static function essentials(): array
+    {
+        $dir = basename(base_path());
+        $home = dirname(base_path());
+        $checks = collect(self::checks())->keyBy('label');
+
+        return [
+            ['title' => '① سطر الـ cron (كل دقيقة)', 'where' => 'cPanel ← Cron Jobs ← Add New Cron Job — التوقيت كله نجوم: * * * * *',
+                'code' => '* * * * * cd $HOME/' . $dir . ' && TMPDIR=$HOME/tmp $HOME/bin/php artisan schedule:run >> /dev/null 2>&1', 'lang' => 'bash',
+                'why' => 'من غيره: الصور الصغيرة ما بتتعملش · الطابور بيتراكم · تحديث العربيات والمهام في الخلفية ما بتشتغلش · النسخ الاحتياطي. ⚠ لو الخانة الأولى اتكتب فيها 1 بدل * بيشتغل مرة كل ساعة بس (05 #39).',
+                'ok' => $checks->get('الـ cron (schedule:run)')['ok'] ?? null],
+            ['title' => '② جدار الحماية (ModSecurity) — استثناء Livewire', 'where' => 'WHM (روت) ← ModSecurity™ Tools ← Rules List ← Edit Rules ← آخر الملف ← Deploy and Restart Apache',
+                'code' => "# elkhodary: Livewire (Filament) payloads trip CRS XSS rules — exclude on the Livewire endpoint only\n<LocationMatch \"^/livewire-[0-9a-f]+/update\">\n    SecRuleRemoveById 941130 941160\n</LocationMatch>", 'lang' => 'apache',
+                'why' => 'من غيره: أزرار ونوافذ في اللوحة بتطلّع "حدث خطأ أثناء تحميل الصفحة" (404 من غير سطر في اللوج). مرة واحدة على السيرفر وبيغطّي كل الدومينات. لو ظهرت قاعدة جديدة في Hits List لرابط livewire- ← رقمها يتضاف في نفس السطر (05 #40).',
+                'ok' => $checks->get('جدار الحماية (ModSecurity)')['ok'] ?? null],
+            ['title' => '③ النسخ الاحتياطي اليومي', 'where' => 'cPanel ← Cron Jobs — سطر تاني (3:15 الصبح) + ملف ~/.elkhodary-backup.cnf بصلاحية 600 (انت بتكتب الباسورد فيه)',
+                'code' => '15 3 * * * bash ' . $home . '/' . $dir . '/scripts/backup-db.sh >> ' . $home . '/backups/backup.log 2>&1', 'lang' => 'bash',
+                'why' => 'القاعدة كل يوم + الملفات يوم الجمعة ← ~/backups/' . $dir . ' لـ 14 يوم. GitHub مش نسخة احتياطية (03 §20).',
+                'ok' => $checks->get('آخر نسخة احتياطية')['ok'] ?? null],
+            ['title' => '④ لينك الصور', 'where' => 'زرار "إصلاح لينك الصور" فوق — أو من الترمينال',
+                'code' => 'php artisan storage:link', 'lang' => 'bash',
+                'why' => 'بعد أي نقل أو clone جديد — من غيره الصور مش بتظهر في الموقع (05 #42).',
+                'ok' => $checks->get('لينك الصور (public/storage)')['ok'] ?? null],
+            ['title' => '⑤ حماية ملف .env', 'where' => 'cPanel ← File Manager ← .env ← Permissions',
+                'code' => 'chmod 600 .env', 'lang' => 'bash',
+                'why' => 'فيه باسوردات القاعدة والإيميل والمفاتيح — صاحب الحساب بس يقراه. وما يترفعش على GitHub أبدًا.',
+                'ok' => $checks->get('صلاحيات .env')['ok'] ?? null],
+        ];
+    }
+
     // ───────────────────────────── مفتاح GitHub (Deploy key)
 
     public const KEY_ALIAS = 'github-elkhodary-prod';

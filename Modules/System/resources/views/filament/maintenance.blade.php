@@ -3,6 +3,7 @@
     $checks = $this->checks();
     $cmds = \Modules\System\Support\Maintenance::COMMANDS;
     $hasCars = class_exists(\Modules\Catalog\Settings\FitmentSettings::class);
+    $musts = \Modules\System\Support\Maintenance::essentials();
 @endphp
 <x-filament-panels::page>
     <div class="mt-wrap">
@@ -19,6 +20,33 @@
                             <div class="mt-val" dir="auto">{{ $c['value'] }}</div>
                             @if ($c['hint'])<div class="mt-hint" dir="auto">{{ $c['hint'] }}</div>@endif
                         </div>
+                    </div>
+                @endforeach
+            </div>
+        </x-filament::section>
+
+        {{-- ⚠ إعدادات السيرفر الضرورية (FIX-49) — دايمًا ظاهرة وجاهزة للنسخ --}}
+        <x-filament::section icon="heroicon-o-exclamation-triangle" icon-color="warning" collapsible>
+            <x-slot name="heading">⚠ إعدادات السيرفر الضرورية</x-slot>
+            <x-slot name="description">لازم تتعمل على أي نسخة (dev · الإنتاج · سيرفر جديد) — مكتوبة بمسارات النسخة دي، انسخها زي ما هي</x-slot>
+            <div class="mt-musts">
+                @foreach ($musts as $m)
+                    <div class="mt-must">
+                        <div class="mt-must-h">
+                            <b>{{ $m['title'] }}</b>
+                            <span>{{ $m['ok'] === true ? '✅ مظبوط' : ($m['ok'] === false ? '❌ محتاج يتعمل' : '⚠ راجعه') }}</span>
+                        </div>
+                        <div class="mt-where">📍 {{ $m['where'] }}</div>
+                        @if ($m['code'])
+                            <div class="mt-code" x-data="{ c: false }">
+                                <pre dir="ltr">{{ $m['code'] }}</pre>
+                                <x-filament::button size="xs" color="gray" icon="heroicon-o-clipboard"
+                                    x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($m['code']) }}); c = true; setTimeout(() => c = false, 1500)">
+                                    <span x-text="c ? 'اتنسخ ✓' : 'انسخ'"></span>
+                                </x-filament::button>
+                            </div>
+                        @endif
+                        <div class="mt-why">{{ $m['why'] }}</div>
                     </div>
                 @endforeach
             </div>
@@ -98,6 +126,13 @@
         .mt-out{margin-top:1rem;border-radius:.75rem;padding:.75rem;border:1px solid rgba(0,0,0,.1)}.mt-out.ok{border-color:#16a34a}.mt-out.bad{border-color:#dc2626}
         .mt-out pre{white-space:pre-wrap;font-size:.75rem;max-height:22rem;overflow:auto;margin-top:.4rem;text-align:left}
         .mt-steps{list-style:decimal;padding-inline-start:1.25rem;display:grid;gap:.6rem;font-size:.875rem;margin-bottom:1rem}
+        .mt-musts{display:grid;gap:.75rem}
+        .mt-must{border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.7rem .85rem;display:grid;gap:.35rem;font-size:.85rem}
+        .mt-must-h{display:flex;justify-content:space-between;gap:1rem}.mt-must-h span{font-size:.8rem;white-space:nowrap}
+        .mt-where{opacity:.85}.mt-why{font-size:.78rem;opacity:.75}
+        .mt-code{display:flex;gap:.5rem;align-items:flex-start}
+        .mt-code pre{flex:1;margin:0;font-size:.72rem;padding:.5rem .65rem;border-radius:.5rem;background:rgba(0,0,0,.06);white-space:pre-wrap;word-break:break-all;text-align:left}
+        .dark .mt-code pre{background:rgba(255,255,255,.06)}
         .mt-key{display:flex;gap:.5rem;align-items:center;margin-top:.35rem}
         .mt-key code{flex:1;font-size:.72rem;padding:.4rem .6rem;border-radius:.5rem;background:rgba(0,0,0,.05);word-break:break-all}
         .dark .mt-key code{background:rgba(255,255,255,.06)}

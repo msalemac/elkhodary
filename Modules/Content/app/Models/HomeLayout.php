@@ -34,11 +34,15 @@ class HomeLayout extends Model
     }
 
     /** نشر = النسخة دي بس اللي منشورة (والرجوع = نشر نسخة قديمة) */
-    public function publish(): void
+    /** نشر (H-3: بيتسجّل في سجل النشر — action: publish أو rollback) */
+    public function publish(string $action = 'publish'): void
     {
-        DB::transaction(function () {
+        DB::transaction(function () use ($action) {
+            $prev = static::query()->whereKeyNot($this->id)->where('is_published', true)->latest('published_at')->first();
             static::query()->whereKeyNot($this->id)->where('is_published', true)->update(['is_published' => false]);
             $this->forceFill(['is_published' => true, 'published_at' => now()])->save();
+            rescue(fn () => HomePublishLog::create(['home_layout_id' => $this->id, 'layout_name' => $this->name, 'previous_id' => $prev?->id,
+                'previous_name' => $prev?->name, 'action' => $action, 'user_id' => auth()->id()]), report: false);
         });
     }
 

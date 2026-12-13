@@ -22,6 +22,12 @@ class ListHomeLayouts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            // H-3
+            Action::make('history')->label('سجل النشر')->icon('heroicon-o-clock')->color('gray')
+                ->url(fn () => \Modules\Content\Filament\Pages\HomePublishHistory::getUrl()),
+            Action::make('devices')->label('معاينة بالأجهزة')->icon('heroicon-o-device-phone-mobile')->color('gray')
+                ->visible(fn () => (bool) HomeLayout::published())
+                ->url(fn () => \Modules\Content\Filament\Pages\HomeDevices::getUrl()),
             Action::make('defaults')->label('النسخة الافتراضية (النموذج)')->icon('heroicon-o-sparkles')->color('gray')
                 ->visible(fn () => ! HomeLayout::query()->exists())
                 ->action(fn () => HomeGrid::seedDefault()),

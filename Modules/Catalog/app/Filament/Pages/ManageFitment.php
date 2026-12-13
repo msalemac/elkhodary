@@ -51,7 +51,7 @@ class ManageFitment extends SettingsPage
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن مقاسين)')->columns(2)
+            Section::make('أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن مقاسين)')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
                 ->description('الروابط: /fitment/read-your-tire · /fitment/calculator · /fitment/compare')
                 ->schema([
                     Toggle::make('tools_enabled')->label('الأدوات شغالة في الموقع')->inline(false),
@@ -63,11 +63,11 @@ class ManageFitment extends SettingsPage
                     TextInput::make('width_range')->label('البدائل: عرض الكاوتش ± كام مم')->numeric()->minValue(10)->maxValue(100)->step(10)->suffix('مم')->required(),
                 ]),
 
-            Section::make('اختار لعربيتك (STEP 25)')->columns(2)
+            Section::make('اختار لعربيتك (STEP 25)')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
                 ->description('الصفحة /fitment وبوكس الرئيسية · الحدود دي بتحدد "يركب مباشرة / بإضافة / محتاج تأكيد"')
                 ->schema([
                     Toggle::make('finder_enabled')->label('شغالة للعملاء')->inline(false)->withHelp('fit.finder'),
-                    CheckboxList::make('tabs')->label('التابات في البوكس')->columns(3)->required()
+                    CheckboxList::make('tabs')->label('التابات في البوكس')->columnSpanFull()->columns(['default' => 1, 'sm' => 3])->gridDirection('row')->required()
                         ->options(['car' => 'بالعربية', 'tire' => 'بمقاس الكاوتش', 'rim' => 'بمقاس الجنط']),
                     Toggle::make('allow_adapters')->label('نعرض جنوط بأبعاد مختلفة "بفلانشة تغيير أبعاد"')->inline(false),
                     Toggle::make('allow_spacers')->label('نعرض جنوط أوفستها عالي "بفلانشة طرد"')->inline(false),
@@ -77,7 +77,7 @@ class ManageFitment extends SettingsPage
                     Toggle::make('index_model_pages')->label('صفحات الموديلات تتأرشف في جوجل')->inline(false),
                 ]),
 
-            Section::make('بيانات العربيات (STEP 23)')->columns(2)
+            Section::make('بيانات العربيات (STEP 23)')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
                 ->description('الجدول نفسه: اختار لعربيتك ← بيانات العربيات · التحديث: زرار 🔄 هناك أو php artisan fitment:import-ankusi')
                 ->schema([
                     Select::make('data_source')->label('مصدر البيانات')->native(false)->required()

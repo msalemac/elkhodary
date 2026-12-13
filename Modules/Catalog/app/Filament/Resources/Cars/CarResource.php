@@ -13,7 +13,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -124,17 +123,19 @@ class CarResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('make'))
             ->defaultSort('updated_at', 'desc')
+            ->paginated([25, 50, 100])
+            ->defaultPaginationPageOption(25)
             ->columns([
-                TextColumn::make('make.name')->label('الماركة')->sortable()->searchable()
-                    ->formatStateUsing(fn ($state, Car $record) => $record->make?->label()),
-                TextColumn::make('model')->label('الموديل')->searchable()->sortable()
-                    ->description(fn (Car $r) => $r->trim),
-                TextColumn::make('year_from')->label('السنين')->sortable()->state(fn (Car $r) => $r->years()),
-                TextColumn::make('bolt_pattern')->label('PCD')->fontFamily('mono')->placeholder('—')->searchable(),
-                TextColumn::make('center_bore')->label('السنتر')->placeholder('—'),
-                TextColumn::make('oe')->label('الجنط الأصلي')->state(fn (Car $r) => $r->oeLabel())->placeholder('—')->fontFamily('mono'),
+                // FIX-59: أعمدة مدمجة بدل السكرول بالعرض
+                TextColumn::make('model')->label('العربية')->weight('bold')->wrap()
+                    ->searchable(['model', 'model_ar'])->sortable()
+                    ->state(fn (Car $r) => trim(($r->make?->label() ?? '') . ' ' . ($r->model_ar ?: $r->model)))
+                    ->description(fn (Car $r) => $r->years() . ($r->trim ? ' · ' . $r->trim : '') . ($r->has_tpms ? ' · 📡 TPMS' : '')),
+                TextColumn::make('bolt_pattern')->label('الجنط')->placeholder('—')->searchable()
+                    ->state(fn (Car $r) => $r->bolt_pattern ? $r->bolt_pattern . ($r->center_bore ? ' · ' . rtrim(rtrim(number_format((float) $r->center_bore, 1, '.', ''), '0'), '.') : '') : null)
+                    ->description(fn (Car $r) => $r->oeLabel()),
                 // CLOSE-5: تكميل سريع من الجدول (أي تعديل بيقفل السطر 🔒 ضد تحديث ANKUSI)
-                \Filament\Tables\Columns\TextInputColumn::make('tire_sizes')->label('الكاوتش الأصلي')->placeholder('205/55R16, 215/50R17')
+                \Filament\Tables\Columns\TextInputColumn::make('tire_sizes')->label('الكاوتش الأصلي')->placeholder('اكتب المقاس…')
                     ->state(fn (Car $r) => implode(', ', (array) $r->tire_sizes))
                     ->rules(['nullable', 'regex:/^\s*(\d{3}\/\d{2}R\d{2}\s*(,\s*\d{3}\/\d{2}R\d{2}\s*)*)?$/i'])
                     ->updateStateUsing(function (Car $record, $state) {
@@ -143,7 +144,7 @@ class CarResource extends Resource
 
                         return implode(', ', $sizes);
                     })
-                    ->extraAttributes(['style' => 'min-width:13rem']),
+                    ->extraAttributes(['style' => 'min-width:11rem']),
                 \Filament\Tables\Columns\TextInputColumn::make('nut_thread')->label('السن')->placeholder('M12x1.5')
                     ->rules(['nullable', 'max:20'])
                     ->updateStateUsing(function (Car $record, $state) {
@@ -151,16 +152,10 @@ class CarResource extends Resource
 
                         return $state;
                     })
-                    ->extraAttributes(['style' => 'min-width:7rem']),
-                \Filament\Tables\Columns\ToggleColumn::make('has_tpms')->label('TPMS')
-                    ->updateStateUsing(function (Car $record, $state) {
-                        $record->update(['has_tpms' => (bool) $state, 'is_locked' => true]);
-
-                        return $state;
-                    }),
-                TextColumn::make('source')->label('المصدر')->badge()->formatStateUsing(fn ($state) => Car::SOURCES[$state] ?? $state)
+                    ->extraAttributes(['style' => 'width:6.5rem;max-width:6.5rem']),
+                TextColumn::make('source')->label('المصدر')->badge()
+                    ->formatStateUsing(fn ($state, Car $record) => ($record->is_locked ? '🔒 ' : '') . (Car::SOURCES[$state] ?? $state))
                     ->color(fn ($state) => ['ankusi' => 'info', 'manual' => 'success', 'visit' => 'warning'][$state] ?? 'gray'),
-                IconColumn::make('is_locked')->label('🔒')->boolean()->trueIcon('heroicon-o-lock-closed')->falseIcon('heroicon-o-lock-open'),
             ])
             ->filters([
                 SelectFilter::make('car_make_id')->label('الماركة')->relationship('make', 'name')->searchable()->preload(),
@@ -184,28 +179,34 @@ class CarResource extends Resource
                 Filter::make('trims')->label('له أكتر من فئة')->query(fn (Builder $query) => $query->whereNotNull('trim')),
             ])
             ->recordActions([
-                Action::make('source')->label('المصدر')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
-                    ->visible(fn (Car $r) => filled($r->source_url))->url(fn (Car $r) => $r->source_url, true),
-                Action::make('copyFrom')->label('انسخ من…')->icon('heroicon-o-document-duplicate')->color('gray')
-                    ->modalHeading(fn (Car $r) => 'كمّل ' . $r->label() . ' من عربية تانية')
-                    ->modalDescription('بيكمّل الخانات الفاضية بس (الكاوتش الأصلي · السن · شكل الصامولة · TPMS · PCD · السنتر) من فئة أو سنة تانية لنفس الموديل — والسطر بيتقفل 🔒.')
-                    ->schema([
-                        Select::make('from')->label('من')->required()->native(false)->searchable()
-                            ->options(fn (Car $record) => Car::query()->where('car_make_id', $record->car_make_id)->where('id', '!=', $record->id)
-                                ->where('model', $record->model)->orderByDesc('year_from')->get()
-                                ->mapWithKeys(fn (Car $c) => [$c->id => $c->years() . ($c->trim ? ' · ' . $c->trim : '') . ' — ' . (implode(', ', (array) $c->tire_sizes) ?: 'كاوتش ناقص') . ($c->nut_thread ? ' · ' . $c->nut_thread : '')])->all()),
-                        Toggle::make('overwrite')->label('اكتب فوق الموجود كمان')->default(false),
-                    ])
-                    ->action(function (Car $record, array $data) {
-                        $from = Car::find($data['from']);
-                        if (! $from) {
-                            return;
-                        }
-                        $n = self::copyFields($from, $record, (bool) ($data['overwrite'] ?? false));
-                        \Filament\Notifications\Notification::make()->success()->title("اتكمّل {$n} خانة ✓")->send();
-                    }),
-                EditAction::make(),
-                DeleteAction::make()->visible(fn (Car $r) => $r->source !== 'ankusi'),
+                \Filament\Actions\ActionGroup::make([
+                    Action::make('tpms')->label(fn (Car $r) => $r->has_tpms ? 'شيل TPMS' : 'فيها TPMS 📡')->icon('heroicon-o-signal')
+                        ->action(function (Car $r) {
+                            $r->update(['has_tpms' => ! $r->has_tpms, 'is_locked' => true]);
+                        }),
+                    Action::make('source')->label('المصدر')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                        ->visible(fn (Car $r) => filled($r->source_url))->url(fn (Car $r) => $r->source_url, true),
+                    Action::make('copyFrom')->label('انسخ من…')->icon('heroicon-o-document-duplicate')->color('gray')
+                        ->modalHeading(fn (Car $r) => 'كمّل ' . $r->label() . ' من عربية تانية')
+                        ->modalDescription('بيكمّل الخانات الفاضية بس (الكاوتش الأصلي · السن · شكل الصامولة · TPMS · PCD · السنتر) من فئة أو سنة تانية لنفس الموديل — والسطر بيتقفل 🔒.')
+                        ->schema([
+                            Select::make('from')->label('من')->required()->native(false)->searchable()
+                                ->options(fn (Car $record) => Car::query()->where('car_make_id', $record->car_make_id)->where('id', '!=', $record->id)
+                                    ->where('model', $record->model)->orderByDesc('year_from')->get()
+                                    ->mapWithKeys(fn (Car $c) => [$c->id => $c->years() . ($c->trim ? ' · ' . $c->trim : '') . ' — ' . (implode(', ', (array) $c->tire_sizes) ?: 'كاوتش ناقص') . ($c->nut_thread ? ' · ' . $c->nut_thread : '')])->all()),
+                            Toggle::make('overwrite')->label('اكتب فوق الموجود كمان')->default(false),
+                        ])
+                        ->action(function (Car $record, array $data) {
+                            $from = Car::find($data['from']);
+                            if (! $from) {
+                                return;
+                            }
+                            $n = self::copyFields($from, $record, (bool) ($data['overwrite'] ?? false));
+                            \Filament\Notifications\Notification::make()->success()->title("اتكمّل {$n} خانة ✓")->send();
+                        }),
+                    EditAction::make(),
+                    DeleteAction::make()->visible(fn (Car $r) => $r->source !== 'ankusi'),
+                ])->tooltip('المزيد')->color('gray'),
             ])
             ->toolbarActions([
                 \Filament\Actions\BulkAction::make('copyToSelected')->label('كمّل المختار من عربية')->icon('heroicon-o-document-duplicate')

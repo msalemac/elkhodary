@@ -18,6 +18,18 @@ class CarSuggestionsSeeder extends Seeder
 
     public function run(): void
     {
+        [$added, $refreshed] = self::sync();
+        $this->command?->info("✔ جدول المقترحات: اتضاف {$added} · اتحدّث {$refreshed} (الإجمالي " . CarSuggestion::count() . ')');
+    }
+
+    /**
+     * FIX-59: بيضيف السطور الجديدة، وبيحدّث السطور اللي لسه "مقترح" بس.
+     * المعدّل منك / المتطبّق / المتخطّى ما بيتلمسش أبدًا.
+     *
+     * @return array{0:int,1:int} [اتضاف, اتحدّث]
+     */
+    public static function sync(): array
+    {
         $T = self::T;
         // [ماركة, كلمة الموديل, الجيل, من, لحد, PCD, سنتر, صامولة, ET من, ET لحد, [المقاسات], رابط المصدر, ملاحظة, ⚠️]
         $rows = [
@@ -142,15 +154,24 @@ class CarSuggestionsSeeder extends Seeder
         ];
 
         $labels = FitmentWatch::query()->pluck('label_ar', 'model')->all();
-        $n = 0;
+        [$added, $refreshed] = [0, 0];
         foreach ($rows as [$make, $model, $gen, $from, $to, $pcd, $cb, $th, $etA, $etB, $sizes, $url, $note, $check]) {
-            $s = CarSuggestion::firstOrCreate(['make' => $make, 'model' => $model, 'year_from' => $from], [
-                'label_ar' => $labels[$model] ?? null, 'gen' => $gen, 'year_to' => $to, 'bolt_pattern' => $pcd, 'center_bore' => $cb,
+            $vals = ['label_ar' => $labels[$model] ?? null, 'gen' => $gen, 'year_to' => $to, 'bolt_pattern' => $pcd, 'center_bore' => $cb,
                 'nut_thread' => $th, 'offset_min' => $etA, 'offset_max' => $etB, 'tire_sizes' => $sizes, 'source_url' => $url,
-                'note' => $note, 'needs_check' => $check, 'status' => 'new',
-            ]);
-            $n += (int) $s->wasRecentlyCreated;
+                'note' => $note, 'needs_check' => $check];
+            $s = CarSuggestion::query()->where(['make' => $make, 'model' => $model, 'year_from' => $from])->first();
+            if (! $s) {
+                CarSuggestion::create(['make' => $make, 'model' => $model, 'year_from' => $from, 'status' => 'new'] + $vals);
+                $added++;
+            } elseif ($s->status === 'new') {
+                $s->fill($vals);
+                if ($s->isDirty()) {
+                    $s->save();
+                    $refreshed++;
+                }
+            }
         }
-        $this->command?->info("✔ جدول المقترحات: اتضاف {$n} سطر (الإجمالي " . CarSuggestion::count() . ')');
+
+        return [$added, $refreshed];
     }
 }

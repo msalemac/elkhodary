@@ -1,0 +1,12 @@
+{
+    "name": "elkhodary/services",
+    "description": "الخدمات والمحتوى (المرحلة 6)",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Services\\": "app/",
+            "Modules\\Services\\Database\\Factories\\": "database/factories/",
+            "Modules\\Services\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

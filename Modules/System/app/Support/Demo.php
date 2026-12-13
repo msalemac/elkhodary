@@ -148,6 +148,23 @@ final class Demo
     }
 
     /** إعداد: بيتحط بس لو فاضي، والأصل بيتسجّل عشان يرجع */
+    /**
+     * (S-2) خانة في سجل حقيقي بتتحط بس لو فاضية، وبترجع للأصل مع clear
+     *   Demo::attr($service, 'blocks', [...])
+     */
+    public static function attr(Model $model, string $column, mixed $value): void
+    {
+        $current = $model->getAttribute($column);
+        if (filled($current)) {
+            return;
+        }
+        DB::table('demo_records')->insert([
+            'kind' => 'attr', 'record_type' => $model::class, 'record_id' => $model->getKey(), 'setting_name' => $column,
+            'original' => json_encode(['value' => $current], JSON_UNESCAPED_UNICODE), 'created_at' => now(),
+        ]);
+        $model->forceFill([$column => $value])->saveQuietly();
+    }
+
     public static function setting(string $class, string $name, mixed $value): void
     {
         $settings = app($class);
@@ -202,6 +219,11 @@ final class Demo
                     foreach ($rows->pluck('record_id')->chunk(500) as $ids) {
                         $deleted += DB::table($table)->whereIn('id', $ids->all())->delete();
                     }
+                }
+            }
+            foreach (DB::table('demo_records')->where('kind', 'attr')->orderByDesc('id')->get() as $row) {
+                if (class_exists($row->record_type) && ($m = $row->record_type::query()->find($row->record_id))) {
+                    $m->forceFill([$row->setting_name => json_decode($row->original, true)['value'] ?? null])->saveQuietly();
                 }
             }
             foreach (DB::table('demo_records')->where('kind', 'setting')->orderByDesc('id')->get() as $row) {

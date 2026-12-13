@@ -49,6 +49,10 @@
                             <div class="ib-actions">
                                 <a href="{{ $r->whatsappUrl() }}" target="_blank" rel="noopener" class="ib-btn wa" @if ($r->status === 'new') wire:click="move({{ $r->id }}, 'contacted')" @endif>واتساب</a>
                                 <a href="tel:{{ $r->phone }}" class="ib-btn" dir="ltr">{{ $r->phone }}</a>
+                                {{-- P-5: بيعة من الاستفسار (العميل والطقم جاهزين) --}}
+                                @if ($r->isOpen() && class_exists(\Modules\Stock\Filament\Resources\Sales\SaleResource::class) && \Modules\Stock\Filament\Resources\Sales\SaleResource::canCreate())
+                                    <a href="{{ \Modules\Stock\Filament\Resources\Sales\SaleResource::getUrl('create', ['inquiry' => $r->id]) }}" class="ib-btn">🧾 بيعة</a>
+                                @endif
                                 <select class="ib-move" x-on:change="$wire.move({{ $r->id }}, $event.target.value); $event.target.value = ''">
                                     <option value="">انقل لـ…</option>
                                     @foreach (\Modules\Catalog\Models\Inquiry::STATUSES as $k => $l)@if ($k !== $r->status)<option value="{{ $k }}">{{ $l }}</option>@endif @endforeach

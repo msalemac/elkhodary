@@ -91,6 +91,8 @@ class StaticPageResource extends Resource
                         ->fileAttachmentsDirectory('pages')
                         ->fileAttachmentsVisibility('public')
                         ->columnSpanFull(),
+                    // S-2: بلوكات تحت المحتوى (صورة جنب نص · قبل وبعد · فيديو · أسئلة · زرار تواصل …)
+                    \Modules\Content\Support\Blocks::builder('blocks')->withHelp('content.blocks'),
                 ]),
 
             Grid::make(1)

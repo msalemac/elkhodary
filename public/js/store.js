@@ -366,6 +366,13 @@
         const f = e.target.closest('form[data-wa]');
         if (!f) return;
         e.preventDefault();
+        // S-2: اختيارات الخدمة (radio/checkbox [data-opt]) ← "النوع: طنابير، ديسكات · المكان: أمامي"
+        const opts = f.querySelector('input[type=hidden][name=opts]');
+        if (opts) {
+            const g = {};
+            f.querySelectorAll('[data-opt]:checked').forEach((i) => { (g[i.dataset.group] ||= []).push(i.value); });
+            opts.value = Object.entries(g).map(([k, v]) => `${k}: ${v.join('، ')}`).join(' · ');
+        }
         const vals = Object.fromEntries(new FormData(f).entries());
         const text = (f.dataset.template || '').replace(/\{(\w+)\}/g, (_, k) => (vals[k] || '').trim()).replace(/\s{2,}/g, ' ').trim();
         window.open(`${f.dataset.wa}${f.dataset.wa.includes('?') ? '&' : '?'}text=${encodeURIComponent(text)}`, '_blank', 'noopener');

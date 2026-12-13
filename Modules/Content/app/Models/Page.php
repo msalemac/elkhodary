@@ -18,11 +18,11 @@ class Page extends Model
 
     protected static array $logHidden = ['content'];
 
-    protected $fillable = ['title', 'slug', 'content', 'meta_title', 'meta_description', 'is_published'];
+    protected $fillable = ['title', 'slug', 'content', 'blocks', 'meta_title', 'meta_description', 'is_published'];   // blocks: S-2
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean'];
+        return ['is_published' => 'boolean', 'blocks' => 'array'];
     }
 
     /** روابط محجوزة لأجزاء تانية في الموقع — ما ينفعش صفحة تاخدها */

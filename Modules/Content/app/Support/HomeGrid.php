@@ -64,7 +64,8 @@ final class HomeGrid
             'fitment' => self::fitment(),
             'categories' => self::categories($box),
             'items' => self::items($box),
-            'services', 'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
+            'services' => self::services($box),
+            'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
             'videos' => ($v = Site::data()['videos'])['items'] ? $v : null,
             'tip' => filled($box->opt('text')) ? [] : null,
             'contact' => ['contact' => Site::data()['contact']],
@@ -73,6 +74,25 @@ final class HomeGrid
             'banner' => filled($box->opt('title')) ? ['url' => $box->opt('button_url') ?: Site::whatsapp($box->opt('title'))] : null,
             default => null,
         }, null, true);
+    }
+
+    /** S-2: بوكس الخدمات — "من صفحات الخدمات" (موديول Services) أو المجموعات المكتوبة يدوي (القديم) */
+    private static function services(HomeBox $box): ?array
+    {
+        $cls = 'Modules\\Services\\Models\\ServiceCategory';
+        if ($box->opt('auto', true) && class_exists($cls)) {
+            $groups = $cls::query()->where('is_visible', true)->orderBy('sort_order')
+                ->with(['services' => fn ($q) => $q->where('is_visible', true)])->get()
+                ->filter(fn ($c) => $c->services->isNotEmpty())
+                ->map(fn ($c) => ['title' => $c->name, 'items' => $c->services->pluck('name')->take(6)->all(),
+                    'url' => url('services') . '#' . $c->slug])->values()->all();
+            if ($groups) {
+                return ['groups' => $groups];
+            }
+        }
+        $g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)));
+
+        return $g ? ['groups' => $g] : null;
     }
 
     private static function catalog(string $class): ?string
@@ -239,7 +259,9 @@ final class HomeGrid
                 TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
             ]),
 
-            $groups('البنود')->visible($is('services')),
+            Toggle::make('settings.auto')->label('من صفحات الخدمات (أقسامها وخدماتها) — S-2')->default(true)->inline(false)->live()
+                ->visible($is('services'))->helperText('مقفولة = المجموعات اللي تحت (يدوي)'),
+            $groups('البنود')->visible(fn (Get $get) => $get('type') === 'services' && ! $get('settings.auto')),
             $groups('الطرق (Enter بعد كل واحدة)')->visible($is('payments')),
 
             Grid::make(2)->visible($is('tip', 'banner'))->schema([

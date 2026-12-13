@@ -179,6 +179,7 @@ final class StockLedger
             $reserved = max(0, (float) DB::table('stock_movements')->where('variant_id', $id)->whereIn('type', ['reserve', 'unreserve'])->sum('qty'));
             DB::table('item_variants')->where('id', $id)->update(['stock_qty' => round($onHand, 3), 'reserved_qty' => round($reserved, 3)]);
             self::costStats($id);
+            SalePrices::checkAlert($id);   // P-4: تنبيه لو التكلفة قرّبت من سعر البيع
             $itemIds[] = DB::table('item_variants')->where('id', $id)->value('item_id');
         }
         foreach (array_unique(array_filter($itemIds)) as $itemId) {

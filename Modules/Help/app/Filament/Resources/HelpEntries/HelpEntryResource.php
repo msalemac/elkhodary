@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\System\Filament\Resources\HelpEntries;
+namespace Modules\Help\Filament\Resources\HelpEntries;
 
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -19,9 +19,9 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\System\Filament\Resources\HelpEntries\Pages\EditHelpEntry;
-use Modules\System\Filament\Resources\HelpEntries\Pages\ListHelpEntries;
-use Modules\System\Filament\Resources\HelpEntries\RelationManagers\VersionsRelationManager;
+use Modules\Help\Filament\Resources\HelpEntries\Pages\EditHelpEntry;
+use Modules\Help\Filament\Resources\HelpEntries\Pages\ListHelpEntries;
+use Modules\Help\Filament\Resources\HelpEntries\RelationManagers\VersionsRelationManager;
 use Modules\System\Models\HelpEntry;
 use Modules\System\Support\Nav;
 
@@ -39,22 +39,22 @@ class HelpEntryResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'الشروحات';
+        return 'كل الشروحات';
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return Nav::group('system');
+        return Nav::group('help');
     }
 
     public static function getNavigationIcon(): ?string
     {
-        return Nav::icon('question');
+        return Nav::icon('list-magnifying-glass');
     }
 
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 2;
     }
 
     public static function getModelLabel(): string
@@ -80,6 +80,18 @@ class HelpEntryResource extends Resource
     public static function canDeleteAny(): bool
     {
         return false;
+    }
+
+    /** HELP-1: مجموعات المفاتيح (أول جزء قبل النقطة) بأسماء عربي */
+    public static function groups(): array
+    {
+        $names = ['page' => 'شرح الصفحات (طريقة الشغل)', 'attr' => 'الخصائص (جنوط/كاوتش…)', 'fit' => 'اختار لعربيتك', 'catalog' => 'المعرض',
+            'services' => 'الخدمات', 'svc' => 'الخدمات (الحجز)', 'site' => 'الموقع (العميل)', 'content' => 'المحتوى', 'home' => 'الرئيسية',
+            'videos' => 'الفيديوهات', 'system' => 'النظام', 'tour' => 'الجولة', 'seo' => 'السيو', 'store' => 'المتجر', 'stock' => 'المخزون',
+            'report' => 'التقارير', 'inq' => 'الاستفسارات', 'search' => 'البحث', 'fleet' => 'الأساطيل', 'tradein' => 'بيع طقمك', 'price' => 'وضع الأسعار', 'help' => 'الشروحات'];
+        $have = rescue(fn () => HelpEntry::query()->pluck('key')->map(fn ($k) => strstr($k, '.', true) ?: $k)->unique()->sort()->values()->all(), [], false);
+
+        return collect($have)->mapWithKeys(fn ($p) => [$p => $names[$p] ?? $p])->all();
     }
 
     /** تحويل قائمة ↔ سطور (عشان الأمثلة تتكتب كل مثال في سطر) */
@@ -133,7 +145,11 @@ class HelpEntryResource extends Resource
                     ->description(fn (HelpEntry $record) => $record->short ? \Illuminate\Support\Str::limit($record->short, 80) : null),
                 TextColumn::make('key')->label('المفتاح')->searchable()->fontFamily('mono')->size('xs')->color('gray'),
                 TextColumn::make('area')->label('فين')->badge()
-                    ->formatStateUsing(fn (string $state) => HelpEntry::areas()[$state] ?? $state),
+                    ->formatStateUsing(fn (string $state) => HelpEntry::areas()[$state] ?? $state)
+                    ->color(fn (string $state) => ['panel' => 'gray', 'site' => 'info', 'both' => 'success'][$state] ?? 'gray'),
+                // HELP-1: الموظف / العميل مكتوب ولا لأ
+                TextColumn::make('texts')->label('مكتوب')->state(fn (HelpEntry $record) => trim(($record->body_staff ? '👷' : '') . ' ' . ($record->body_customer ? '👤' : (in_array($record->area, ['site', 'both'], true) ? '⚠️👤' : ''))))
+                    ->tooltip('👷 شرح الموظف · 👤 شرح العميل · ⚠️👤 بيظهر في الموقع ومالوش شرح عميل'),
                 IconColumn::make('modified')->label('معدّل')->state(fn (HelpEntry $record) => $record->isModified())
                     ->boolean()->trueIcon('heroicon-o-pencil-square')->falseIcon('heroicon-o-minus')->trueColor('warning')->falseColor('gray'),
                 IconColumn::make('is_visible')->label('ظاهر')->boolean(),
@@ -144,9 +160,13 @@ class HelpEntryResource extends Resource
             ->filters([
                 SelectFilter::make('area')->label('فين')->options(HelpEntry::areas()),
                 SelectFilter::make('group')->label('المجموعة')
-                    ->options(['page' => 'الصفحات', 'attr' => 'الخصائص (جنوط/كاوتش…)', 'catalog' => 'الكتالوج', 'system' => 'النظام', 'content' => 'المحتوى'])
+                    ->options(fn () => self::groups())
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->where('key', 'like', $data['value'] . '.%') : $query),
                 TernaryFilter::make('in_code')->label('مستخدم في الكود'),
+                \Filament\Tables\Filters\Filter::make('no_customer')->label('⚠️ في الموقع ومالوش شرح عميل')
+                    ->query(fn (Builder $query) => $query->whereIn('area', ['site', 'both'])->where(fn ($q) => $q->whereNull('body_customer')->orWhere('body_customer', ''))),
+                \Filament\Tables\Filters\Filter::make('modified')->label('معدّل من اللوحة')
+                    ->query(fn (Builder $query) => $query->whereIn('id', HelpEntry::query()->get()->filter->isModified()->modelKeys())),
                 \Filament\Tables\Filters\Filter::make('disliked')->label('عليه 👎 (محتاج يتوضّح)')
                     ->query(fn (Builder $query) => $query->whereExists(fn ($q2) => $q2->from('help_feedback')->whereColumn('help_feedback.key', 'help_entries.key')->where('kind', 'down'))),
             ])

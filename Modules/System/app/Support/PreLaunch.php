@@ -174,13 +174,27 @@ final class PreLaunch
         [$missing, $unused, $used] = rescue(fn () => \Modules\System\Console\HelpCheckCommand::scan(), [[], [], []], false);
         $bad = rescue(fn () => DB::table('help_feedback')->where('kind', 'down')->groupBy('key')->selectRaw('`key`, COUNT(*) as n')->orderByDesc('n')->limit(10)->pluck('n', 'key')->all(), [], false);
 
-        return [
-            ['ok' => ! $missing, 'label' => 'ⓘ في الكود من غير شرح: ' . count($missing), 'items' => collect($missing)->map(fn ($where, $k) => [$k . '  ← ' . $where, null])->values()->all()],
-            ['ok' => ! $unused, 'label' => 'شروحات مكتوبة ومش مستخدمة: ' . count($unused), 'detail' => 'ابعت القايمة دي (زرار "انسخ للمطوّر") — هنشيل اللي ملوش لازمة من ملفات الشروحات.',
-                'items' => array_map(fn ($k) => [$k, null], $unused), 'copy' => implode("\n", $unused)],
-            ['ok' => ! $bad, 'label' => 'شروحات عليها 👎: ' . count($bad), 'detail' => 'من بيانات حقيقية أو تجريبية — بعد demo:clear بيبان الحقيقي بس.',
-                'items' => collect($bad)->map(fn ($n, $k) => ["{$k} — {$n} 👎", null])->values()->all(), 'soft' => true],
+        // HELP-1: لو موديول الشروحات شغال — الصفحات وشروحات العميل كمان، ولينك لصحة الشروحات
+        $audit = class_exists(\Modules\Help\Support\HelpAudit::class);
+        $health = $audit ? rescue(fn () => \Modules\Help\Filament\Pages\HelpHealth::getUrl(), null, false) : null;
+        $out = [
+            ['ok' => ! $missing, 'label' => 'ⓘ في الكود من غير شرح: ' . count($missing), 'url' => $health, 'items' => collect($missing)->map(fn ($where, $k) => [$k . '  ← ' . $where, null])->values()->all()],
         ];
+        if ($audit) {
+            $cust = rescue(fn () => \Modules\Help\Support\HelpAudit::siteWithoutCustomer(), collect(), false);
+            $pages = rescue(fn () => \Modules\Help\Support\HelpAudit::pagesWithoutHelp(), [], false);
+            $out[] = ['ok' => $cust->isEmpty(), 'label' => 'ⓘ في الموقع من غير شرح للعميل: ' . $cust->count(), 'url' => $health,
+                'items' => $cust->map(fn ($e) => [$e->title . ' — ' . $e->key, null])->all()];
+            $out[] = ['ok' => ! $pages, 'soft' => true, 'label' => 'صفحات لوحة من غير "شرح الصفحة": ' . count($pages), 'url' => $health,
+                'items' => collect($pages)->map(fn ($p, $k) => [$p['label'] . ' — ' . $k, $p['url']])->values()->all()];
+        }
+        $out[] = ['ok' => ! $unused, 'label' => 'شروحات مكتوبة ومش مستخدمة: ' . count($unused), 'detail' => 'ابعت القايمة دي (زرار "انسخ للمطوّر") — هنشيل اللي ملوش لازمة من ملفات الشروحات.',
+            'items' => array_map(fn ($k) => [$k, null], $unused), 'copy' => implode("\n", $unused), 'soft' => true];
+        $out[] = ['ok' => ! $bad, 'label' => 'شروحات عليها 👎: ' . count($bad), 'detail' => 'من بيانات حقيقية أو تجريبية — بعد demo:clear بيبان الحقيقي بس.',
+            'url' => $audit ? rescue(fn () => \Modules\Help\Filament\Pages\HelpFeedbackInbox::getUrl(), null, false) : null,
+            'items' => collect($bad)->map(fn ($n, $k) => ["{$k} — {$n} 👎", null])->values()->all(), 'soft' => true];
+
+        return $out;
     }
 
     // ── ④ الإنتاج

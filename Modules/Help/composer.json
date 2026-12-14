@@ -1,0 +1,10 @@
+{
+    "name": "elkhodary/help",
+    "description": "مركز الشروحات",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Help\\": "app/"
+        }
+    }
+}

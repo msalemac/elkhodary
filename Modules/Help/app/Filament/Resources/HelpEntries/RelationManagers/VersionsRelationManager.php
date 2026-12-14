@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\System\Filament\Resources\HelpEntries\RelationManagers;
+namespace Modules\Help\Filament\Resources\HelpEntries\RelationManagers;
 
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;

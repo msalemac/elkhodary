@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\System\Filament\Resources\HelpEntries\Pages;
+namespace Modules\Help\Filament\Resources\HelpEntries\Pages;
 
 use Filament\Resources\Pages\EditRecord;
-use Modules\System\Filament\Resources\HelpEntries\HelpEntryResource;
+use Modules\Help\Filament\Resources\HelpEntries\HelpEntryResource;
 
 class EditHelpEntry extends EditRecord
 {

@@ -6,5 +6,6 @@
     "Services": true,
     "Reports": true,
     "TradeIn": true,
-    "Fleet": true
+    "Fleet": true,
+    "Help": true
 }

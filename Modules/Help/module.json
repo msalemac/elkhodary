@@ -1,0 +1,11 @@
+{
+    "name": "Help",
+    "alias": "help",
+    "description": "مركز الشروحات ⓘ (HELP-1): كل شروحات الموظف والعميل — التعديل، صحة الشروحات، ملاحظات 👎",
+    "keywords": [],
+    "priority": 5,
+    "providers": [
+        "Modules\\Help\\Providers\\HelpServiceProvider"
+    ],
+    "files": []
+}

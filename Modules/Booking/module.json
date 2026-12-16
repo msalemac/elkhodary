@@ -1,0 +1,11 @@
+{
+    "name": "Booking",
+    "alias": "booking",
+    "description": "الحجز أونلاين (طلب حجز) — مرحلة ② — مبني ومقفول لحد ما يتفعّل من الإعدادات",
+    "keywords": [],
+    "priority": 43,
+    "providers": [
+        "Modules\\Booking\\Providers\\BookingServiceProvider"
+    ],
+    "files": []
+}

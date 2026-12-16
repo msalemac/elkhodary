@@ -7,5 +7,7 @@
     "Reports": true,
     "TradeIn": true,
     "Fleet": true,
-    "Help": true
+    "Help": true,
+    "Visits": true,
+    "Booking": true
 }

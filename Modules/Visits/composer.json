@@ -1,0 +1,10 @@
+{
+    "name": "elkhodary/visits",
+    "description": "سجل العربية والزيارات",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Visits\\": "app/"
+        }
+    }
+}

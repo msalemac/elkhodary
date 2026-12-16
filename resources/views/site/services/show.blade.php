@@ -57,6 +57,10 @@
                         @endif
                     @endforeach
                     <button class="btn b-wa" type="submit"><x-site-icon name="whatsapp-logo" weight="fill" />{{ t('services.book', 'احجز / استفسر على واتساب') }}</button>
+                    {{-- B-1: الحجز أونلاين (لو شغال) --}}
+                    @if (class_exists(\Modules\Booking\Settings\BookingSettings::class) && \Modules\Booking\Settings\BookingSettings::on())
+                        <a class="btn b-line" href="{{ route('booking.form', ['service' => $s->slug]) }}"><x-site-icon name="calendar-check" />{{ t('services.book_online', 'احجز ميعاد أونلاين') }}</a>
+                    @endif
                 </form>
             @endif
 

@@ -1,0 +1,10 @@
+{
+    "name": "elkhodary/booking",
+    "description": "الحجز أونلاين",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Booking\\": "app/"
+        }
+    }
+}

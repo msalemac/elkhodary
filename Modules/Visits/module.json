@@ -1,0 +1,11 @@
+{
+    "name": "Visits",
+    "alias": "visits",
+    "description": "سجل العربية والزيارات (01 §19) — مبني ومقفول لحد ما يتفعّل من الإعدادات",
+    "keywords": [],
+    "priority": 42,
+    "providers": [
+        "Modules\\Visits\\Providers\\VisitsServiceProvider"
+    ],
+    "files": []
+}

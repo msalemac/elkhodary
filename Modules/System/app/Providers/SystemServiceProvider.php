@@ -52,7 +52,8 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\YouTubeSyncCommand::class,   // H-1
                 \Modules\System\Console\PreLaunchCommand::class,   // PRE-1
                 \Modules\System\Console\ApplyLookCommand::class,   // LOOK-1
-                \Modules\System\Console\GenerateSiteCommand::class]);   // W-1
+                \Modules\System\Console\GenerateSiteCommand::class,   // W-1
+                \Modules\System\Console\CreateAdminCommand::class]);   // W-3
         }
 
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات

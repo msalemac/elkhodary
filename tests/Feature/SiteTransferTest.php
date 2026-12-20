@@ -31,6 +31,8 @@ class SiteTransferTest extends TestCase
         foreach ($this->made as $f) {
             @unlink($f);
         }
+        // الاستيراد فيه DROP/CREATE (بيعمل commit لوحده) ← الكلاس اللي بعده يبدأ من قاعدة نضيفة
+        \Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
         parent::tearDown();
     }
 
@@ -53,5 +55,36 @@ class SiteTransferTest extends TestCase
         $this->assertStringContainsString('CREATE TABLE `categories`', $sql);
         $this->assertStringNotContainsString((string) config('database.connections.mysql.password') . "'@", $sql);
         $this->assertCount(count($m['tables']), array_filter(explode(SiteTransfer::SEP, $sql), fn ($s) => str_starts_with($s, 'CREATE TABLE')));
+    }
+
+    /** T-2: تصدير ← تغيير ← استيراد = رجع زي ما كان، والدومين اتبدّل، والملف الضارب بيترفض */
+    public function test_round_trip_import_and_domain_replace(): void
+    {
+        $this->seed('Modules\Catalog\Database\Seeders\CatalogSeeder');
+        DB::table('settings')->updateOrInsert(['group' => 'general', 'name' => 'x_link'], ['payload' => json_encode('https://old.test/rims'), 'locked' => false]);
+        DB::table('menu_items')->insert(['menu' => 'header', 'label' => 'جنوط', 'type' => 'url', 'url' => 'https://old.test/rims', 'is_visible' => 1, 'sort' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        config(['app.url' => 'https://old.test']);
+        $file = $this->made[] = SiteTransfer::export(null, true);
+        $cats = DB::table('categories')->count();
+
+        DB::table('categories')->update(['name' => 'اتغيّر']);                          // "السيرفر الجديد" مختلف
+        config(['app.url' => 'https://new.test']);
+
+        $this->artisan('site:import', ['file' => $file])->expectsOutputToContain('فيها')->assertFailed();   // فيها بيانات من غير --force
+        $this->artisan('site:import', ['file' => $file, '--force' => true])
+            ->expectsConfirmation('هيتكتب في القاعدة "' . DB::connection()->getDatabaseName() . '" والملفات في storage/app — أكمّل؟', 'yes')
+            ->expectsOutputToContain('النقل خلص')->assertSuccessful();
+        foreach (glob(base_path(SiteTransfer::DIR . '/pre-import-*.tar.gz')) as $f) {
+            $this->made[] = $f;
+        }
+
+        $this->assertSame($cats, DB::table('categories')->count());
+        $this->assertSame(0, DB::table('categories')->where('name', 'اتغيّر')->count());
+        $this->assertSame('https://new.test/rims', DB::table('menu_items')->where('label', 'جنوط')->value('url'));
+        $this->assertSame('https://new.test/rims', json_decode(DB::table('settings')->where('name', 'x_link')->value('payload')));
+
+        $bad = $this->made[] = base_path(SiteTransfer::DIR . '/bad.tar.gz');
+        file_put_contents($bad, substr(file_get_contents($file), 0, 2000));
+        $this->artisan('site:import', ['file' => $bad, '--force' => true])->expectsOutputToContain('الملف مش سليم')->assertFailed();
     }
 }

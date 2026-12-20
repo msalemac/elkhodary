@@ -166,4 +166,132 @@ class SiteTransfer
 
         return "{$tar}.gz";
     }
+
+    // ───────────────────────── T-2: الاستيراد
+
+    /** يفتح الملف ويتأكد من البصمات — يرجّع [manifest, مجلد مؤقت] (امسح المجلد بعدين) */
+    public static function open(string $archive): array
+    {
+        if (! is_file($archive)) {
+            throw new \RuntimeException("الملف مش موجود: {$archive}", 1);
+        }
+        $tmp = base_path(self::DIR . '/import-' . now()->format('Ymd-His'));
+        File::ensureDirectoryExists($tmp);
+        try {
+            (new \PharData($archive))->extractTo($tmp, null, true);
+            $m = json_decode((string) @file_get_contents("{$tmp}/manifest.json"), true);
+            if (! is_array($m) || ($m['app'] ?? null) !== 'elkhodary' || ! isset($m['sha256'], $m['tables'])) {
+                throw new \RuntimeException('ده مش ملف تصدير من site:export (manifest.json ناقص).', 1);
+            }
+            foreach ($m['sha256'] as $local => $sum) {
+                $path = "{$tmp}/{$local}";
+                if (str_contains($local, '..') || ! is_file($path) || hash_file('sha256', $path) !== $sum) {
+                    throw new \RuntimeException("ملف باظ أو ناقص في النقل: {$local}", 1);
+                }
+            }
+        } catch (\Throwable $e) {
+            File::deleteDirectory($tmp);
+            throw $e->getCode() === 1 ? $e : new \RuntimeException('الملف مش سليم أو اتقطع في النقل — انقله تاني. (' . $e->getMessage() . ')', 1, $e);
+        }
+
+        return [$m, $tmp];
+    }
+
+    /** ينفّذ ملف القاعدة أمر أمر — يرجّع عدد الأوامر */
+    public static function loadDatabase(string $gzPath): int
+    {
+        $gz = gzopen($gzPath, 'rb');
+        $buf = '';
+        $n = 0;
+        $sep = trim(self::SEP);
+        while (! gzeof($gz)) {
+            $line = gzgets($gz, 1 << 20);
+            if ($line === false) {
+                break;
+            }
+            if (rtrim($line, "\r\n") === $sep) {
+                if (trim($buf) !== '') {
+                    DB::unprepared(rtrim($buf, "\n"));
+                    $n++;
+                }
+                $buf = '';
+
+                continue;
+            }
+            $buf .= $line;
+        }
+        gzclose($gz);
+        if (trim($buf) !== '') {
+            DB::unprepared($buf);
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /** نسخ الملفات المرفوعة لمكانها (بيكتب فوق اللي بنفس الاسم) — يرجّع العدد */
+    public static function restoreFiles(string $tmp): int
+    {
+        $n = 0;
+        foreach (self::FILE_DIRS as $dir) {
+            $src = "{$tmp}/files/{$dir}";
+            if (is_dir($src)) {
+                File::ensureDirectoryExists(storage_path("app/{$dir}"));
+                File::copyDirectory($src, storage_path("app/{$dir}"));
+                $n += count(File::allFiles($src, true));
+            }
+        }
+
+        return $n;
+    }
+
+    /** الدومين القديم ← الجديد في كل خانة نصية (الإعدادات والقوايم والصفحات والرئيسية…) — يرجّع عدد الخانات */
+    public static function replaceDomain(string $old, string $new): int
+    {
+        $old = rtrim($old, '/');
+        $new = rtrim($new, '/');
+        if ($old === '' || $new === '' || $old === $new) {
+            return 0;
+        }
+        $pairs = [[$old, $new], [str_replace('/', '\/', $old), str_replace('/', '\/', $new)]];   // JSON بيكتب / كـ \/
+        $cols = DB::select("SELECT TABLE_NAME t, COLUMN_NAME c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+            AND DATA_TYPE IN ('char','varchar','tinytext','text','mediumtext','longtext','json')");
+        $n = 0;
+        foreach ($cols as $col) {
+            if (in_array($col->t, array_merge(self::NO_DATA, ['migrations']), true)) {
+                continue;
+            }
+            $t = '`' . str_replace('`', '``', $col->t) . '`';
+            $c = '`' . str_replace('`', '``', $col->c) . '`';
+            foreach ($pairs as [$a, $b]) {
+                $n += DB::affectingStatement("UPDATE {$t} SET {$c} = REPLACE({$c}, ?, ?) WHERE INSTR({$c}, ?) > 0", [$a, $b, $a]);
+            }
+        }
+
+        return $n;
+    }
+
+    /** المتطلبات الأساسية قبل الاستيراد (نفس فحوصات server-check.php للـ CLI) — [[ok|fail, النص]] */
+    public static function preflight(int $needBytes = 0): array
+    {
+        $out = [];
+        $out[] = [version_compare(PHP_VERSION, '8.4.0', '>=') ? 'ok' : 'fail', 'PHP ' . PHP_VERSION . ' (المطلوب 8.4+)'];
+        $missing = array_filter(['pdo_mysql', 'mbstring', 'openssl', 'zip', 'intl', 'gd', 'bcmath', 'fileinfo', 'phar', 'zlib'], fn ($e) => ! extension_loaded($e));
+        $out[] = [$missing ? 'fail' : 'ok', $missing ? 'إضافات PHP ناقصة: ' . implode(', ', $missing) : 'إضافات PHP كاملة'];
+        foreach (['storage', 'bootstrap/cache'] as $d) {
+            $out[] = [is_writable(base_path($d)) ? 'ok' : 'fail', "{$d} " . (is_writable(base_path($d)) ? 'قابل للكتابة' : 'مش قابل للكتابة')];
+        }
+        $free = @disk_free_space(base_path());
+        if ($free !== false && $needBytes) {
+            $out[] = [$free > $needBytes * 3 ? 'ok' : 'fail', 'المساحة الفاضية ' . round($free / 1048576) . ' MB (محتاج حوالي ' . round($needBytes * 3 / 1048576) . ' MB)'];
+        }
+        try {
+            DB::connection()->getPdo();
+            $out[] = ['ok', 'الاتصال بالقاعدة: ' . DB::connection()->getDatabaseName()];
+        } catch (\Throwable $e) {
+            $out[] = ['fail', 'الاتصال بالقاعدة فشل — شغّل site:env الأول'];
+        }
+
+        return $out;
+    }
 }

@@ -1,0 +1,7 @@
+make,model,year,chassis_code,bolt_pattern,lug_count,center_bore_mm,oe_wheel,flush_wheel,max_wheel,oe_tire
+Hyundai,Hyundai Elantra,2016-2020,AD,5x114.3,5,67.1,16x6.5 ET47; 17x7 ET49,17x7.5 ET40,18x8 ET40,205/55R16; 225/45R17
+Hyundai,Hyundai Accent,2011-2017,RB,4x100,4,54.1,15x6 ET46; 16x6 ET46,16x7 ET40,17x7 ET40,185/65R15; 195/55R16
+Toyota,Toyota Corolla,2014-2019,E170,5x114.3,5,60.1,15x6 ET45; 16x6.5 ET45,17x7 ET40,18x7.5 ET40,195/65R15; 205/55R16
+Kia,Kia Cerato,2019-present,BD,5x114.3,5,67.1,16x6.5 ET50; 17x7 ET49,17x7.5 ET42,18x8 ET40,205/55R16; 225/45R17
+Chevrolet,Chevrolet Optra,2008-2013,J200,4x114.3,4,56.6,15x6 ET44,16x6.5 ET40,17x7 ET40,195/55R15
+Nissan,Nissan Sunny,2012-2020,N17,4x100,4,60.1,15x5.5 ET40,16x6.5 ET40,17x7 ET40,185/65R15

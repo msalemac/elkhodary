@@ -45,7 +45,7 @@
                                                 @if (($r['status'][$id] ?? '') === 'reserved')<x-filament::badge color="warning">محجوز</x-filament::badge>
                                                 @else<x-filament::badge color="success">متاح</x-filament::badge>@endif
                                             </td>
-                                            <td class="fa-notes">{{ implode(' · ', array_merge($row['notes'] ?? [], $row['needs'] ?? [])) }}@if ($row['inspect'] ?? false) · 🔍 يحتاج فحص@endif</td>
+                                            <td class="fa-notes">{{-- needs = بيانات للإضافات (['ring', 73.1, 67.1]) · الملاحظات فيها نفس المعنى بالكلام --}}{{ implode(' · ', $row['notes'] ?? []) }}@if ($row['inspect'] ?? false) · 🔍 يحتاج فحص@endif</td>
                                         </tr>
                                     @endforeach
                                 @endforeach

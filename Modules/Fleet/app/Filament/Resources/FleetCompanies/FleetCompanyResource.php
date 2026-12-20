@@ -122,7 +122,7 @@ class FleetCompanyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('name')
-            ->modifyQueryUsing(fn ($q) => $q->withCount('vehicles')->withSum(['jobs' => fn ($j) => $j->where('done_at', '>=', now()->startOfMonth())], 'amount'))
+            ->modifyQueryUsing(fn ($query) => $query->withCount('vehicles')->withSum(['jobs' => fn ($j) => $j->where('done_at', '>=', now()->startOfMonth())], 'amount'))
             ->columns([
                 TextColumn::make('name')->label('الشركة')->weight('bold')->searchable()->description(fn (FleetCompany $r) => $r->contact_name),
                 TextColumn::make('status')->label('الحالة')->badge()->formatStateUsing(fn ($state) => FleetCompany::STATUSES[$state] ?? $state)

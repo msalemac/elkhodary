@@ -249,29 +249,46 @@ final class HomeGrid
         $cats = fn () => rescue(fn () => \Modules\Catalog\Models\Category::query()->orderBy('tree_path')->get()
             ->mapWithKeys(fn ($c) => [$c->id => str_repeat('— ', (int) $c->depth) . $c->name])->all(), [], false);
 
-        $groups = fn (string $itemsLabel) => Repeater::make('settings.groups')->label('المجموعات')
-            ->schema([
-                TextInput::make('title')->label('العنوان')->required()->maxLength(80),
-                TextInput::make('url')->label('رابط (اختياري)')->maxLength(300),
-                TagsInput::make('items')->label($itemsLabel)->reorderable()->columnSpanFull(),
-                TextInput::make('note')->label('سطر صغير (اختياري)')->maxLength(120)->columnSpanFull(),
-            ])->columns(2)->collapsible()->reorderable()->defaultItems(0)
-            ->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('إضافة مجموعة');
+        $type = fn (Get $get) => (string) $get('type');
+        // FIX-61: كل خانة في settings متعرّفة مرة واحدة بس. خانتين بنفس المسار واحدة منهم مستخبية
+        // ← Filament جوه الـ repeater كان بيمسح القيمة عند الحفظ ("اتحفظ" والعنوان يضيع)
+        $by = fn (array $map, mixed $else = null) => fn (Get $get) => $map[$get('type')] ?? $else;
 
         return [
-            // عام لأغلب الأنواع
-            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why'))->schema([
-                TextInput::make('settings.title')->label('العنوان')->maxLength(120),
-                TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250),
+            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'fitment', 'hero', 'banner', 'jobs', 'tip'))->schema([
+                TextInput::make('settings.title')
+                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'fitment', 'hero', 'banner'))
+                    ->label($by(['hero' => 'العنوان الكبير'], 'العنوان'))
+                    ->maxLength($by(['fitment' => 80, 'hero' => 150, 'banner' => 150], 120))
+                    ->placeholder($by(['fitment' => 'اختار لعربيتك']))
+                    ->required(fn (Get $get) => $type($get) === 'hero'),
+                TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250)
+                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why')),
+                TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية')->visible($is('hero')),
+                TextInput::make('settings.highlight')->label('كلمة ملوّنة في العنوان')->maxLength(60)->helperText('لازم تكون مكتوبة جوه العنوان')->visible($is('hero')),
+                Textarea::make('settings.sub')->label($by(['banner' => 'سطر'], 'الوصف'))->rows(2)->maxLength($by(['banner' => 250], 300))
+                    ->visible($is('hero', 'banner')),
+                TextInput::make('settings.text')->label('النص')->maxLength(200)->visible($is('tip'))
+                    ->helperText('حط الكلمة اللي عايزها مميّزة بين نجمتين: كل *5000* كم'),
+                IconPicker::make('settings.icon')->visible($is('banner')),
+                TextInput::make('settings.button_label')->visible($is('hero', 'categories', 'items', 'jobs', 'tip', 'banner'))
+                    ->label($by(['hero' => 'زرار تاني (اختياري)', 'tip' => 'كلام الزرار', 'banner' => 'كلام الزرار'], 'زرار "الكل" (اختياري)'))
+                    ->maxLength($by(['tip' => 50, 'banner' => 50], 40)),
+                TextInput::make('settings.button_url')->visible($is('hero', 'categories', 'items', 'jobs', 'tip', 'banner'))
+                    ->label($by(['tip' => 'الرابط', 'banner' => 'الرابط'], 'رابطه'))->maxLength(300)
+                    ->placeholder($by(['tip' => 'فاضي ← واتساب', 'banner' => 'فاضي ← واتساب'])),
             ]),
 
-            TextInput::make('settings.title')->label('العنوان')->maxLength(80)->placeholder('اختار لعربيتك')->visible($is('fitment')),
-
-            // H-1: الفيديوهات بمنصة
-            Grid::make(2)->visible($is('videos'))->schema([
+            // H-1: الفيديوهات بمنصة · العدد (الفيديوهات والأقسام والأصناف والشغل)
+            Grid::make(3)->visible($is('videos', 'categories', 'items', 'jobs'))->schema([
                 Select::make('settings.platform')->label('المنصة')->native(false)->default('all')->selectablePlaceholder(false)->withHelp('home.videos_platform')
-                    ->options(['all' => 'كل الفيديوهات'] + \Modules\System\Settings\VideoSettings::sources()),
-                TextInput::make('settings.limit')->label('أقصى عدد')->numeric()->minValue(1)->maxValue(24)->default(12),
+                    ->options(['all' => 'كل الفيديوهات'] + \Modules\System\Settings\VideoSettings::sources())->visible($is('videos')),
+                Select::make('settings.source')->label('الأصناف')->native(false)->visible($is('items'))
+                    ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم'])->default('latest')->live(),
+                Select::make('settings.category_id')->label('القسم')->options($cats)->native(false)
+                    ->visible(fn (Get $get) => $get('type') === 'items' && $get('settings.source') === 'category'),
+                TextInput::make('settings.limit')->label($by(['videos' => 'أقصى عدد'], 'العدد'))->numeric()->minValue(1)->maxValue(24)
+                    ->default($by(['videos' => 12], 8)),
             ]),
 
             // H-1: ليه الخضري
@@ -289,13 +306,7 @@ final class HomeGrid
                 ]),
 
             Grid::make(2)->visible($is('hero'))->schema([
-                TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية'),
-                TextInput::make('settings.title')->label('العنوان الكبير')->maxLength(150)->required(),
-                TextInput::make('settings.highlight')->label('كلمة ملوّنة في العنوان')->maxLength(60)->helperText('لازم تكون مكتوبة جوه العنوان'),
-                Textarea::make('settings.sub')->label('الوصف')->rows(2)->maxLength(300),
                 TagsInput::make('settings.trust')->label('شارات الثقة')->reorderable()->columnSpanFull(),
-                TextInput::make('settings.button_label')->label('زرار تاني (اختياري)')->maxLength(40),
-                TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
                 Toggle::make('settings.wheel')->label('العجلة المتحركة')->default(true)->inline(false),
                 Toggle::make('settings.whatsapp')->label('زرار واتساب')->default(true)->inline(false),
             ]),
@@ -306,30 +317,17 @@ final class HomeGrid
                 Toggle::make('settings.car_tab')->label('تاب "بالعربية" (لحد "اختار لعربيتك" ← واتساب)')->default(true)->inline(false)->columnSpanFull(),
             ]),
 
-            Grid::make(3)->visible($is('categories', 'items', 'jobs'))->schema([
-                Select::make('settings.source')->label('الأصناف')->native(false)->visible($is('items'))
-                    ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم'])->default('latest')->live(),
-                Select::make('settings.category_id')->label('القسم')->options($cats)->native(false)
-                    ->visible(fn (Get $get) => $get('type') === 'items' && $get('settings.source') === 'category'),
-                TextInput::make('settings.limit')->label('العدد')->numeric()->minValue(1)->maxValue(24)->default(8),
-                TextInput::make('settings.button_label')->label('زرار "الكل" (اختياري)')->maxLength(40),
-                TextInput::make('settings.button_url')->label('رابطه')->maxLength(300),
-            ]),
-
             Toggle::make('settings.auto')->withHelp('home.services_auto')->label('من صفحات الخدمات (أقسامها وخدماتها) — S-2')->default(true)->inline(false)->live()
                 ->visible($is('services'))->helperText('مقفولة = المجموعات اللي تحت (يدوي)'),
-            $groups('البنود')->visible(fn (Get $get) => $get('type') === 'services' && ! $get('settings.auto')),
-            $groups('الطرق (Enter بعد كل واحدة)')->visible($is('payments')),
-
-            Grid::make(2)->visible($is('tip', 'banner'))->schema([
-                TextInput::make('settings.text')->label('النص')->maxLength(200)->visible($is('tip'))
-                    ->helperText('حط الكلمة اللي عايزها مميّزة بين نجمتين: كل *5000* كم'),
-                TextInput::make('settings.title')->label('العنوان')->maxLength(150)->visible($is('banner')),
-                Textarea::make('settings.sub')->label('سطر')->rows(2)->maxLength(250)->visible($is('banner')),
-                IconPicker::make('settings.icon')->visible($is('banner')),
-                TextInput::make('settings.button_label')->label('كلام الزرار')->maxLength(50),
-                TextInput::make('settings.button_url')->label('الرابط')->maxLength(300)->placeholder('فاضي ← واتساب'),
-            ]),
+            Repeater::make('settings.groups')->label('المجموعات')
+                ->visible(fn (Get $get) => $get('type') === 'payments' || ($get('type') === 'services' && ! $get('settings.auto')))
+                ->schema([
+                    TextInput::make('title')->label('العنوان')->required()->maxLength(80),
+                    TextInput::make('url')->label('رابط (اختياري)')->maxLength(300),
+                    TagsInput::make('items')->label('البنود (Enter بعد كل واحدة)')->reorderable()->columnSpanFull(),
+                    TextInput::make('note')->label('سطر صغير (اختياري)')->maxLength(120)->columnSpanFull(),
+                ])->columns(2)->collapsible()->reorderable()->defaultItems(0)
+                ->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('إضافة مجموعة'),
 
             Grid::make(2)->visible($is('contact'))->schema([
                 Toggle::make('settings.hours')->label('المواعيد')->default(true)->inline(false),

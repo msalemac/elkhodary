@@ -11,6 +11,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -75,9 +76,10 @@ class CategoryResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        // FIX-62: العمود الأساسي (البيانات + السيو) في Group واحد ← الكارت الجانبي يبدأ من فوق جنبه مش تحت
         return $schema->columns(3)->components([
+            Group::make()->columnSpan(2)->schema([
             Section::make()
-                ->columnSpan(2)
                 ->columns(2)
                 ->schema([
                     TextInput::make('name')->label('اسم القسم')->required()->maxLength(100)
@@ -102,7 +104,7 @@ class CategoryResource extends Resource
                     Textarea::make('description')->label('وصف القسم')->rows(3)->maxLength(1000)->columnSpanFull()
                         ->helperText('بيظهر فوق المنتجات في صفحة القسم، وبيفيد في جوجل'),
                 ]),
-            Section::make('السيو (جوجل)')->columnSpan(2)->columns(2)->collapsible()->collapsed()
+            Section::make('السيو (جوجل)')->columns(2)->collapsible()->collapsed()
                 ->description('اختياري — لو فاضي بيتكتب أوتوماتيك من اسم القسم ووصفه.')
                 ->schema([
                     TextInput::make('meta_title')->label('العنوان في جوجل')->maxLength(70)->withHelp('catalog.category.seo')
@@ -113,6 +115,7 @@ class CategoryResource extends Resource
                         ->toolbarButtons(['bold', 'italic', 'link', 'h2', 'h3', 'bulletList'])
                         ->helperText('فقرة أو اتنين عن القسم (المقاسات، الماركات، الضمان) — بتساعد في الظهور في جوجل'),
                 ]),
+            ]),
             Section::make()
                 ->columnSpan(1)
                 ->schema([

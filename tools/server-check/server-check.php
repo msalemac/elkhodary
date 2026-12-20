@@ -26,7 +26,7 @@ define('SC_EXPIRE_HOURS', 24);          // بيقفل بعد كام ساعة م�
 define('SC_PROJECT', 'Elkhodary — Laravel 13 + Filament 5');
 define('SC_PHP_MIN', '8.3.0');          // أقل إصدار يشتغل (Laravel 13)
 define('SC_PHP_REC', '8.4.0');          // الإصدار المعتمد للمشروع
-define('SC_VERSION', '1.0.6');
+define('SC_VERSION', '1.0.7');
 // ============================================================================
 
 error_reporting(E_ALL);
@@ -289,7 +289,7 @@ function sc_checks_php($ctx)
         'intl' => 'Filament والتواريخ والأرقام العربي', 'gd' => 'الصور والعلامة المائية', 'bcmath' => 'الحسابات والإشعارات',
         'exif' => 'اتجاه صور الموبايل', 'iconv' => '', 'json' => '', 'sodium' => 'التشفير ومفاتيح الدخول',
     );
-    if ($ctx === 'cli') $req = array('mbstring' => '', 'openssl' => '', 'pdo_mysql' => '', 'zip' => 'Composer', 'intl' => '', 'curl' => 'Composer', 'phar' => 'Composer', 'tokenizer' => '', 'xml' => '');
+    if ($ctx === 'cli') $req = array('mbstring' => '', 'openssl' => '', 'pdo_mysql' => '', 'zip' => 'Composer', 'intl' => '', 'curl' => 'Composer', 'phar' => 'Composer و site:export/import', 'zlib' => 'site:export/import (الضغط)', 'tokenizer' => '', 'xml' => '');
     $missing = array();
     foreach ($req as $ext => $why) if (!extension_loaded($ext)) $missing[$ext] = $why;
     if ($missing) {

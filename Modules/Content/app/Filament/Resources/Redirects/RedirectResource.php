@@ -81,7 +81,7 @@ class RedirectResource extends Resource
                         $fail('الرابط الجديد هو نفس القديم.');
                     }
                 }),
-            Select::make('status_code')->label('النوع')->native(false)->required()->default(301)
+            Select::make('status_code')->label('النوع')->withHelp('seo.redirect_type')->native(false)->required()->default(301)
                 ->options([301 => '301 — دايم (الأفضل للسيو)', 302 => '302 — مؤقت']),
             Toggle::make('is_active')->label('شغال')->default(true)->inline(false),
         ]);

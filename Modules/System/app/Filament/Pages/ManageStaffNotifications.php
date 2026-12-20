@@ -106,7 +106,7 @@ class ManageStaffNotifications extends SettingsPage
                 Section::make()->compact()->schema([
                     CheckboxList::make("{$p}.roles")->label('الأدوار')->options($roles)->visible(fn (Get $get) => $get("{$p}.who") === 'roles')->required(fn (Get $get) => $get("{$p}.who") === 'roles'),
                     Select::make("{$p}.users")->label('الأشخاص')->multiple()->options($users)->searchable()->visible(fn (Get $get) => $get("{$p}.who") === 'users')->required(fn (Get $get) => $get("{$p}.who") === 'users'),
-                    Toggle::make("{$p}.bell")->label('🔔 الجرس في اللوحة')->inline(false)->visible(fn (Get $get) => $get("{$p}.who") !== 'off'),
+                    Toggle::make("{$p}.bell")->label('🔔 الجرس في اللوحة')->withHelp('system.staff_notifications.channels')->inline(false)->visible(fn (Get $get) => $get("{$p}.who") !== 'off'),
                     Toggle::make("{$p}.mail")->label('✉️ إيميل كمان')->inline(false)->visible(fn (Get $get) => $get("{$p}.who") !== 'off')
                         ->helperText('بيتبعت على إيميل كل مستلم — لازم إعدادات الإيميل تكون شغالة (الإعدادات ← الإيميل).'),
                 ]),

@@ -76,10 +76,10 @@ class OfferResource extends Resource
         return $schema->columns(['default' => 1, 'md' => 2])->components([
             Section::make('العرض')->columns(['default' => 1, 'md' => 2])->columnSpanFull()->schema([
                 TextInput::make('title')->label('اسم العرض')->required()->maxLength(150)->placeholder('عرض الشتا على الجنوط')->withHelp('catalog.offer'),
-                Radio::make('type')->label('نوع الخصم')->options(['percent' => 'نسبة %', 'amount' => 'مبلغ بالجنيه'])->default('percent')->inline()->required()->live(),
+                Radio::make('type')->label('نوع الخصم')->options(['percent' => 'نسبة %', 'amount' => 'مبلغ بالجنيه'])->default('percent')->inline()->required()->live()->withHelp('catalog.offer.value'),
                 TextInput::make('value')->label(fn (Get $get) => $get('type') === 'amount' ? 'المبلغ (ج)' : 'النسبة (%)')->numeric()->required()
                     ->minValue(0.01)->maxValue(fn (Get $get) => $get('type') === 'amount' ? 1000000 : 90),
-                TextInput::make('badge_label')->label('كلام الشارة على الصنف')->maxLength(40)->placeholder('فاضي = "خصم 10%"'),
+                TextInput::make('badge_label')->label('كلام الشارة على الصنف')->maxLength(40)->placeholder('فاضي = "خصم 10%"')->withHelp('catalog.offer.badge'),
                 ColorPicker::make('badge_color')->label('لون الشارة')->default('#E31E24'),
                 Textarea::make('description')->label('وصف قصير (بيظهر في صفحة العروض)')->rows(2)->maxLength(500)->columnSpanFull(),
             ]),
@@ -96,10 +96,10 @@ class OfferResource extends Resource
                     ->getOptionLabelsUsing(fn (array $values) => Item::query()->whereIn('id', $values)->get()->mapWithKeys(fn ($i) => [$i->id => "{$i->code} — {$i->title}"])),
             ]),
             Section::make('المدة والظهور')->columns(['default' => 1, 'md' => 2])->columnSpanFull()->schema([
-                DateTimePicker::make('starts_at')->label('يبدأ')->native(false)->seconds(false)->helperText('فاضي = من دلوقتي'),
+                DateTimePicker::make('starts_at')->label('يبدأ')->native(false)->seconds(false)->helperText('فاضي = من دلوقتي')->withHelp('catalog.offer.dates'),
                 DateTimePicker::make('ends_at')->label('يخلص')->native(false)->seconds(false)->after('starts_at')->helperText('فاضي = لحد ما تقفله'),
                 Toggle::make('is_active')->label('مفعّل')->default(true)->inline(false),
-                Toggle::make('show_on_page')->label('يظهر في صفحة /offers')->default(true)->inline(false),
+                Toggle::make('show_on_page')->label('يظهر في صفحة /offers')->default(true)->inline(false)->withHelp('catalog.offer.show_on_page'),
                 FileUpload::make('image')->label('صورة العرض (اختياري)')->image()->disk('public')->directory('offers')->visibility('public')
                     ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048)->columnSpanFull(),
             ]),

@@ -55,7 +55,7 @@ class ManageSecurity extends SettingsPage
             Section::make('التحقق بخطوتين (2FA)')->columns(['default' => 1, 'md' => 2])->schema([
                 Toggle::make('mfa_enabled')->label('الميزة شغالة')->inline(false)->live()->withHelp('system.security.mfa')
                     ->helperText('شغالة = كل واحد يقدر يفعّلها من "حسابي". مقفولة = محدش بيتسأل على كود حتى اللي مفعّلها.'),
-                CheckboxList::make('mfa_required_roles')->label('إجباري على الأدوار دي')->visible(fn (Get $get) => $get('mfa_enabled'))
+                CheckboxList::make('mfa_required_roles')->label('إجباري على الأدوار دي')->withHelp('system.security.mfa_roles')->visible(fn (Get $get) => $get('mfa_enabled'))
                     ->options(fn () => Role::query()->pluck('name', 'name')->mapWithKeys(fn ($n) => [$n => Roles::label($n)])->all())
                     ->helperText('اللي دوره متعلّم ومش مفعّلها: أول ما يدخل بيروح على صفحة التفعيل ومش بيكمل من غيرها.'),
                 Placeholder::make('how')->label('إزاي؟')->columnSpanFull()->content('1) شغّل الميزة واحفظ. 2) من "حسابي" ← التحقق بخطوتين ← فعّل: امسح الـ QR بتطبيق Google Authenticator أو Microsoft Authenticator واكتب الكود. 3) احفظ الأكواد الاحتياطية في مكان آمن. الموبايل ضاع؟ المطوّر: المستخدمين ← "إلغاء 2FA"، أو من الترمينال: site:admin.'),

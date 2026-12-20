@@ -85,7 +85,7 @@ class NotFoundLogResource extends Resource
                     ->visible(fn (NotFoundLog $r) => $r->status !== 'redirected')
                     ->schema([
                         TextInput::make('to_url')->label('يروح على')->required()->maxLength(500)->placeholder('/rims أو https://…')->withHelp('seo.404'),
-                        Select::make('status_code')->label('النوع')->options([301 => '301 دايم (الأحسن لجوجل)', 302 => '302 مؤقت'])->default(301)->required()->native(false),
+                        Select::make('status_code')->label('النوع')->withHelp('seo.redirect_type')->options([301 => '301 دايم (الأحسن لجوجل)', 302 => '302 مؤقت'])->default(301)->required()->native(false),
                     ])
                     ->action(function (NotFoundLog $r, array $data) {
                         Redirect::updateOrCreate(['from_path' => Redirect::normalizePath($r->path)], ['to_url' => trim($data['to_url']), 'status_code' => (int) $data['status_code'], 'is_active' => true]);

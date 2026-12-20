@@ -63,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                \Modules\System\Http\Middleware\RedirectToSetup::class,   // W-2: موقع جديد ← المعالج
             ]);
             
         // الموديولات المفعّلة بس: Filament يلاقي شاشاتها (لو موديول اتقفل، شاشاته بتختفي)

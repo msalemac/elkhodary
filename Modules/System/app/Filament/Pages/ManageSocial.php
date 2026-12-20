@@ -62,8 +62,9 @@ class ManageSocial extends SettingsPage
                             TextInput::make('label')->label('الاسم الظاهر (اختياري)')
                                 ->placeholder('لو فاضي بيظهر اسم المنصة')
                                 ->maxLength(50),
-                            TextInput::make('url')->label('الرابط')
-                                ->url()->required()->maxLength(500)
+                            TextInput::make('url')->label('الرابط')   // W-2: "#" مسموح (نسخة العرض بتحطه لحد ما الرابط الحقيقي ييجي)
+                                ->required()->maxLength(500)->regex('~^(#|https?://\S+)$~')
+                                ->validationMessages(['regex' => 'اكتب الرابط كامل (https://…) أو # لو لسه مفيش'])
                                 ->placeholder('https://...'),
                             Toggle::make('visible')->label('يظهر في الموقع')->default(true)->inline(false),
                         ])

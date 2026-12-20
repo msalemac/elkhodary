@@ -25,6 +25,11 @@ class SiteGenerator
 {
     public const BACKUP_DIR = 'storage/app/generate-backups';
 
+    /** إعدادات لسه ما اتحفظتش (المعالج بيعرض الخطة قبل الحفظ): ['fleet.enabled' => true, …] + الأقسام الظاهرة */
+    private static array $override = [];
+
+    private static ?array $visible = null;
+
     /** [slug => [العنوان، الأيقونة، المحتوى]] — نفس صفحات ContentSeeder (مسودة لحد ما تتراجع) */
     private const PAGES = [
         'من-نحن' => ['من نحن', 'info', '<h2>الخضري بتاع الزوايا</h2><p>اكتب هنا نبذة عن المركز.</p>'],
@@ -44,7 +49,21 @@ class SiteGenerator
 
     private static function on(string $group, string $name = 'enabled'): bool
     {
-        return (bool) self::setting($group, $name, false);
+        return (bool) (self::$override["{$group}.{$name}"] ?? self::setting($group, $name, false));
+    }
+
+    private static function prepare(array $opt): array
+    {
+        self::$override = $opt['settings'] ?? [];
+        self::$visible = isset($opt['categories']['visible']) ? array_map('intval', $opt['categories']['visible']) : null;
+
+        return $opt + ['rebuild_menus' => false, 'pages' => true, 'home' => true, 'categories' => [], 'brands' => []];
+    }
+
+    private static function visibleRoots()
+    {
+        return Category::query()->whereNull('parent_id')
+            ->when(self::$visible !== null, fn ($q) => $q->whereIn('id', self::$visible), fn ($q) => $q->where('is_visible', true));
     }
 
     /** القايمة: [[الاسم، الأيقونة، رابط أو page:slug]] */
@@ -54,7 +73,7 @@ class SiteGenerator
         if (self::on('fitment', 'finder_enabled')) {
             $items[] = ['اختار لعربيتك', null, '/fitment'];
         }
-        foreach (Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->limit(3)->get() as $c) {
+        foreach (self::visibleRoots()->orderBy('sort_order')->limit(3)->get() as $c) {
             $items[] = [$c->name, null, '/' . $c->slug];
         }
         $items[] = ['الخدمات', null, '/services'];
@@ -88,7 +107,7 @@ class SiteGenerator
     /** اللي هيتعمل (للعرض قبل التنفيذ): [['do'|'skip', النص]] */
     public static function plan(array $opt = []): array
     {
-        $opt += ['rebuild_menus' => false, 'pages' => true, 'home' => true, 'categories' => [], 'brands' => []];
+        $opt = self::prepare($opt);
         $out = [];
         if (! Category::query()->exists()) {
             $out[] = ['do', 'الكتالوج الأساسي: كاوتش · جنوط · إكسسوارات بالأقسام الفرعية والخصائص والحالات'];
@@ -125,8 +144,8 @@ class SiteGenerator
     /** التنفيذ: ['backup' => path, 'layout' => HomeLayout|null, 'log' => plan] */
     public static function run(array $opt = []): array
     {
-        $opt += ['rebuild_menus' => false, 'pages' => true, 'home' => true, 'categories' => [], 'brands' => []];
         $log = self::plan($opt);
+        $opt = self::prepare($opt);
         $created = ['pages' => [], 'categories' => [], 'brands' => [], 'layouts' => []];
         $backup = self::backup();
 
@@ -244,7 +263,7 @@ class SiteGenerator
     {
         $def = collect(HomeGrid::defaultRows())->keyBy(fn ($r) => $r[2][0]['type']);
         $box = fn (string $type, array $settings = []) => ['type' => $type, 'settings' => array_merge($def[$type][2][0]['settings'] ?? [], $settings)];
-        $root = Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->value('slug');
+        $root = self::visibleRoots()->orderBy('sort_order')->value('slug');
 
         return array_values(array_filter([
             ['default', $box('hero', ['button_url' => $root ? '/' . $root : '/contact'])],

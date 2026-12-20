@@ -53,7 +53,8 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\PreLaunchCommand::class,   // PRE-1
                 \Modules\System\Console\ApplyLookCommand::class,   // LOOK-1
                 \Modules\System\Console\GenerateSiteCommand::class,   // W-1
-                \Modules\System\Console\CreateAdminCommand::class]);   // W-3
+                \Modules\System\Console\CreateAdminCommand::class,   // W-3
+                \Modules\System\Console\ExportSiteCommand::class]);   // T-1
         }
 
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات

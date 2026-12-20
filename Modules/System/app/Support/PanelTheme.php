@@ -148,7 +148,18 @@ final class PanelTheme
 .fi-section,.fi-ta-ctn,.fi-wi-stats-overview-stat,.fi-modal-window,.fi-dropdown-panel{border-radius:var(--elk-rl)}
 .fi-section,.fi-ta-ctn,.fi-wi-stats-overview-stat{box-shadow:{$cardShadow}}
 .fi-btn,.fi-input-wrp{border-radius:var(--elk-r)}
+@media (min-width:64rem){
+html{overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.fi-layout{flex:1;min-height:0}
+.fi-main-ctn{height:100%;overflow-y:scroll;direction:ltr}
+.fi-main-ctn>*{direction:rtl}
+.fi-sidebar-nav{overflow-y:scroll;direction:ltr}
+.fi-sidebar-nav>*{direction:rtl}
+}
 CSS;
+        // FIX-65: على الكمبيوتر الصفحة بتتحرك جوه مكانها مش بشريط المتصفح. الشريطين ثابتين ودايمًا ظاهرين:
+        // أقصى اليمين = القائمة (direction:ltr يحطّ الشريط يمين) · وجنبه = الصفحة. الموبايل والتابلت زي ما هم.
 
         return '<style id="elk-panel-theme">' . $css . '</style>';
     }

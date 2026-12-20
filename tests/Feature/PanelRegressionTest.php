@@ -33,6 +33,8 @@ class PanelRegressionTest extends TestCase
             $this->fail("قاعدة الاختبار لازم اسمها يخلص بـ _test — الحالية: {$db}");
         }
         parent::setUp();
+        // StockIndex بيحفظ الأصناف في static لحد آخر العملية ← كل اختبار يبدأ من غيره
+        (new \ReflectionProperty(\Modules\Catalog\Support\Fitment\StockIndex::class, 'cache'))->setValue(null, null);
         if (config('database.default') === 'sqlite') {
             $this->markTestSkipped('الاختبارات دي محتاجة MySQL (زي السيرفر) — DB_CONNECTION=mysql');
         }
@@ -86,7 +88,7 @@ class PanelRegressionTest extends TestCase
     public function test_fitment_advisor_with_car_selected(): void
     {
         Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
-        Artisan::call('demo:seed');
+        $this->seed(\Modules\Catalog\Database\Seeders\DemoSeeder::class);   // الأصناف بس (من غير مبيعات عشوائية)
         $make = CarMake::where('name', 'Hyundai')->firstOrFail();
 
         Livewire::test(FitmentAdvisor::class)
@@ -96,6 +98,18 @@ class PanelRegressionTest extends TestCase
             ->set('data.rim', '17')->assertOk()
             ->assertSee('دبلة')   // جنط محتاج دبلة سنتر (الحالة اللي كانت بتوقع الصفحة)
             ->set('data.mode', 'size')->set('data.size', '205/55R16')->assertOk();
+    }
+
+    /** FIX-66: إعلان شغّال كان بيوقع كل الصفحات (الموديل في الكاش رجع __PHP_Incomplete_Class) */
+    public function test_active_ad_slot_survives_cache(): void
+    {
+        config(['cache.default' => 'file']);   // array مابيعملش serialize ← ما كانش هيبيّن المشكلة
+        \Illuminate\Support\Facades\Cache::flush();
+        $slot = \Modules\Services\Models\AdSlot::firstOrCreate(['key' => 'header'], ['label' => 'تحت الهيدر']);
+        $slot->forceFill(['is_active' => true, 'image' => 'ads/x.svg', 'starts_at' => null, 'ends_at' => null])->save();
+
+        $this->assertSame('ads/x.svg', \Modules\Services\Models\AdSlot::live('header')?->image);   // من الداتابيز
+        $this->assertSame('ads/x.svg', \Modules\Services\Models\AdSlot::live('header')?->image);   // من الكاش
     }
 
     /** FIX-64: صفحة شركات الأساطيل كانت بتطلع 500 */

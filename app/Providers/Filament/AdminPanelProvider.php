@@ -32,6 +32,11 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            // LOOK-1: نفس اسم ولوجو الموقع (الإعدادات ← الهوية) — لو مفيش لوجو يفضل الاسم مكتوب
+            ->brandName(fn () => rescue(fn () => app(\Modules\System\Settings\GeneralSettings::class)->site_name, null, false) ?: config('app.name'))
+            ->brandLogo(fn () => rescue(fn () => ($l = app(\Modules\System\Settings\GeneralSettings::class)->logo_light) ? \Illuminate\Support\Facades\Storage::disk('public')->url($l) : null, null, false))
+            ->darkModeBrandLogo(fn () => rescue(fn () => ($l = app(\Modules\System\Settings\GeneralSettings::class)->logo_dark) ? \Illuminate\Support\Facades\Storage::disk('public')->url($l) : null, null, false))
+            ->brandLogoHeight('2.5rem')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

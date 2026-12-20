@@ -34,7 +34,7 @@
                 @endif
                 <form class="box tradein" method="post" action="{{ route('trade-in.store') }}" enctype="multipart/form-data">
                     @csrf
-                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;clip-path:inset(50%)" aria-hidden="true">
                     <fieldset class="ti-kinds"><legend>{{ t('tradein.kind', 'عندك إيه؟') }}</legend>
                         @foreach (\Modules\TradeIn\Models\TradeIn::KINDS as $k => $label)
                             <label class="svc-opt"><input type="radio" name="kind" value="{{ $k }}" @checked(old('kind', 'set') === $k) required> {{ $label }}</label>

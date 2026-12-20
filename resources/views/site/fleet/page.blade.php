@@ -35,7 +35,7 @@
                 @endif
                 <form class="box fl-form" method="post" action="{{ route('fleet.store') }}">
                     @csrf
-                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;clip-path:inset(50%)" aria-hidden="true">
                     <h2 class="svc-h" style="margin:0">{{ t('fleet.form', 'اطلب عرض أسعار') }}</h2>
                     <div class="fl-grid">
                         <label>{{ t('fleet.company', 'اسم الشركة') }} *<input name="company" value="{{ old('company') }}" required maxlength="150"></label>

@@ -51,7 +51,7 @@
                 @endif
                 <form class="box bk" method="post" action="{{ route('booking.store') }}">
                     @csrf
-                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;clip-path:inset(50%)" aria-hidden="true">
 
                     <fieldset>
                         <legend>① {{ t('booking.services', 'عايز تعمل إيه؟') }} <x-store.help key="site.booking.services" /></legend>

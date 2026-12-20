@@ -77,6 +77,21 @@ class ManageFitment extends SettingsPage
                     Toggle::make('index_model_pages')->label('صفحات الموديلات تتأرشف في جوجل')->inline(false),
                 ]),
 
+            // FIX-69: صندوق "اختار لعربيتك" في أماكن تانية + شكله
+            Section::make('صندوق "اختار لعربيتك": أماكن الظهور والشكل')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
+                ->description('الرئيسية (بوكس "اختار لعربيتك" في الرئيسية) و/fitment عندهم الصندوق أصلًا. هنا بتضيفه لأماكن تانية.')
+                ->schema([
+                    \Filament\Forms\Components\CheckboxList::make('widget_places')->label('يظهر في')->columnSpanFull()->columns(['default' => 1, 'sm' => 2])
+                        ->options(\Modules\Catalog\Support\Fitment\Widget::PLACES)->withHelp('fit.widget'),
+                    \Filament\Forms\Components\TagsInput::make('widget_include')->label('صفحات زيادة يظهر فوقها')->placeholder('/fleet  أو  /services/*')
+                        ->helperText('اكتب مسار الصفحة بعد الدومين واضغط Enter. * = أي حاجة بعدها.'),
+                    \Filament\Forms\Components\TagsInput::make('widget_exclude')->label('صفحات ممنوع يظهر فيها')->placeholder('/contact')
+                        ->helperText('بتغلب على اللي فوق — حتى الزرار العائم ما يظهرش فيها.'),
+                    \Filament\Forms\Components\Select::make('widget_icon')->label('حجم الأيقونات')->native(false)->selectablePlaceholder(false)->required()
+                        ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير']),
+                    Toggle::make('widget_new_tab')->label('النتيجة تفتح في تاب جديد')->inline(false)->helperText('مقفولة = نفس الصفحة'),
+                ]),
+
             Section::make('بيانات العربيات (STEP 23)')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
                 ->description('الجدول نفسه: اختار لعربيتك ← بيانات العربيات · التحديث: زرار 🔄 هناك أو php artisan fitment:import-ankusi')
                 ->schema([

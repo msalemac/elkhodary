@@ -5,10 +5,15 @@
 --}}
 @php
     $tabs = $tabs ?? ['car', 'tire', 'rim'];
+    // FIX-69: حجم الأيقونات + تاب جديد (اللوحة ← اختار لعربيتك والمقاسات ← أماكن الظهور والشكل)
+    $fw = \Modules\Catalog\Support\Fitment\Widget::settings();
+    $fwIcon = \Modules\Catalog\Support\Fitment\Widget::ICON[$fw?->widget_icon ?? 'md'] ?? 24;
+    $fwNew = (bool) ($fw?->widget_new_tab ?? false);
     $pcds = rescue(fn () => \Illuminate\Support\Facades\DB::table('attribute_options')->join('attributes', 'attributes.id', '=', 'attribute_options.attribute_id')
         ->where('attributes.key', 'pcd')->orderBy('attribute_options.sort_order')->pluck('attribute_options.value')->all(), [], false);
 @endphp
-<div class="fitbox" data-fit-box data-api="{{ url('fitment/api') }}" data-result="{{ url('fitment') }}">
+<div class="fitbox" data-fit-box data-api="{{ url('fitment/api') }}" data-result="{{ url('fitment') }}" @if ($fwNew) data-newtab="1" @endif style="--fw-ic:{{ $fwIcon }}px">
+    <span class="fitbox-wheel" aria-hidden="true"><x-site-icon name="tire" weight="duotone" /></span>
     <div class="fitbox-head">
         <h2><x-site-icon name="steering-wheel" weight="fill" /> {{ $title ?? t('fit.box.title', 'اختار لعربيتك') }} <x-store.help key="fit.box" /></h2>
         <ol class="fit-steps mini">
@@ -18,10 +23,11 @@
         </ol>
     </div>
     <div data-tabs>
-        <div class="stabs" role="tablist">
-            @if (in_array('car', $tabs, true))<button type="button" role="tab" data-tab="car">{{ t('fit.box.by_car', 'بالعربية') }}</button>@endif
-            @if (in_array('tire', $tabs, true))<button type="button" role="tab" data-tab="tire">{{ t('fit.box.by_tire', 'بمقاس الكاوتش') }}</button>@endif
-            @if (in_array('rim', $tabs, true))<button type="button" role="tab" data-tab="rim">{{ t('fit.box.by_rim', 'بمقاس الجنط') }}</button>@endif
+        <div class="stabs fit-tabs2" role="tablist">
+            <span class="stabs-ink" aria-hidden="true"></span>
+            @if (in_array('car', $tabs, true))<button type="button" role="tab" data-tab="car" class="ft-car"><x-site-icon name="car-profile" weight="fill" />{{ t('fit.box.by_car', 'بالعربية') }}</button>@endif
+            @if (in_array('tire', $tabs, true))<button type="button" role="tab" data-tab="tire" class="ft-tire"><x-site-icon name="tire" weight="fill" />{{ t('fit.box.by_tire', 'بمقاس الكاوتش') }}</button>@endif
+            @if (in_array('rim', $tabs, true))<button type="button" role="tab" data-tab="rim" class="ft-rim"><x-site-icon name="circle-dashed" weight="bold" />{{ t('fit.box.by_rim', 'بمقاس الجنط') }}</button>@endif
         </div>
 
         @if (in_array('car', $tabs, true))
@@ -45,7 +51,7 @@
         @endif
 
         @if (in_array('tire', $tabs, true))
-            <form class="sform" data-panel="tire" method="get" action="{{ route('fitment') }}" hidden>
+            <form class="sform" data-panel="tire" method="get" action="{{ route('fitment') }}" @if ($fwNew) target="_blank" @endif hidden>
                 <label style="grid-column:span 3">{{ t('fit.box.tire_size', 'مقاس الكاوتش') }} <x-store.help key="fit.size" />
                     <input name="size" required class="ltr" placeholder="205/55 R16" maxlength="20" value="{{ request('size') }}"></label>
                 <span></span>
@@ -54,7 +60,7 @@
         @endif
 
         @if (in_array('rim', $tabs, true))
-            <form class="sform" data-panel="rim" method="get" action="{{ route('fitment') }}" hidden>
+            <form class="sform" data-panel="rim" method="get" action="{{ route('fitment') }}" @if ($fwNew) target="_blank" @endif hidden>
                 <label>{{ t('fit.box.rim_d', 'قطر الجنط') }}<select name="rd" required>@foreach (range(13, 22) as $d)<option value="{{ $d }}" @selected((int) request('rd', 16) === $d)>{{ $d }}"</option>@endforeach</select></label>
                 <label>PCD <x-store.help key="attr.pcd" /><select name="pcd"><option value="">{{ t('store.search.any', 'أي') }}</option>@foreach ($pcds as $p)<option @selected(request('pcd') === $p)>{{ $p }}</option>@endforeach</select></label>
                 <span></span><span></span>

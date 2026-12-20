@@ -310,7 +310,8 @@
             const carId = !trimWrap.hidden ? tr.value : single;
             if (check) { runCheck(carId); return; }
             const q = !trimWrap.hidden && tr.value ? (tr.value === 'unsure' ? '?unsure=1' : `?car=${encodeURIComponent(tr.value)}`) : '';
-            location.href = `${base}/${encodeURIComponent(mk.value)}/${encodeURIComponent(md.value)}/${encodeURIComponent(yr.value)}${q}`;
+            const url = `${base}/${encodeURIComponent(mk.value)}/${encodeURIComponent(md.value)}/${encodeURIComponent(yr.value)}${q}`;
+            if (holder?.dataset.newtab) window.open(url, '_blank', 'noopener'); else location.href = url;   // FIX-69
         });
     });
 
@@ -418,4 +419,43 @@
         });
     }
     if (location.hash.startsWith('#q')) { const d = document.querySelector(location.hash + '[data-faq-item]'); if (d) d.open = true; }
+})();
+
+// ── FIX-69: صندوق "اختار لعربيتك" — مؤشر التابات · ظهور عند السكرول · النافذة · تاب جديد
+(() => {
+    const colors = { car: '#E31E24', tire: '#2563EB', rim: '#D97706' };
+    document.querySelectorAll('.fit-tabs2').forEach((bar) => {
+        const ink = bar.querySelector('.stabs-ink');
+        const move = () => {
+            const on = bar.querySelector('[aria-selected=true]');
+            if (!on || !ink) return;
+            const b = bar.getBoundingClientRect(), r = on.getBoundingClientRect();
+            const start = getComputedStyle(bar).direction === 'rtl' ? b.right - r.right : r.left - b.left;
+            ink.style.width = r.width + 'px';
+            ink.style.transform = `translateX(${getComputedStyle(bar).direction === 'rtl' ? -start : start}px)`;
+            ink.style.setProperty('--ink-c', colors[on.dataset.tab] || '');
+        };
+        bar.querySelectorAll('[data-tab]').forEach((t) => t.addEventListener('click', () => requestAnimationFrame(move)));
+        new ResizeObserver(move).observe(bar);
+        requestAnimationFrame(move);
+    });
+
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('fw-show'); e.target.classList.remove('fw-hide'); io.unobserve(e.target); }
+        }), { threshold: 0.15 });
+        document.querySelectorAll('.fitbox').forEach((b) => {
+            if (b.getBoundingClientRect().top > innerHeight) { b.classList.add('fw-hide'); io.observe(b); }
+        });
+    }
+
+    const dlg = document.querySelector('[data-fw-dialog]');
+    if (dlg) {
+        document.querySelector('[data-fw-open]')?.addEventListener('click', () => {
+            dlg.showModal();
+            dlg.querySelectorAll('.fit-tabs2 [aria-selected=true]').forEach((t) => t.click());   // يحسب المؤشر بعد ما النافذة تبان
+        });
+        dlg.querySelector('[data-fw-close]')?.addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    }
 })();

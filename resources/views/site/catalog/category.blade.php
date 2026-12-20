@@ -15,6 +15,7 @@
 @endif
 @include('site.partials.breadcrumb-schema', ['crumbs' => $crumbs, 'current' => $url])
 
+@section('fw_place', 'categories')   {{-- FIX-69: صندوق اختار لعربيتك (لو مفعّل للمكان ده) --}}
 @section('content')
     <section class="band">
         <div class="wrap">

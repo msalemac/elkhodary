@@ -74,6 +74,22 @@ class FitmentSettings extends Settings
     /** صفحات الموديلات /fitment/{make}/{model}/{year} تتأرشف في جوجل */
     public bool $index_model_pages;
 
+    // FIX-69: صندوق "اختار لعربيتك" في صفحات تانية
+    /** categories | item | search | services | float — (الرئيسية و/fitment ليهم الصندوق أصلًا) */
+    public array $widget_places = [];
+
+    /** مسارات زيادة يظهر فوقها: /about · /fleet · /services/* */
+    public array $widget_include = [];
+
+    /** مسارات ممنوع يظهر فيها خالص (حتى الزرار العائم) */
+    public array $widget_exclude = [];
+
+    /** sm | md | lg — أيقونات العنوان والتابات */
+    public string $widget_icon = 'md';
+
+    /** النتيجة تفتح في تاب جديد */
+    public bool $widget_new_tab = false;
+
     public static function group(): string
     {
         return 'fitment';

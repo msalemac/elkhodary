@@ -77,11 +77,13 @@
     @include('site.partials.ad', ['slot' => 'header'])   {{-- H-2 --}}
 
     <main id="main" class="flex-1">
+        @include('site.fitment.widget', ['mode' => 'top', 'place' => trim($__env->yieldContent('fw_place'))])   {{-- FIX-69 --}}
         @yield('content')
     </main>
 
     @include('site.partials.ad', ['slot' => 'footer'])   {{-- H-2 --}}
     @include('site.partials.footer')
+    @include('site.fitment.widget', ['mode' => 'float'])   {{-- FIX-69 --}}
 
     @if ($site['contact']['whatsapp_float'])
         <a class="fab" href="{{ \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')) }}"

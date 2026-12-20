@@ -71,9 +71,9 @@ h1.pt{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.2}
 @media(max-width:760px){.sform{grid-template-columns:1fr 1fr}.sform .btn{grid-column:1/-1}}
 
 /* categories tiles */
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cats{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .cat{display:grid;gap:6px;padding:20px;border-radius:var(--rl);background:var(--soft);text-decoration:none;border:1px solid var(--line)}
-.cat:hover{border-color:var(--red)}.cat .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--red)}.cat .ic svg{width:30px;height:30px}
+.cat:hover{border-color:var(--red)}.cat .ic{width:calc(var(--ci,30px) + 22px);height:calc(var(--ci,30px) + 22px);border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--red)}.cat .ic svg{width:var(--ci,30px);height:var(--ci,30px)}
 .cat h3{font-size:20px;font-weight:900}.cat small{color:var(--mute);font-size:14px}
 @media(max-width:860px){.cats{grid-template-columns:1fr 1fr}}
 

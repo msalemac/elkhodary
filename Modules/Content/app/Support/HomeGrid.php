@@ -192,10 +192,20 @@ final class HomeGrid
         if (! $cat) {
             return null;
         }
-        $items = $cat::visible()->whereNull('parent_id')->orderBy('sort_order')->limit((int) $box->opt('limit', 4))->get()
-            ->map(fn ($c) => ['name' => $c->name, 'text' => $c->description, 'icon' => $c->icon, 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($c)])->all();
+        $ids = array_values(array_filter(array_map('intval', (array) $box->opt('category_ids', []))));
+        $rows = $ids
+            ? $cat::visible()->whereIn('id', $ids)->get()->sortBy(fn ($c) => array_search($c->id, $ids, true))
+            : $cat::visible()->whereNull('parent_id')->orderBy('sort_order')->get();
+        $items = $rows->take((int) $box->opt('limit', 4) ?: 4)
+            ->map(fn ($c) => ['name' => $c->name, 'text' => $c->description, 'icon' => $c->icon, 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($c)])->values()->all();
+        foreach ((array) $box->opt('extra', []) as $x) {
+            if (filled($x['title'] ?? null) && filled($x['url'] ?? null)) {
+                $items[] = ['name' => $x['title'], 'text' => $x['text'] ?? null, 'icon' => $x['icon'] ?? null, 'url' => $x['url']];
+            }
+        }
+        $size = ['sm' => 22, 'md' => 30, 'lg' => 40, 'xl' => 52][$box->opt('icon_size', 'md')] ?? 30;
 
-        return $items ? ['items' => $items] : null;
+        return $items ? ['items' => $items, 'icon' => $size] : null;
     }
 
     private static function items(HomeBox $box): ?array
@@ -289,6 +299,22 @@ final class HomeGrid
                     ->visible(fn (Get $get) => $get('type') === 'items' && $get('settings.source') === 'category'),
                 TextInput::make('settings.limit')->label($by(['videos' => 'أقصى عدد'], 'العدد'))->numeric()->minValue(1)->maxValue(24)
                     ->default($by(['videos' => 12], 8)),
+            ]),
+
+            // FIX-68: بوكس الأقسام — أنهي أقسام وبأي ترتيب · حجم الأيقونة · مربعات إضافية بروابط (زي "تجديد الجنوط")
+            Grid::make(2)->visible($is('categories'))->schema([
+                Select::make('settings.category_ids')->label('الأقسام اللي تظهر (بالترتيب)')->multiple()->options($cats)->native(false)->withHelp('home.categories')
+                    ->helperText('فاضي = الأقسام الرئيسية بترتيبها. الترتيب هنا هو ترتيب الظهور.'),
+                Select::make('settings.icon_size')->label('حجم الأيقونة')->native(false)->selectablePlaceholder(false)->default('md')
+                    ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير', 'xl' => 'كبير جدًا']),
+                Repeater::make('settings.extra')->label('مربعات إضافية (روابط)')->columnSpanFull()
+                    ->schema([
+                        IconPicker::make('icon'),
+                        TextInput::make('title')->label('العنوان')->required()->maxLength(40),
+                        TextInput::make('text')->label('سطر صغير')->maxLength(80),
+                        TextInput::make('url')->label('الرابط')->required()->maxLength(300)->placeholder('/services'),
+                    ])->columns(2)->reorderable()->collapsible()->defaultItems(0)->maxItems(8)
+                    ->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('مربع'),
             ]),
 
             // H-1: ليه الخضري

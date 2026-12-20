@@ -210,7 +210,7 @@ class ApplyLookCommand extends Command
         $rows = [
             ['default', $box('hero', ['button_url' => '/rims'])],
             ['default', $box('fitment')],
-            ['default', $box('categories')],
+            ['default', $box('categories', ['icon_size' => 'md', 'extra' => [['icon' => 'paint-brush', 'title' => 'تجديد الجنوط', 'text' => 'استعدال · لحام أرجون · دهان فرن', 'url' => '/services']]])],
             ['default', $box('items', ['button_label' => 'كل الجنوط', 'button_url' => '/rims'])],
             ['soft', $box('services')],
             ['default', $box('why', ['title' => 'ليه الخضري؟', 'lead' => 'اللي بيفرّقنا عن غيرنا.', 'items' => [

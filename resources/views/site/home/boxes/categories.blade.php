@@ -1,6 +1,6 @@
-{{-- الأقسام (النموذج): كروت بأيقونة القسم ووصفه — من الكتالوج --}}
+{{-- الأقسام (النموذج): كروت بأيقونة القسم ووصفه — من الكتالوج + مربعات إضافية (FIX-68) --}}
 @include('site.home.boxes._head')
-<div class="cats">
+<div class="cats" style="--cols:{{ min(4, count($d['items'])) }};--ci:{{ $d['icon'] ?? 30 }}px">
     @foreach ($d['items'] as $c)
         <a class="cat" href="{{ $c['url'] }}">
             <span class="ic"><x-site-icon :name="$c['icon'] ?: 'squares-four'" /></span>

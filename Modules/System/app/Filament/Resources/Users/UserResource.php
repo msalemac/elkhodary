@@ -206,6 +206,9 @@ class UserResource extends Resource
                         default => 'gray',
                     }),
                 IconColumn::make('is_active')->label('مفعّل')->boolean(),
+                IconColumn::make('app_authentication_secret')->label('2FA')->boolean()->state(fn (User $r) => $r->hasTwoFactor())
+                    ->trueIcon('heroicon-o-shield-check')->falseIcon('heroicon-o-minus')->trueColor('success')->falseColor('gray')
+                    ->visible(fn () => \Modules\System\Settings\SecuritySettings::read()['enabled']),   // A-1
                 TextColumn::make('last_login_at')->label('آخر دخول')->since()
                     ->dateTimeTooltip('Y-m-d H:i')->placeholder('ما دخلش')->sortable(),
                 TextColumn::make('created_at')->label('اتعمل')->date('Y-m-d')->sortable()
@@ -227,6 +230,15 @@ class UserResource extends Resource
             ->recordActions([
                 // الأزرار بتتخفي حسب القواعد اللي فوق (مش بس الـ Policy)
                 EditAction::make()->visible(fn (User $record): bool => static::canEdit($record)),
+                // A-1: الموبايل ضاع ← يلغي التحقق بخطوتين ويفعّله تاني من "حسابي" (للمطوّر بس)
+                \Filament\Actions\Action::make('resetMfa')->label('إلغاء 2FA')->icon('heroicon-o-shield-exclamation')->color('warning')
+                    ->visible(fn (User $record): bool => $record->hasTwoFactor() && (bool) auth()->user()?->isDeveloper())
+                    ->requiresConfirmation()->modalDescription('الحساب ده هيدخل بالباسورد بس لحد ما صاحبه يفعّل التحقق تاني (ولو دوره إجباري، هيتطلب منه أول ما يدخل).')
+                    ->action(function (User $record) {
+                        $record->resetTwoFactor();
+                        rescue(fn () => activity('account')->causedBy(auth()->user())->performedOn($record)->log('ألغى التحقق بخطوتين'), report: false);
+                        \Filament\Notifications\Notification::make()->success()->title('اتلغى ✓')->send();
+                    }),
                 DeleteAction::make()->visible(fn (User $record): bool => static::canDelete($record)),
             ])
             ->toolbarActions([

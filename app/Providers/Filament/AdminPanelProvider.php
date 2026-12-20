@@ -29,6 +29,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path(config('app.admin_path'))
             ->login(\App\Filament\Pages\Auth\Login::class)
+            // A-1: التحقق بخطوتين — الميزة بتتفتح من النظام ← الأمان (TwoFactorApp بيقفلها لو مقفولة)،
+            // و"إجباري" للأدوار المختارة هناك بيتفحص في RequireTwoFactor (مش وقت تسجيل الروابط).
+            ->multiFactorAuthentication(
+                fn () => [\Modules\System\Support\Security\TwoFactorApp::make()->recoverable()
+                    ->brandName(rescue(fn () => app(\Modules\System\Settings\GeneralSettings::class)->site_name, 'Elkhodary', false))],
+                isRequired: true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(\Modules\System\Http\Middleware\RequireTwoFactor::class)
             ->colors([
                 'primary' => Color::Amber,
             ])

@@ -64,6 +64,10 @@ class CreateAdminCommand extends Command
         }
         $user ??= new User(['username' => $username, 'name' => $data['name'], 'email' => $data['email']]);
         $user->forceFill(['password' => Hash::make($data['password']), 'is_active' => true])->save();
+        if ($user->hasTwoFactor() && $this->confirm('الحساب عليه تحقق بخطوتين (2FA) — ألغيه؟ (لو الموبايل ضاع)', false)) {   // A-1
+            $user->resetTwoFactor();
+            $this->line('  ✔ التحقق بخطوتين اتلغى — فعّله تاني من "حسابي"');
+        }
         $user->syncRoles(array_unique(array_merge($user->getRoleNames()->all(), [Roles::developer()])));
 
         $this->info("✔ الحساب جاهز: {$username} (مطوّر)");

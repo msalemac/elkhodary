@@ -8,6 +8,7 @@
             {{ $this->passForm }}
             <div><x-filament::button type="submit" color="danger">غيّر كلمة المرور</x-filament::button></div>
         </form>
+        {{ $this->mfaForm }}
         @if (\Modules\System\Filament\Pages\DevAccess::canAccess())
             <x-filament::section>
                 🔐 قفل نسخة التجربة (dev): <a href="{{ \Modules\System\Filament\Pages\DevAccess::getUrl() }}" style="text-decoration:underline">غيّر اسم وباسورد الدخول</a>

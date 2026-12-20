@@ -53,7 +53,7 @@ class MyAccount extends Page
 
     protected function getForms(): array
     {
-        return ['profileForm', 'passForm'];
+        return ['profileForm', 'passForm', 'mfaForm'];
     }
 
     public function profileForm(Schema $schema): Schema
@@ -82,6 +82,21 @@ class MyAccount extends Page
                     ->helperText('8 حروف على الأقل، فيها حروف وأرقام'),
                 TextInput::make('password_confirmation')->label('الجديدة تاني')->password()->revealable()->required(),
             ]),
+        ]);
+    }
+
+    /** A-1: التحقق بخطوتين — أزرار Filament (تفعيل بالـ QR · أكواد احتياطية · إلغاء) لو الميزة شغالة من "الأمان" */
+    public function mfaForm(Schema $schema): Schema
+    {
+        if (! \Modules\System\Settings\SecuritySettings::read()['enabled']) {
+            return $schema->components([]);
+        }
+
+        return $schema->statePath('mfa')->components([
+            Section::make('🔐 التحقق بخطوتين (2FA)')
+                ->description('بعد الباسورد بيتطلب كود من تطبيق على موبايلك (Google Authenticator أو Microsoft Authenticator). لو الموبايل ضاع: استخدم كود من الأكواد الاحتياطية، أو المطوّر يلغيه من المستخدمين.')
+                ->schema(collect(\Filament\Facades\Filament::getMultiFactorAuthenticationProviders())
+                    ->map(fn ($p) => \Filament\Schemas\Components\Group::make($p->getManagementSchemaComponents())->statePath($p->getId()))->values()->all()),
         ]);
     }
 

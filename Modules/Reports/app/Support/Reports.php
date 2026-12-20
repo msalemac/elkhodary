@@ -63,9 +63,7 @@ final class Reports
         if ($user && method_exists($user, 'isDeveloper') && $user->isDeveloper()) {
             return true;
         }
-        $card = 'Modules\\Stock\\Filament\\Pages\\VariantCard';
-
-        return $user && class_exists($card) && rescue(fn () => $user->can('View:VariantCard'), false, false);
+        return \Modules\System\Support\Fields::can('cost', $user);   // F-1: صلاحية خانة التكلفة
     }
 
     /** @return array<string, class-string<Report>> اللي المستخدم يقدر يشوفها */

@@ -100,7 +100,8 @@ class SaleResource extends Resource
                             })
                             ->columnSpan(['md' => 2]),
                         TextInput::make('qty')->withHelp('stock.line.qty')->label('العدد')->numeric()->minValue(0.001)->default(1)->required()->live(debounce: 500)->columnSpan(['md' => 1]),
-                        TextInput::make('unit_price')->withHelp('stock.sale.price')->label('سعر البيع')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2]),
+                        TextInput::make('unit_price')->withHelp('stock.sale.price')->label('سعر البيع')->numeric()->minValue(0)->required()->live(debounce: 500)->suffix('ج')->columnSpan(['md' => 2])
+                            ->readOnly(fn () => ! \Modules\System\Support\Fields::can('price_edit'))->helperText(fn () => \Modules\System\Support\Fields::can('price_edit') ? null : 'سعر الصنف (التعديل بصلاحية)'),   // F-1
                         Placeholder::make('lt')->label('الإجمالي')->columnSpan(['md' => 2])
                             ->content(fn (Get $get) => InvoiceMath::money((float) $get('qty') * (float) $get('unit_price'))),
                     ]),

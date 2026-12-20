@@ -43,8 +43,9 @@ class CreateSale extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
+        $lines = self::enforcePrices(array_values((array) ($data['lines'] ?? [])));
         try {
-            return SalesService::sell($data, array_values((array) ($data['lines'] ?? [])));
+            return SalesService::sell($data, $lines);
         } catch (\RuntimeException $e) {
             Notification::make()->danger()->title('البيعة ما اتسجّلتش')->body($e->getMessage())->persistent()->send();
 
@@ -60,5 +61,21 @@ class CreateSale extends CreateRecord
     protected function getRedirectUrl(): string
     {
         return SaleResource::getUrl('view', ['record' => $this->record]);
+    }
+
+    /** F-1: من غير صلاحية تعديل السعر ← سعر الصنف (أو الوحدة) حتى لو اتبعت سعر تاني */
+    public static function enforcePrices(array $lines): array
+    {
+        if (\Modules\System\Support\Fields::can('price_edit')) {
+            return $lines;
+        }
+        foreach ($lines as &$l) {
+            $base = (float) \Illuminate\Support\Facades\DB::table('item_variants')->where('id', $l['variant_id'] ?? 0)->value('sale_price');
+            $unit = ($l['item_unit_id'] ?? null) ? \Illuminate\Support\Facades\DB::table('item_units')->where('id', $l['item_unit_id'])->value('sale_price') : null;
+            $l['unit_price'] = $unit ?: round($base * \Modules\Stock\Support\VariantPicker::factor(($l['item_unit_id'] ?? null) ? (int) $l['item_unit_id'] : null), 2);
+        }
+        unset($l);
+
+        return $lines;
     }
 }

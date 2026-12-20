@@ -51,7 +51,7 @@ class RolesSeeder extends Seeder
     public static function fieldPermissions(): array
     {
         return [
-            'field.supplier.view' => [Roles::MANAGER, Roles::DATA_ENTRY],   // التاجر وكود التاجر 🔒
+            ...\Modules\System\Support\Fields::defaults(),   // F-1: التاجر · التكلفة · الربح · تعديل السعر
             'item.publish' => [Roles::MANAGER],                              // نشر الصنف والموافقة عليه (من غيرها: مسودة / مراجعة بس)
         ];
     }

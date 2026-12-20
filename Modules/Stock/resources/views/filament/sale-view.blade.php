@@ -3,7 +3,8 @@
     $s = $this->record->load(['lines.variant.item', 'returns.lines', 'customer', 'user', 'inquiry']);
     $q = fn ($v) => \Modules\Stock\Support\StockLedger::qty($v);
     $m = fn ($v) => $v === null ? '—' : number_format((float) $v, 2);
-    $showCost = \Modules\Stock\Filament\Pages\VariantCard::canAccess();
+    $showCost = \Modules\System\Support\Fields::can('cost');      // F-1
+    $showProfit = \Modules\System\Support\Fields::can('profit');
     $method = rescue(fn () => app(\Modules\Stock\Settings\FinanceSettings::class)->cost_method, 'avg', false);
     $costOf = fn ($l) => ['avg' => $l->cost_avg, 'fifo' => $l->cost_fifo, 'last' => $l->cost_last][$method] ?? $l->cost_avg;
 @endphp
@@ -25,7 +26,7 @@
         <x-slot name="heading">السطور</x-slot>
         <table class="sv-t">
             <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>مرتجع</th>
-                @if ($showCost)<th>التكلفة (متوسط · FIFO · آخر)</th><th>الربح ({{ ['avg' => 'متوسط', 'fifo' => 'FIFO', 'last' => 'آخر سعر'][$method] ?? $method }})</th>@endif</tr></thead>
+                @if ($showCost)<th>التكلفة (متوسط · FIFO · آخر)</th>@endif @if ($showProfit)<th>الربح ({{ ['avg' => 'متوسط', 'fifo' => 'FIFO', 'last' => 'آخر سعر'][$method] ?? $method }})</th>@endif</tr></thead>
             <tbody>
             @foreach ($s->lines as $l)
                 @php($cost = $costOf($l))
@@ -37,6 +38,8 @@
                     <td>{{ (float) $l->returned_qty ? $q($l->returned_qty) : '—' }}</td>
                     @if ($showCost)
                         <td dir="ltr">{{ $m($l->cost_avg) }} · {{ $m($l->cost_fifo) }} · {{ $m($l->cost_last) }}</td>
+                    @endif
+                    @if ($showProfit)
                         <td>{{ $cost !== null ? $m(($l->netBasePrice() - (float) $cost) * $l->remaining()) : '—' }}</td>
                     @endif
                 </tr>

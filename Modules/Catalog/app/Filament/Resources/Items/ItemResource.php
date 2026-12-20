@@ -98,7 +98,7 @@ class ItemResource extends Resource
     {
         $user = auth()->user();
 
-        return $user instanceof User && ($user->isDeveloper() || $user->can('field.supplier.view'));
+        return \Modules\System\Support\Fields::can('supplier', $user instanceof User ? $user : null);   // F-1
     }
 
     // ===== المراجعة (STEP 12) =====

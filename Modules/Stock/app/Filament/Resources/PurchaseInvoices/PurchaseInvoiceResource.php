@@ -34,6 +34,12 @@ use Modules\System\Support\Nav;
 /** 🧾 فواتير الشراء (P-2 — 01 §18.2 · 02 §24) — سري */
 class PurchaseInvoiceResource extends Resource
 {
+    /** F-1: فواتير الشراء كلها أسعار تكلفة وتجار ← صلاحية الشاشة + خانة التكلفة */
+    public static function canViewAny(): bool
+    {
+        return parent::canViewAny() && \Modules\System\Support\Fields::can('cost');
+    }
+
     protected static ?string $model = PurchaseInvoice::class;
 
     protected static ?string $recordTitleAttribute = 'number';

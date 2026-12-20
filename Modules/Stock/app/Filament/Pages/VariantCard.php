@@ -21,7 +21,15 @@ use Modules\System\Support\Nav;
  */
 class VariantCard extends Page
 {
-    use HasPageShield;
+    use HasPageShield {
+        canAccess as shieldCanAccess;
+    }
+
+    /** F-1: الكارت كله تكلفة ← صلاحية الشاشة + خانة التكلفة */
+    public static function canAccess(): bool
+    {
+        return static::shieldCanAccess() && \Modules\System\Support\Fields::can('cost');
+    }
 
     protected string $view = 'stock::filament.variant-card';
 
@@ -94,7 +102,7 @@ class VariantCard extends Page
     public function priceAction(): Action
     {
         return Action::make('price')->label('سعر بيع جديد')->icon('heroicon-o-tag')
-            ->visible(fn () => (bool) $this->variant)
+            ->visible(fn () => (bool) $this->variant && \Modules\System\Support\Fields::can('price_edit'))   // F-1
             ->modalWidth('md')
             ->schema([
                 TextInput::make('price')->withHelp('stock.price.new')->label('السعر')->numeric()->minValue(0)->required()->suffix('ج')

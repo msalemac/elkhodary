@@ -106,7 +106,7 @@ class SalesReport extends Report
 
     public function build(Period $p, array $f): array
     {
-        $seeCost = Reports::canSeeCost();
+        $seeCost = \Modules\System\Support\Fields::can('profit');   // F-1: الربح والهامش (خانة الربح)
         $cost = self::cost($f['method'] ?? 'avg');
         $now = $this->totals($p, $f);
         $before = $this->totals($p->previous(), $f);

@@ -114,6 +114,8 @@ final class ItemPage
             'inspection' => self::inspection($item),
             'services' => array_values(array_filter(array_map('trim', preg_split('/[،,]/u', (string) $servicesText)))),
             'wa' => $wa,
+            'price' => PublicPrice::for($item, $variants->count() > 1 ? $variant : null),   // PV-1
+            'supplierCode' => PublicPrice::supplierCode($item, $variant),
             'ask' => ['title' => $what, 'code' => $code, 'img' => $gallery[0]['thumb'] ?? null, 'wa' => $wa, 'item' => $item->id],
             'phone' => Site::data()['contact']['phones'][0]['number'] ?? null,
             'related' => $related,

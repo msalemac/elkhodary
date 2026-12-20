@@ -14,6 +14,15 @@ class StoreSettings extends Settings
     /** ملحوظة "أي حاجة مش واضحة؟ اضغط ⓘ" تحت الهيدر (01 §13، §22) */
     public bool $help_bar_enabled;
 
+    /** PV-1: السعر يظهر للعميل (المستوى العام — القسم والماركة والصنف ممكن يغيّروه) */
+    public bool $show_prices = false;
+
+    /** PV-1: "محدّث بتاريخ…" جنب السعر */
+    public bool $price_date = false;
+
+    /** PV-1: كود التاجر يظهر في صفحة الصنف (الصنف ممكن يغيّره) */
+    public bool $show_supplier_code = false;
+
     public ?string $help_bar_text;
 
     /** شريط التنقّل تحت على الموبايل (01 §25.1) — العناصر من المظهر ← القوائم ← "شريط الموبايل" */

@@ -6,6 +6,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -64,6 +65,7 @@ class BrandResource extends Resource
                 ->disk('public')->directory('brands')->visibility('public')
                 ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])->maxSize(1024),
             Toggle::make('is_visible')->label('ظاهرة')->default(true)->inline(false),
+            Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')->helperText('فاضي = زي القسم، أو الإعداد العام'),   // PV-1
         ]);
     }
 

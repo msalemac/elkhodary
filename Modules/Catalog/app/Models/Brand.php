@@ -13,7 +13,7 @@ class Brand extends Model
 
     protected static string $logLabel = 'ماركة';
 
-    protected $fillable = ['name', 'slug', 'logo', 'country', 'is_visible', 'sort_order'];
+    protected $fillable = ['name', 'slug', 'logo', 'country', 'is_visible', 'sort_order', 'show_price'];
 
     protected function casts(): array
     {

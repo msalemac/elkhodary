@@ -570,3 +570,8 @@ body.has-mnav .fw-fab{bottom:84px}body.has-cta .fw-fab{bottom:90px}
   .ft-i svg{width:min(var(--ft-ic,30px),30px);height:min(var(--ft-ic,30px),30px)}
 }
 @media(prefers-reduced-motion:reduce){.ft-card,.ft-card .ft-i{animation:none!important;transition:none}.ft-card::after{display:none}}
+
+/* PV-1: السعر للعميل */
+.pprice{font-weight:800;color:var(--red);font-size:15px;margin-top:4px}
+.pprice.big{font-size:24px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pprice small{font-size:12.5px;font-weight:600;color:var(--mute)}

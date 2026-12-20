@@ -82,6 +82,14 @@ class ManageStore extends SettingsPage
                     Toggle::make('callback_time_enabled')->label('"اطلب مكالمة" فيها الميعاد المناسب')->inline(false),
                 ]),
 
+            Section::make('السعر وكود التاجر للعميل')->columns(['default' => 1, 'md' => 3])->collapsible()   // PV-1
+                ->description('ده الإعداد العام. القسم والماركة والصنف كل واحد ممكن يغيّره من شاشته (الأقرب يكسب).')
+                ->schema([
+                    Toggle::make('show_prices')->label('الأسعار تظهر للعميل')->inline(false)->withHelp('store.show_price'),
+                    Toggle::make('price_date')->label('"محدّث بتاريخ…" جنب السعر')->inline(false),
+                    Toggle::make('show_supplier_code')->label('كود التاجر يظهر في صفحة الصنف')->inline(false)->withHelp('store.show_supplier_code'),
+                ]),
+
             Section::make('التطبيق (PWA)')->columns(2)->collapsible()
                 ->description('الموقع يتسطّب على الموبايل بأيقونة الخضري ويفتح من غير شريط المتصفح، وفيه صفحة محترمة لو النت فاصل.')
                 ->schema([

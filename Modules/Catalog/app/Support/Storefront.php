@@ -82,6 +82,7 @@ final class Storefront
             'summary' => Inspection::summary($insp),
             'video' => filled($item->video_url ?? null) || $item->getFirstMedia('video') !== null,
             'wa' => self::whatsapp($item),
+            'price' => PublicPrice::for($item),   // PV-1: null = مستخبي
         ];
     }
 

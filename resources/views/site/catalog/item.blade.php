@@ -69,7 +69,10 @@
                         @endforeach
                     </div>
                     <h1>{{ $item->title }}</h1>
-                    <span class="code ltr" style="font-size:15px">{{ t('store.code', 'كود') }}: {{ $code }}</span>
+                    <span class="code" style="font-size:15px">{{ t('store.code', 'كود') }}: <bdi dir="ltr">{{ $code }}</bdi>@if ($supplierCode) · {{ t('store.supplier_code', 'كود المصنع') }}: <bdi dir="ltr">{{ $supplierCode }}</bdi>@endif</span>
+                    @if ($price && ! $sold)
+                        <div class="pprice big">{{ $price['text'] }}@if ($price['date'])<small>{{ t('store.price.updated', 'محدّث بتاريخ :date', ['date' => $price['date']]) }}</small>@endif</div>
+                    @endif
                     @if ($item->summary)<p class="lead" style="margin:0">{{ $item->summary }}</p>@endif
 
                     @if ($variants)

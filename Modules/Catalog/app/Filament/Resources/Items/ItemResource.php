@@ -389,6 +389,9 @@ class ItemResource extends Resource
                             ->options(fn (?Item $record) => Item::statusOptionsFor($record?->status))
                             ->withHelp('catalog.item.status'),
                         Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)'),
+                        Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')->helperText('فاضي = زي الماركة أو القسم أو الإعداد العام'),   // PV-1
+                        Select::make('show_supplier_code')->label('كود التاجر في صفحة الصنف')->native(false)->placeholder('زي الإعداد العام')
+                            ->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_supplier_code'),
                     ]),
                 Section::make('طريقة البيع')->schema(static::saleFields()),
                 Section::make('داخلي')->description('ما بيظهرش للعميل')->collapsible()

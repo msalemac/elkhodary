@@ -35,8 +35,9 @@ class ApplyLookCommand extends Command
             'description' => 'ضبط زوايا وترصيص على أجهزة Hunter · كاوتش وجنوط جديد واستيراد · تجديد جنوط — الإسماعيلية.'],
     ];
 
-    private const HEADER = [['الرئيسية', 'house', '/'], ['اختار لعربيتك', 'steering-wheel', '/fitment'], ['الجنوط', 'circle', '/rims'], ['الكاوتش', 'tire', '/tires'],
-        ['الخدمات', 'wrench', '/services'], ['شغلنا', 'images', '/our-work'], ['تواصل معنا', 'phone', '/contact']];
+    // FIX-67: روابط الهيدر من غير أيقونات — 7 روابط بأيقونات ما كانتش بتكفي والأخير كان بيتقص
+    private const HEADER = [['الرئيسية', null, '/'], ['اختار لعربيتك', null, '/fitment'], ['الجنوط', null, '/rims'], ['الكاوتش', null, '/tires'],
+        ['الخدمات', null, '/services'], ['شغلنا', null, '/our-work'], ['تواصل معنا', null, '/contact']];
 
     /** [الاسم، الأيقونة، رابط أو "page:عنوان الصفحة"] */
     private const FOOTER = [['خدماتنا', 'wrench', '/services'], ['الأسئلة الشائعة', 'question', '/faq'], ['حاسبة المقاسات', 'calculator', '/fitment/calculator'],

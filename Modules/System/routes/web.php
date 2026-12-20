@@ -10,3 +10,9 @@ Route::middleware(['web', 'auth'])->post('/_system/training/toggle', [TrainingCo
 
 // 👍👎 الشروحات (CLOSE-4) — للوحة والموقع · GET من غير CSRF (عدّاد بس، مفيش بيانات شخصية)
 Route::middleware(['web', 'throttle:40,1'])->get('/help/f', [HelpFeedbackController::class, 'store'])->name('help.feedback');
+
+// V-3: ربط حساب تيك توك (OAuth) — للي يقدر يفتح شاشة الفيديوهات
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::get('/_system/tiktok/connect', [\Modules\System\Http\Controllers\TikTokConnectController::class, 'start'])->name('system.tiktok.connect');
+    Route::get('/_system/tiktok/callback', [\Modules\System\Http\Controllers\TikTokConnectController::class, 'callback'])->name('system.tiktok.callback');
+});

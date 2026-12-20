@@ -28,6 +28,46 @@ class VideoSettings extends Settings
 
     public ?string $youtube_synced_at = null;
 
+    // ── V-3: إنستجرام وتيك توك أوتوماتيك (APIs رسمية — المفاتيح متشفّرة في القاعدة)
+    public bool $instagram_auto = false;
+
+    public int $instagram_limit = 6;
+
+    public array $instagram_latest = [];
+
+    public ?string $instagram_synced_at = null;
+
+    public ?string $instagram_error = null;
+
+    public ?string $instagram_token = null;
+
+    public ?string $instagram_token_refreshed_at = null;
+
+    public bool $tiktok_auto = false;
+
+    public int $tiktok_limit = 6;
+
+    public array $tiktok_latest = [];
+
+    public ?string $tiktok_synced_at = null;
+
+    public ?string $tiktok_error = null;
+
+    public ?string $tiktok_client_key = null;
+
+    public ?string $tiktok_client_secret = null;
+
+    public ?string $tiktok_refresh_token = null;
+
+    public ?string $tiktok_access_token = null;
+
+    public ?string $tiktok_access_expires_at = null;
+
+    public static function encrypted(): array
+    {
+        return ['instagram_token', 'tiktok_client_secret', 'tiktok_refresh_token', 'tiktok_access_token'];
+    }
+
     /** شكل كل منصة (البوكس بتاعها في الرئيسية) */
     public const PLATFORM_LOOK = [
         'youtube' => ['icon' => 'youtube-logo', 'color' => '#FF0000'],
@@ -57,6 +97,19 @@ class VideoSettings extends Settings
 
         $manual = array_values(array_filter($this->items, fn ($v) => ! empty($v['visible'])
             && (($v['source'] ?? null) === 'file' ? ! empty($v['file']) : ! empty($v['url']))));
+        // V-3: إنستجرام وتيك توك أوتوماتيك (من غير تكرار مع اللي بإيدك)
+        $urls = array_column($manual, 'url');
+        $social = [];
+        foreach (['instagram', 'tiktok'] as $p) {
+            if ($this->{$p . '_auto'}) {
+                foreach (array_slice($this->{$p . '_latest'}, 0, max(1, min(15, $this->{$p . '_limit'} ?: 6))) as $v) {
+                    if (! empty($v['url']) && ! in_array($v['url'], $urls, true)) {
+                        $social[] = ['title' => (string) ($v['title'] ?? ''), 'source' => $p, 'url' => $v['url'], 'thumb' => $v['thumb'] ?? null, 'visible' => true, 'auto' => true];
+                    }
+                }
+            }
+        }
+        $manual = array_merge($social, $manual);
         if (! $this->youtube_auto || ! $this->youtube_latest) {
             return $manual;
         }

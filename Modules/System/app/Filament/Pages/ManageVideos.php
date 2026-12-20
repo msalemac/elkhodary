@@ -48,14 +48,28 @@ class ManageVideos extends SettingsPage
         return 'فيديوهات المركز';
     }
 
+    public function mount(): void
+    {
+        parent::mount();
+        if ($m = session('tt')) {   // V-3: نتيجة ربط تيك توك
+            \Filament\Notifications\Notification::make()->title($m)->{str_starts_with($m, '✔') ? 'success' : 'warning'}()->persistent()->send();
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            \Filament\Actions\Action::make('yt_sync')->label('اسحب من يوتيوب دلوقتي')->icon('heroicon-o-arrow-path')->color('gray')
-                ->visible(fn () => app(VideoSettings::class)->youtube_auto)
+            \Filament\Actions\Action::make('tt_connect')->label('اربط حساب تيك توك')->icon('heroicon-o-link')->color('gray')
+                ->visible(fn () => ($s = app(VideoSettings::class))->tiktok_auto && filled($s->tiktok_client_key))
+                ->url(fn () => route('system.tiktok.connect')),
+            \Filament\Actions\Action::make('yt_sync')->label('اسحب دلوقتي')->icon('heroicon-o-arrow-path')->color('gray')
+                ->visible(fn () => ($s = app(VideoSettings::class))->youtube_auto || $s->instagram_auto || $s->tiktok_auto)
                 ->action(function () {
-                    $r = \Modules\System\Support\YouTubeFeed::sync();
-                    \Filament\Notifications\Notification::make()->{$r['ok'] ? 'success' : 'danger'}()->title($r['ok'] ? 'اتسحب ✓ ' . $r['msg'] : 'ما اتسحبش')->body($r['ok'] ? null : $r['msg'])->send();
+                    $all = \Modules\System\Support\SocialFeeds::syncAll();   // V-3
+                    $on = array_filter($all, fn ($r) => ! str_contains($r['msg'], 'مقفول'));
+                    $lines = array_map(fn ($p, $r) => ($r['ok'] ? '✔ ' : '✘ ') . ['youtube' => 'يوتيوب', 'instagram' => 'إنستجرام', 'tiktok' => 'تيك توك'][$p] . ': ' . $r['msg'], array_keys($on), $on);
+                    $ok = ! array_filter($on, fn ($r) => ! $r['ok']);
+                    \Filament\Notifications\Notification::make()->{$ok ? 'success' : 'warning'}()->title($ok ? 'اتسحب ✓' : 'فيه منصة ما اتسحبتش')->body(implode("\n", $lines))->persistent(! $ok)->send();
                     $this->redirect(static::getUrl());
                 }),
         ];
@@ -85,6 +99,36 @@ class ManageVideos extends SettingsPage
                         ->content(fn () => ($s = app(VideoSettings::class))->youtube_synced_at
                             ? $s->youtube_synced_at . ' · ' . count($s->youtube_latest) . ' فيديو' . ($s->youtube_latest ? ' — آخرهم: ' . ($s->youtube_latest[0]['title'] ?? '') : '')
                             : 'لسه — احفظ ودوس "اسحب دلوقتي"'),
+                ]),
+
+            // V-3: إنستجرام أوتوماتيك
+            Section::make('📸 إنستجرام أوتوماتيك')->columns(['default' => 1, 'md' => 3])->collapsible()
+                ->description('آخر الريلز/الفيديوهات من حساب Business أو Creator — محتاج توكن من Meta (الخطوات في ⓘ). بيتسحب كل 6 ساعات، والتوكن بيتجدد لوحده.')
+                ->schema([
+                    Toggle::make('instagram_auto')->label('شغال')->inline(false)->live()->withHelp('videos.instagram_auto'),
+                    TextInput::make('instagram_token')->label('Access token (طويل المدى)')->password()->revealable()->maxLength(500)
+                        ->required(fn (Get $get) => (bool) $get('instagram_auto'))->helperText('بيتخزن متشفّر'),
+                    TextInput::make('instagram_limit')->label('كام فيديو')->numeric()->minValue(1)->maxValue(15)->default(6),
+                    \Filament\Forms\Components\Placeholder::make('instagram_status')->label('آخر سحب')->columnSpanFull()
+                        ->content(fn () => ($s = app(VideoSettings::class))->instagram_error ? '⚠ ' . $s->instagram_error
+                            : ($s->instagram_synced_at ? $s->instagram_synced_at . ' · ' . count($s->instagram_latest) . ' فيديو' : 'لسه — احفظ ودوس "اسحب دلوقتي"')),
+                ]),
+
+            // V-3: تيك توك أوتوماتيك
+            Section::make('🎵 تيك توك أوتوماتيك')->columns(['default' => 1, 'md' => 3])->collapsible()
+                ->description('آخر فيديوهات الحساب عن طريق TikTok Display API — محتاج تطبيق في TikTok for Developers متوافق عليه (الخطوات في ⓘ).')
+                ->schema([
+                    Toggle::make('tiktok_auto')->label('شغال')->inline(false)->live()->withHelp('videos.tiktok_auto'),
+                    TextInput::make('tiktok_client_key')->label('Client key')->maxLength(100)->required(fn (Get $get) => (bool) $get('tiktok_auto')),
+                    TextInput::make('tiktok_client_secret')->label('Client secret')->password()->revealable()->maxLength(200)->required(fn (Get $get) => (bool) $get('tiktok_auto')),
+                    TextInput::make('tiktok_refresh_token')->label('Refresh token')->password()->revealable()->maxLength(500)
+                        ->helperText('بيتملا لوحده من زرار "اربط حساب تيك توك" فوق (صالح سنة، وبيتجدد مع كل سحب)'),
+                    \Filament\Forms\Components\Placeholder::make('tt_redirect')->label('Redirect URI (اكتبه في تطبيق تيك توك)')->columnSpanFull()
+                        ->content(fn () => new \Illuminate\Support\HtmlString('<code dir="ltr">' . e(\Modules\System\Http\Controllers\TikTokConnectController::redirectUri()) . '</code>')),
+                    TextInput::make('tiktok_limit')->label('كام فيديو')->numeric()->minValue(1)->maxValue(15)->default(6),
+                    \Filament\Forms\Components\Placeholder::make('tiktok_status')->label('آخر سحب')->columnSpanFull()
+                        ->content(fn () => ($s = app(VideoSettings::class))->tiktok_error ? '⚠ ' . $s->tiktok_error
+                            : ($s->tiktok_synced_at ? $s->tiktok_synced_at . ' · ' . count($s->tiktok_latest) . ' فيديو' : 'لسه — احفظ ودوس "اسحب دلوقتي"')),
                 ]),
 
             Section::make('الفيديوهات')

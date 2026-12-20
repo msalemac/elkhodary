@@ -35,6 +35,12 @@
                         <img src="https://i.ytimg.com/vi/{{ $yt }}/hqdefault.jpg" alt="{{ $video['title'] }}" loading="lazy">
                         <span class="vplay"><x-site-icon name="play" weight="fill" /></span>
                     </button>
+                @elseif (! empty($video['thumb']))
+                    {{-- V-3: إنستجرام/تيك توك أوتوماتيك — الغلاف + زرار تشغيل بيفتح الفيديو عندهم --}}
+                    <a class="vyt" href="{{ $video['url'] }}" target="_blank" rel="noopener" aria-label="{{ t('videos.play', 'شغّل') }}: {{ $video['title'] }}">
+                        <img src="{{ $video['thumb'] }}" alt="{{ $video['title'] }}" loading="lazy" referrerpolicy="no-referrer">
+                        <span class="vplay" style="background:{{ $l['color'] }}"><x-site-icon :name="$l['icon']" weight="fill" /></span>
+                    </a>
                 @elseif ($src === 'file' && ! empty($video['file']))
                     <video src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($video['file']) }}" controls preload="metadata" playsinline></video>
                 @else

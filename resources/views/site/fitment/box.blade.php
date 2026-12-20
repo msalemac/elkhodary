@@ -68,7 +68,9 @@
             </form>
         @endif
     </div>
-    @if (Route::has('fitment.read'))
+    @if (\Modules\Catalog\Support\Fitment\Widget::toolsAt('fitbox'))
+        @include('site.fitment.tools-bar')   {{-- FIX-70 --}}
+    @elseif (Route::has('fitment.read'))
         <a class="fit-dontknow" href="{{ route('fitment.read') }}">{{ t('fit.box.dont_know', 'مش عارف مقاسك؟ اقرا كاوتشك ←') }}</a>
     @endif
 </div>

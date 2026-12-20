@@ -90,6 +90,18 @@ class FitmentSettings extends Settings
     /** النتيجة تفتح في تاب جديد */
     public bool $widget_new_tab = false;
 
+    // FIX-70: شريط أدوات المقاسات
+    /** read | calculator | compare — بالترتيب، واللي مش موجودة ما بتظهرش في الشريط */
+    public array $tools_tabs = ['read', 'calculator', 'compare'];
+
+    /** fitbox | categories | item | search | services — أماكن الشريط برّه صفحات الأدوات */
+    public array $tools_places = [];
+
+    /** sm | md | lg */
+    public string $tools_icon = 'md';
+
+    public bool $tools_new_tab = false;
+
     public static function group(): string
     {
         return 'fitment';

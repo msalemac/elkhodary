@@ -91,6 +91,17 @@ class ManageFitment extends SettingsPage
                         ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير']),
                     Toggle::make('widget_new_tab')->label('النتيجة تفتح في تاب جديد')->inline(false)->helperText('مقفولة = نفس الصفحة'),
                 ]),
+                Section::make('شريط أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن مقاسين)')->columns(['default' => 1, 'md' => 2])->schema([   // FIX-70
+                    \Filament\Forms\Components\CheckboxList::make('tools_tabs')->label('الأدوات اللي تظهر في الشريط')->columns(['default' => 1, 'sm' => 3])->columnSpanFull()
+                        ->options(['read' => 'اقرا كاوتشك', 'calculator' => 'حاسبة المقاسات', 'compare' => 'قارن مقاسين'])->required()->withHelp('fit.tools_bar')
+                        ->helperText('إخفاء أداة من الشريط مش بيقفل صفحتها. لقفل الأدوات كلها: "الأدوات شغالة في الموقع".'),
+                    \Filament\Forms\Components\CheckboxList::make('tools_places')->label('الشريط يظهر كمان في')->columns(['default' => 1, 'sm' => 2])->columnSpanFull()
+                        ->options(\Modules\Catalog\Support\Fitment\Widget::TOOLS_PLACES)
+                        ->helperText('صفحات الأدوات نفسها فيها الشريط دايمًا. "صفحات ممنوع" اللي فوق بتسري هنا كمان.'),
+                    \Filament\Forms\Components\Select::make('tools_icon')->label('حجم الأيقونات')->native(false)->selectablePlaceholder(false)->required()
+                        ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير']),
+                    Toggle::make('tools_new_tab')->label('الأداة تفتح في تاب جديد')->inline(false)->helperText('من برّه صفحات الأدوات بس — التنقل بينهم بيفضل في نفس التاب'),
+                ]),
 
             Section::make('بيانات العربيات (STEP 23)')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
                 ->description('الجدول نفسه: اختار لعربيتك ← بيانات العربيات · التحديث: زرار 🔄 هناك أو php artisan fitment:import-ankusi')

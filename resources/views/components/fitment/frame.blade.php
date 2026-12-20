@@ -15,12 +15,7 @@
         <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('fit.tools', 'أدوات المقاسات') }}</span></nav>
         <h1 class="pt">{{ $tools[$tool]['label'] }}</h1>
 
-        <nav class="subtabs fit-tabs" aria-label="{{ t('fit.tools', 'أدوات المقاسات') }}">
-            @foreach ($tools as $k => $x)
-                <a href="{{ route($x['route']) }}" class="{{ $k === $tool ? 'on' : '' }}" @if ($k === $tool) aria-current="page" @endif>
-                    <x-site-icon :name="$x['icon']" /> {{ $x['label'] }}</a>
-            @endforeach
-        </nav>
+        @include('site.fitment.tools-bar', ['current' => $tool])
 
         <ol class="fit-steps">
             @foreach ($steps as $i => $st)<li><span>{{ $i + 1 }}</span>{{ $st }}</li>@endforeach

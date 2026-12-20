@@ -91,4 +91,50 @@ final class Widget
 
         return false;
     }
+
+    // ── FIX-70: شريط أدوات المقاسات
+    public const TOOLS = [
+        'read' => ['route' => 'fitment.read', 'icon' => 'magnifying-glass', 'label' => ['fit.read', 'اقرا كاوتشك'], 'sub' => ['fit.read.sub', 'اعرف مقاسك من جنب الكاوتش'], 'color' => '#16A34A'],
+        'calculator' => ['route' => 'fitment.calculator', 'icon' => 'calculator', 'label' => ['fit.calc', 'حاسبة المقاسات'], 'sub' => ['fit.calc.sub', 'القطر والفرق في العداد'], 'color' => '#7C3AED'],
+        'compare' => ['route' => 'fitment.compare', 'icon' => 'scales', 'label' => ['fit.compare', 'قارن مقاسين'], 'sub' => ['fit.compare.sub', 'الفرق بالرسمة والأرقام'], 'color' => '#0284C7'],
+    ];
+
+    public const TOOLS_PLACES = [
+        'fitbox' => 'تحت صندوق "اختار لعربيتك" (في كل مكان بيظهر فيه)',
+        'categories' => 'فوق صفحات الأقسام',
+        'item' => 'صفحة الصنف',
+        'search' => 'صفحة البحث',
+        'services' => 'صفحات الخدمات',
+    ];
+
+    /** الأدوات اللي تظهر بالترتيب: [key => [...]] — فاضي لو الأدوات مقفولة */
+    public static function tools(): array
+    {
+        $s = self::settings();
+        if (! $s || ! $s->tools_enabled) {
+            return [];
+        }
+        $out = [];
+        foreach ($s->tools_tabs ?: array_keys(self::TOOLS) as $k) {
+            if (isset(self::TOOLS[$k]) && \Illuminate\Support\Facades\Route::has(self::TOOLS[$k]['route'])) {
+                $out[$k] = self::TOOLS[$k];
+            }
+        }
+
+        return $out;
+    }
+
+    /** الشريط في المكان ده؟ (صفحات الأدوات نفسها بتعرضه دايمًا) */
+    public static function toolsAt(?string $place): bool
+    {
+        $s = self::settings();
+
+        return $s && $place && in_array($place, $s->tools_places, true) && ! self::match($s->widget_exclude) && self::tools();
+    }
+
+    /** شريط لوحده فوق الصفحة — إلا لو صندوق الصفحة نفسه هيعرضه تحته (ما نكررهوش) */
+    public static function toolsAlone(?string $declared): bool
+    {
+        return self::toolsAt(self::place($declared)) && ! (self::toolsAt('fitbox') && self::top($declared) && self::data());
+    }
 }

@@ -78,6 +78,9 @@
 
     <main id="main" class="flex-1">
         @include('site.fitment.widget', ['mode' => 'top', 'place' => trim($__env->yieldContent('fw_place'))])   {{-- FIX-69 --}}
+        @if (\Modules\Catalog\Support\Fitment\Widget::toolsAlone(trim($__env->yieldContent('fw_place'))))
+            <div class="wrap ftools-wrap">@include('site.fitment.tools-bar')</div>   {{-- FIX-70 --}}
+        @endif
         @yield('content')
     </main>
 

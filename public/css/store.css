@@ -542,3 +542,31 @@ body.has-mnav .fw-fab{bottom:84px}body.has-cta .fw-fab{bottom:90px}
 .fw-close svg{width:18px;height:18px}
 @media(max-width:640px){.fit-tabs2{width:100%}.fit-tabs2 button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:7px 4px;font-size:12px}.fit-tabs2 button svg{width:min(var(--fw-ic,24px),22px);height:min(var(--fw-ic,24px),22px)}.fw-fab span{display:none}.fw-fab{padding:13px}}
 @media(prefers-reduced-motion:reduce){.fitbox,.fitbox::after,.fitbox-wheel,.fitbox-head h2 svg,.fitbox .btn.b-red,.fw-fab,.fw-fab svg{animation:none!important}.stabs-ink,.fitbox.fw-show{transition:none}}
+
+/* FIX-70: شريط أدوات المقاسات — كروت ملونة بحركة */
+.ftools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 18px}
+.ftools-wrap .ftools{margin:16px 0 0}
+.fitbox .ftools{margin:14px 0 0}
+.ft-card{--tc:var(--red);position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid color-mix(in srgb,var(--tc) 22%,transparent);box-shadow:0 2px 0 color-mix(in srgb,var(--tc) 30%,transparent);transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .25s,border-color .25s;animation:ftIn .5s both}
+.ft-card:nth-child(2){animation-delay:.08s}.ft-card:nth-child(3){animation-delay:.16s}
+.ft-card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(120%);transition:transform .7s}
+.ft-card:hover{transform:translateY(-4px);border-color:var(--tc);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--tc) 55%,transparent)}
+.ft-card:hover::after{transform:translateX(-120%)}
+.ft-i{flex:none;display:grid;place-items:center;width:calc(var(--ft-ic,30px) + 20px);height:calc(var(--ft-ic,30px) + 20px);border-radius:14px;color:var(--tc);background:color-mix(in srgb,var(--tc) 13%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s,color .25s}
+.ft-i svg{width:var(--ft-ic,30px);height:var(--ft-ic,30px)}
+.ft-card:hover .ft-i{transform:rotate(-8deg) scale(1.1)}
+.ft-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ft-t b{font-size:16px;font-weight:800}.ft-t small{font-size:12.5px;color:var(--mute)}
+.ft-card.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 70%,#000));box-shadow:0 10px 24px -8px color-mix(in srgb,var(--tc) 70%,transparent)}
+.ft-card.on .ft-t small{color:rgba(255,255,255,.85)}
+.ft-card.on .ft-i{color:#fff;background:rgba(255,255,255,.2);animation:ftPulse 2.4s ease-in-out infinite}
+@keyframes ftIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ftPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+@media(max-width:640px){
+  .ftools{grid-template-columns:repeat(3,1fr);gap:8px}
+  .ft-card{flex-direction:column;text-align:center;gap:6px;padding:10px 6px}
+  .ft-t b{font-size:13px}.ft-t small{display:none}
+  .ft-i{width:calc(min(var(--ft-ic,30px),30px) + 14px);height:calc(min(var(--ft-ic,30px),30px) + 14px)}
+  .ft-i svg{width:min(var(--ft-ic,30px),30px);height:min(var(--ft-ic,30px),30px)}
+}
+@media(prefers-reduced-motion:reduce){.ft-card,.ft-card .ft-i{animation:none!important;transition:none}.ft-card::after{display:none}}

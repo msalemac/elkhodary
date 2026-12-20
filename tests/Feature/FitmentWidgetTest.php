@@ -68,6 +68,10 @@ class FitmentWidgetTest extends TestCase
             ->set('data.widget_exclude', ['/contact'])
             ->set('data.widget_icon', 'lg')
             ->set('data.widget_new_tab', true)
+            ->set('data.tools_tabs', ['compare', 'read'])
+            ->set('data.tools_places', ['fitbox'])
+            ->set('data.tools_icon', 'sm')
+            ->set('data.tools_new_tab', true)
             ->call('save')->assertHasNoErrors();
 
         $s = app(FitmentSettings::class)->refresh();
@@ -75,5 +79,58 @@ class FitmentWidgetTest extends TestCase
         $this->assertSame(['/fleet'], $s->widget_include);
         $this->assertSame('lg', $s->widget_icon);
         $this->assertTrue($s->widget_new_tab);
+        $this->assertEqualsCanonicalizing(['compare', 'read'], $s->tools_tabs);
+        $this->assertSame(['fitbox'], $s->tools_places);
+        $this->assertSame('sm', $s->tools_icon);
+        $this->assertTrue($s->tools_new_tab);
+    }
+
+    /** FIX-70: شريط الأدوات — الأدوات المختارة، الأماكن، مفيش تكرار، والتاب الجديد من برّه بس */
+    public function test_tools_bar(): void
+    {
+        if (config('database.default') === 'sqlite') {
+            $this->markTestSkipped('محتاج MySQL');
+        }
+        $this->assertStringEndsWith('_test', (string) getenv('DB_DATABASE'), 'قاعدة الاختبار لازم اسمها يخلص بـ _test');
+        $this->seed('Modules\Catalog\Database\Seeders\CatalogSeeder');
+
+        $s = app(FitmentSettings::class);
+        $s->tools_enabled = true;
+        $s->finder_enabled = true;
+        $s->tools_tabs = ['read', 'compare'];
+        $s->tools_places = ['categories'];
+        $s->tools_new_tab = true;
+        $s->widget_places = [];
+        $s->widget_exclude = ['/contact'];
+        $s->save();
+
+        $calc = $this->get('/fitment/calculator')->assertOk()->getContent();      // صفحة أداة: الشريط دايمًا، من غير تاب جديد
+        $this->assertSame(1, substr_count($calc, 'class="ftools"'));
+        $this->assertStringContainsString(route('fitment.compare'), $calc);
+        $this->assertStringNotContainsString('_blank', $this->cards($calc));
+
+        $tires = $this->get('/tires')->assertOk()->getContent();                   // مكان متعلّم: الشريط لوحده بتاب جديد، من غير الحاسبة
+        $this->assertSame(1, substr_count($tires, 'class="ftools"'));
+        $this->assertStringContainsString('target="_blank"', $this->cards($tires));
+        $this->assertStringNotContainsString(route('fitment.calculator'), $this->cards($tires));
+
+        \Illuminate\Support\Facades\Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
+        $s->widget_places = ['categories'];                                          // الصندوق + الشريط تحته = مرة واحدة بس
+        $s->tools_places = ['categories', 'fitbox'];
+        $s->save();
+        $this->assertSame(1, substr_count($this->get('/tires')->getContent(), 'class="ftools"'));
+        $this->assertStringNotContainsString('class="ftools"', $this->get('/search')->getContent());   // مش متعلّم عليه
+
+        $s->tools_enabled = false;                                                   // الأدوات مقفولة = مفيش شريط
+        $s->save();
+        $this->assertStringNotContainsString('class="ftools"', $this->get('/tires')->getContent());
+    }
+
+    /** كروت الشريط بس (من غير لينكات الفوتر وغيره) */
+    private function cards(string $html): string
+    {
+        preg_match_all('~<a [^>]*class="ft-card[^>]*>~s', $html, $m);
+
+        return implode("\n", $m[0]);
     }
 }

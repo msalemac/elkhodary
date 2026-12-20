@@ -15,6 +15,7 @@ Route::middleware('web')->group(function () {
     Route::get('/og/{code}.jpg', [ShareImageController::class, 'show'])->where('code', '[A-Za-z0-9\-]+')->name('store.og')->middleware('throttle:60,1');
     Route::get('/contact', [StoreController::class, 'contact'])->name('store.contact');
     Route::get('/payments', [StoreController::class, 'payments'])->name('store.payments');
+    Route::get('/offers', [StoreController::class, 'offers'])->name('store.offers');   // O-1
     Route::post('/inquiry', [StoreController::class, 'inquiry'])->name('store.inquiry')->middleware('throttle:5,1');
     // 🛞 اختار لعربيتك (STEP 25) — الأدوات قبل الـ {make} عشان ما تتلخبطش
     Route::get('/fitment', [FitmentController::class, 'index'])->name('fitment');

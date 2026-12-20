@@ -54,6 +54,8 @@ final class ItemPage
 
         $code = $variants->count() > 1 && $variant ? $variant->sku : $item->code;
         $what = trim($item->title . ($variant && $variants->count() > 1 ? ' — ' . self::variantLabel($variant) : '') . ($unit && $units->count() > 1 ? ' (' . $unit->name . ')' : ''));
+        $offer = $item->status !== 'sold' ? \Modules\Catalog\Models\Offer::bestFor($item) : null;   // O-1: الموظف يعرف إن العميل جاي على عرض
+        $what .= $offer ? ' — ' . t('offer.in_message', 'عليه عرض: :o', ['o' => $offer->label()]) : '';
         $wa = Site::whatsapp(t('store.ask.message', 'السلام عليكم، بسأل على :title (كود :code)', ['title' => $what, 'code' => $code]));
 
         // ── المعرض

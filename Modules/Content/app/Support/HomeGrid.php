@@ -222,6 +222,17 @@ final class HomeGrid
             $ids = $root ? array_merge([$root->id], $root->descendantIds()) : [];
             $q->where(fn ($w) => $w->whereIn('primary_category_id', $ids)->orWhereHas('extraCategories', fn ($e) => $e->whereIn('categories.id', $ids)));
         }
+        if ($box->opt('source') === 'offers') {   // O-1: الأصناف اللي عليها عرض شغال
+            $offers = \Modules\Catalog\Models\Offer::live();
+            if ($offers->isEmpty()) {
+                return null;
+            }
+            $q->where('status', '!=', 'sold')->where(function ($w) use ($offers) {
+                foreach ($offers as $o) {
+                    $w->orWhere(fn ($x) => $o->itemsQuery($x));
+                }
+            });
+        }
         $cards = $q->latest('published_at')->latest('id')->limit((int) $box->opt('limit', 8))->get()
             ->map(fn ($i) => \Modules\Catalog\Support\Storefront::card($i))->all();
 
@@ -294,7 +305,7 @@ final class HomeGrid
                 Select::make('settings.platform')->label('المنصة')->native(false)->default('all')->selectablePlaceholder(false)->withHelp('home.videos_platform')
                     ->options(['all' => 'كل الفيديوهات'] + \Modules\System\Settings\VideoSettings::sources())->visible($is('videos')),
                 Select::make('settings.source')->label('الأصناف')->native(false)->visible($is('items'))
-                    ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم'])->default('latest')->live(),
+                    ->options(['latest' => 'الأحدث', 'featured' => 'المميّزة بس', 'category' => 'من قسم', 'offers' => '🏷️ عليها عروض'])->default('latest')->live(),
                 Select::make('settings.category_id')->label('القسم')->options($cats)->native(false)
                     ->visible(fn (Get $get) => $get('type') === 'items' && $get('settings.source') === 'category'),
                 TextInput::make('settings.limit')->label($by(['videos' => 'أقصى عدد'], 'العدد'))->numeric()->minValue(1)->maxValue(24)

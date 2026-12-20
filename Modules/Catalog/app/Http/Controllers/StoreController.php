@@ -81,6 +81,21 @@ class StoreController
         ]);
     }
 
+    /** 🏷️ /offers (O-1) — العروض الشغالة + أصناف كل عرض */
+    public function offers()
+    {
+        $offers = \Modules\Catalog\Models\Offer::live()->where('show_on_page', true)->values()->map(fn ($o) => [
+            'offer' => $o,
+            'cards' => $o->itemsQuery(\Modules\Catalog\Support\Storefront::query()->where('status', '!=', 'sold'))
+                ->latest('published_at')->limit(12)->get()->map(fn ($i) => \Modules\Catalog\Support\Storefront::card($i))->all(),
+        ])->filter(fn ($x) => $x['cards'] || $x['offer']->applies_to === 'all')->values();
+
+        return view('site.offers', [
+            'offers' => $offers,
+            'wa' => \Modules\System\Support\Site::whatsapp(t('offer.wa', 'السلام عليكم، عايز أعرف تفاصيل العروض')),
+        ]);
+    }
+
     public function inquiry(Request $request): JsonResponse
     {
         $data = $this->validated($request, [

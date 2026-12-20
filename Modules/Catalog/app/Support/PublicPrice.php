@@ -48,14 +48,17 @@ class PublicPrice
         $min = (float) $rows->min('sale_price');
         $max = (float) $rows->max('sale_price');
         $cur = t('store.egp', 'ج');
-        $text = $min === $max
-            ? number_format($min) . ' ' . $cur
-            : t('store.price.range', 'من :min لـ :max', ['min' => number_format($min), 'max' => number_format($max)]) . ' ' . $cur;
+        $fmt = fn (float $a, float $b) => $a === $b
+            ? number_format($a) . ' ' . $cur
+            : t('store.price.range', 'من :min لـ :max', ['min' => number_format($a), 'max' => number_format($b)]) . ' ' . $cur;
+        $offer = \Modules\Catalog\Models\Offer::bestFor($item, $min);   // O-1: السعر بعد الخصم + القديم متشطّب
+        $text = $offer ? $fmt($offer->apply($min), $offer->apply($max)) : $fmt($min, $max);
         $date = self::settings()?->price_date
             ? rescue(fn () => DB::table('sale_prices')->whereIn('variant_id', $rows->pluck('id'))->max('created_at'), null, false)
             : null;
 
-        return ['text' => $text, 'date' => $date ? substr((string) $date, 0, 10) : null];
+        return ['text' => $text, 'date' => $date ? substr((string) $date, 0, 10) : null,
+            'old' => $offer ? $fmt($min, $max) : null, 'offer' => $offer?->label()];
     }
 
     /** كود التاجر للعميل: لو اختار يظهر (الصنف ← العام) */

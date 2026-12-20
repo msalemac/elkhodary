@@ -89,6 +89,7 @@ class SiteGenerator
     {
         return array_values(array_filter([
             ['خدماتنا', 'wrench', '/services'],
+            \Modules\Catalog\Models\Offer::query()->exists() ? ['العروض والخصومات', 'percent', '/offers'] : null,   // O-1
             self::on('booking') ? ['احجز ميعاد', 'calendar-check', '/booking'] : null,
             ['الأسئلة الشائعة', 'question', '/faq'],
             self::on('fitment', 'tools_enabled') ? ['حاسبة المقاسات', 'calculator', '/fitment/calculator'] : null,

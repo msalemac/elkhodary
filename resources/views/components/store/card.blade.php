@@ -25,7 +25,7 @@
             <div class="chips">@foreach ($card['chips'] as $c)<span dir="auto">{{ $c }}</span>@endforeach</div>
         @endif
         @if ($card['price'] ?? null)
-            <div class="pprice">{{ $card['price']['text'] }}</div>
+            <div class="pprice">{{ $card['price']['text'] }}@if ($card['price']['old'] ?? null) <s>{{ $card['price']['old'] }}</s>@endif</div>
         @endif
         @if ($card['summary'])
             <div class="insp">{{ $card['summary'] }}</div>

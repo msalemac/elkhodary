@@ -57,6 +57,9 @@ final class Storefront
     {
         $insp = $item->relationLoaded('inspection') ? $item->inspection : null;
         $badges = [];
+        if ($item->status !== 'sold' && ($offer = \Modules\Catalog\Models\Offer::bestFor($item))) {   // O-1
+            $badges[] = ['label' => $offer->label(), 'color' => $offer->badge_color ?: '#E31E24', 'class' => 'offer'];
+        }
         if ($item->status === 'reserved') {
             $badges[] = ['label' => t('store.badge.reserved', 'محجوز'), 'class' => 'res'];
         }

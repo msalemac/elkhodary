@@ -31,8 +31,8 @@ final class ReviewNotifier
 
         rescue(function () use ($item, $before, $label) {
             match (true) {
-                $item->status === 'in_review' => self::send(
-                    self::publishers(), 'صنف مستني مراجعتك', $label, 'heroicon-o-clock', 'warning', $item),
+                $item->status === 'in_review' => self::send(   // N-1: المستلمين من "إشعارات الموظفين" (الافتراضي: صلاحية النشر + المطوّر)
+                    StaffAlerts::rule('item.publish')['bell'] ? StaffAlerts::users('item.publish') : collect(), 'صنف مستني مراجعتك', $label, 'heroicon-o-clock', 'warning', $item),
                 $item->status === 'returned' => self::send(
                     self::creator($item), 'صنفك رجع بملاحظة', $label . ' — ' . ($item->review_note['message'] ?? ''), 'heroicon-o-arrow-uturn-left', 'danger', $item),
                 $item->status === 'available' && in_array($before, ['in_review', 'returned'], true) => self::send(
@@ -57,15 +57,6 @@ final class ReviewNotifier
                     ->markAsRead(),
             ])
             ->sendToDatabase($users);
-    }
-
-    /** صلاحية النشر (item.publish) + المطوّرين — المفعّلين بس */
-    private static function publishers(): Collection
-    {
-        $withPermission = rescue(fn () => User::permission('item.publish')->where('is_active', true)->get(), collect(), false);
-        $developers = rescue(fn () => User::role('developer')->where('is_active', true)->get(), collect(), false);
-
-        return $withPermission->merge($developers);
     }
 
     private static function creator(Item $item): Collection

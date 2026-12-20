@@ -83,6 +83,14 @@ class ManageSeo extends SettingsPage
                         ->columnSpanFull(),
                 ]),
 
+            // SEO-1: قوالب العناوين والوصف لكل نوع صفحة
+            Section::make('قوالب العنوان والوصف لكل نوع صفحة')->collapsible()->columns(['default' => 1, 'md' => 2])
+                ->description('بتتطبّق لوحدها على كل الأصناف/الأقسام/الخدمات/الصفحات. اللي ليه عنوان أو وصف خاص في شاشته بيكسب. المتغيّر الفاضي بيتشال هو والفاصل اللي جنبه.')
+                ->schema(collect(SeoSettings::TEMPLATE_TYPES)->flatMap(fn ($t, $k) => [
+                    TextInput::make("templates.{$k}.title")->label($t[0] . ' — العنوان')->maxLength(150)->helperText('المتاح: ' . $t[1])->withHelp('seo.templates'),
+                    TextInput::make("templates.{$k}.description")->label($t[0] . ' — الوصف')->maxLength(300)->helperText('فاضي = الوصف العادي'),
+                ])->values()->all()),
+
             Section::make('صورة المشاركة')
                 ->description('اللي بتظهر لما حد يبعت لينك الموقع على واتساب أو فيسبوك')
                 ->collapsible()
@@ -99,6 +107,8 @@ class ManageSeo extends SettingsPage
                 ->schema([
                     Toggle::make('indexing_enabled')->label('السماح لمحركات البحث بأرشفة الموقع')
                         ->helperText('نسخة التطوير (dev.) دايمًا مقفولة للأرشفة مهما كان الإعداد ده'),
+                    Toggle::make('log_404')->label('سجّل الروابط اللي مش موجودة (404)')->withHelp('seo.404')   // SEO-1
+                        ->helperText('بتظهر في السيو ← روابط مش موجودة، وتعمل لها تحويل بضغطة.'),
                 ]),
 
             Section::make('بيانات المحل لجوجل (Schema)')
@@ -113,6 +123,31 @@ class ManageSeo extends SettingsPage
                         ->rule('nullable')->regex('/^-?\d{1,3}(\.\d+)?$/'),
                     Toggle::make('noindex_filtered')->label('صفحات الأقسام بالفلاتر مش تتأرشف')->inline(false)->columnSpanFull()
                         ->helperText('مستحسن: القسم نفسه بيتأرشف، ونسخه بالفلاتر لأ.'),
+                    Toggle::make('product_schema')->label('Schema "منتج" لكل صنف')->inline(false)->columnSpanFull()->withHelp('seo.product_schema')   // SEO-1
+                        ->helperText('الاسم والكود والصور والماركة والحالة — والسعر والتوفر لو السعر ظاهر للعميل.'),
+                ]),
+
+            // SEO-1: JSON-LD إضافي
+            Section::make('Schema إضافي (JSON-LD)')->collapsible()->collapsed()
+                ->description('لو عايز تضيف بيانات لجوجل مش موجودة أوتوماتيك (مثلًا FAQPage لصفحة، أو Organization بحسابات تانية). اكتب JSON صحيح من غير <script>.')
+                ->schema([
+                    \Filament\Forms\Components\Repeater::make('extra_schema')->hiddenLabel()->defaultItems(0)->addActionLabel('إضافة Schema')->collapsible()
+                        ->itemLabel(fn (array $state) => $state['label'] ?? null)->columns(['default' => 1, 'md' => 3])
+                        ->schema([
+                            TextInput::make('label')->label('اسم (ليك)')->required()->maxLength(80),
+                            Select::make('where')->label('فين')->options(['all' => 'كل الصفحات', 'home' => 'الرئيسية بس', 'path' => 'رابط معيّن'])->default('all')->required()->native(false)->live(),
+                            TextInput::make('path')->label('الرابط')->placeholder('/services/* أو /الشحن-والتوصيل')->maxLength(200)
+                                ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('where') === 'path')->required(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('where') === 'path'),
+                            Textarea::make('json')->label('JSON')->rows(8)->required()->columnSpanFull()->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family:monospace'])
+                                ->rule(fn () => function (string $attr, $value, \Closure $fail) {
+                                    $j = json_decode((string) $value, true);
+                                    if (! is_array($j)) {
+                                        $fail('الـ JSON مش صحيح: ' . json_last_error_msg());
+                                    } elseif (! isset($j['@type']) && ! isset($j['@graph'])) {
+                                        $fail('لازم يبقى فيه "@type" (أو "@graph").');
+                                    }
+                                })->withHelp('seo.extra_schema'),
+                        ]),
                 ]),
 
             Section::make('أدوات جوجل والتتبع')

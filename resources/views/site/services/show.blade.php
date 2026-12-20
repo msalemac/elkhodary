@@ -1,8 +1,11 @@
 {{-- 🔧 /services/{slug} (S-2) — الخدمة + الاختيارات + واتساب بالاختيار + البلوكات + Schema Service --}}
 @extends('layouts.site')
 
-@section('title', $s->meta_title ?: $s->name)
-@section('description', $s->meta_description ?: ($s->summary ?: ''))
+@php
+    $seoVars = ['name' => $s->name, 'category' => $s->category?->name, 'summary' => $s->summary];
+@endphp
+@section('title', $s->meta_title ?: (\Modules\System\Support\SeoTpl::get('service', 'title', $seoVars) ?: $s->name))   {{-- SEO-1 --}}
+@section('description', $s->meta_description ?: (\Modules\System\Support\SeoTpl::get('service', 'description', $seoVars) ?: ($s->summary ?: '')))
 @if ($s->image)
     @section('og_image', \Modules\Content\Support\Blocks::storageUrl($s->image))
 @endif

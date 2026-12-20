@@ -37,3 +37,16 @@
     <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endif
 @stack('schema')
+{{-- SEO-1: JSON-LD إضافي من السيو ← Schema إضافي (كل الصفحات / الرئيسية / رابط معيّن) --}}
+@foreach (($seo->extra_schema ?? []) as $x)
+    @php
+        $here = '/' . trim(request()->path(), '/');
+        $match = match ($x['where'] ?? 'all') {
+            'home' => $here === '/',
+            'path' => filled($x['path'] ?? null) && fnmatch('/' . trim((string) $x['path'], '/'), $here),
+            default => true,
+        };
+        $json = $match ? json_decode((string) ($x['json'] ?? ''), true) : null;
+    @endphp
+    @if (is_array($json))<script type="application/ld+json">{!! json_encode($json, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endif
+@endforeach

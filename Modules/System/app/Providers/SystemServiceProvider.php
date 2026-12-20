@@ -62,6 +62,10 @@ class SystemServiceProvider extends ServiceProvider
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
             $schedule->command('videos:youtube-sync')->everySixHours()->withoutOverlapping();
+            // SEO-1: سجل 404 — المتجاهل والقديم (90 يوم من غير طلب) بيتمسح
+            $schedule->call(fn () => rescue(fn () => \Illuminate\Support\Facades\DB::table('not_found_logs')
+                ->where(fn ($q) => $q->where('status', 'ignored')->orWhere('last_seen_at', '<', now()->subDays(90)))->delete(), report: false))
+                ->name('seo:prune-404')->dailyAt('03:50');
         });
 
         // 🧪 مجموعة "help" للبيانات التجريبية (CLOSE-4): فتحات وتقييمات للشروحات

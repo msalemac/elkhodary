@@ -1,8 +1,8 @@
 {{-- 📄 صفحة ثابتة (من، الضمان، الخصوصية، الشروط، الشحن…) — بشكل النموذج (STEP 19) --}}
 @extends('layouts.site')
 
-@section('title', $page->meta_title ?: $page->title)
-@section('description', $page->meta_description ?: '')
+@section('title', $page->meta_title ?: (\Modules\System\Support\SeoTpl::get('page', 'title', ['title' => $page->title]) ?: $page->title))   {{-- SEO-1 --}}
+@section('description', $page->meta_description ?: \Modules\System\Support\SeoTpl::get('page', 'description', ['title' => $page->title]))
 
 @section('content')
     <section class="band">

@@ -4,8 +4,11 @@
 --}}
 @extends('layouts.site')
 
-@section('title', $category->meta_title ?: $category->name)
-@section('description', $category->meta_description ?: ($category->description ?: t('store.cat.meta', ':name — اسأل على المتاح بالكود والصور على واتساب.', ['name' => $category->name])))
+@php
+    $seoVars = ['name' => $category->name, 'parent' => $category->parent?->name, 'description' => $category->description, 'count' => isset($page) && method_exists($page, 'total') ? $page->total() . ' صنف' : null];
+@endphp
+@section('title', $category->meta_title ?: (\Modules\System\Support\SeoTpl::get('category', 'title', $seoVars) ?: $category->name))   {{-- SEO-1: الخاص بالقسم ← القالب ← الاسم --}}
+@section('description', $category->meta_description ?: (\Modules\System\Support\SeoTpl::get('category', 'description', $seoVars) ?: ($category->description ?: t('store.cat.meta', ':name — اسأل على المتاح بالكود والصور على واتساب.', ['name' => $category->name]))))
 {{-- السيو (STEP 20): نسخ القسم بالفلاتر/الترتيب ما بتتأرشفش · مسار لجوجل --}}
 @if (($filtered || request()->has('sort')) && ($site['seo']->noindex_filtered ?? true))
     @section('noindex', '1')

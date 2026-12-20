@@ -48,6 +48,9 @@ class SiteFallbackController
         if ($page) {
             return view('site.page', ['page' => $page]);
         }
+        if (rescue(fn () => app(\Modules\System\Settings\SeoSettings::class)->log_404, true, false)) {   // SEO-1: سجل الـ 404
+            \Modules\Content\Models\NotFoundLog::record($path, $request->headers->get('referer'));
+        }
 
         abort(404);
     }

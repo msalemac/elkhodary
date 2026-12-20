@@ -52,6 +52,40 @@ class SeoSettings extends Settings
 
     public const BUSINESS_TYPES = ['TireShop' => 'محل كاوتش (TireShop)', 'AutoRepair' => 'مركز صيانة (AutoRepair)', 'AutoPartsStore' => 'قطع غيار (AutoPartsStore)'];
 
+    // ── SEO-1
+    /** [type => ['title' => '…{vars}…', 'description' => '…']] — item · category · service · page */
+    public array $templates = [];
+
+    /** Schema "Product" لكل صنف (الاسم والكود والصور والماركة + السعر لو ظاهر) */
+    public bool $product_schema = true;
+
+    /** JSON-LD إضافي: [['label', 'where' => all|home|path, 'path', 'json']] */
+    public array $extra_schema = [];
+
+    public bool $log_404 = true;
+
+    public const TEMPLATE_TYPES = [
+        'item' => ['صفحة الصنف', '{title} {code} {brand} {category} {summary} {site}'],
+        'category' => ['صفحة القسم', '{name} {parent} {description} {count} {site}'],
+        'service' => ['صفحة الخدمة', '{name} {category} {summary} {site}'],
+        'page' => ['الصفحات الثابتة', '{title} {site}'],
+    ];
+
+    /** القالب بعد التعويض — فاضي لو القالب فاضي. الفواصل اللي بقت يتيمة بتتشال (— | ·) */
+    public function fromTemplate(string $type, string $field, array $vars): string
+    {
+        $tpl = (string) ($this->templates[$type][$field] ?? '');
+        if (trim($tpl) === '') {
+            return '';
+        }
+        $vars['site'] ??= rescue(fn () => app(GeneralSettings::class)->site_name, config('app.name'), false);
+        $out = strtr($tpl, collect($vars)->mapWithKeys(fn ($v, $k) => ['{' . $k . '}' => trim(strip_tags((string) $v))])->all());
+        $out = preg_replace('/\{[a-z_]+\}/', '', $out);
+        $out = (string) preg_replace('/\s*[—|·]\s*(?=[—|·]|\s*$)/u', ' ', trim((string) preg_replace('/\s+/u', ' ', $out)));   // فاصل قبله/بعده فاضي
+
+        return trim((string) preg_replace(['/^\s*[—|·]\s*/u', '/\s+/u'], ['', ' '], $out));
+    }
+
     public function title(?string $page = null, ?string $site = null): string
     {
         $site ??= rescue(fn () => app(GeneralSettings::class)->site_name, config('app.name'), false);

@@ -4,8 +4,12 @@
 --}}
 @extends('layouts.site')
 
-@section('title', $item->title . ' — ' . $code)
-@section('description', $item->summary ?: ($card['summary'] ?: t('store.item.meta', ':title — كود :code. اسأل على السعر والمتاح على واتساب.', ['title' => $item->title, 'code' => $code])))
+@php
+    $seoVars = ['title' => $item->title, 'code' => $code, 'brand' => $item->brand?->name, 'category' => $item->category?->name, 'summary' => $item->summary ?: $card['summary']];
+@endphp
+@section('title', \Modules\System\Support\SeoTpl::get('item', 'title', $seoVars) ?: $item->title . ' — ' . $code)   {{-- SEO-1: قالب السيو --}}
+@section('description', \Modules\System\Support\SeoTpl::get('item', 'description', $seoVars) ?: ($item->summary ?: ($card['summary'] ?: t('store.item.meta', ':title — كود :code. اسأل على السعر والمتاح على واتساب.', ['title' => $item->title, 'code' => $code]))))
+@include('site.partials.product-schema')
 @if ($image)
     {{-- CLOSE-3: صورة مشاركة 1200×630 (الصورة + الكود + اللوجو) للطقم الظاهر — والمعاينة/المسودة بالصورة العادية --}}
     @section('og_image', ($public ?? false) && Route::has('store.og') ? route('store.og', $code) : $image)

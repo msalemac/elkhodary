@@ -17,7 +17,7 @@ use Modules\Visits\Support\Plate;
 /** 🚗 عربية عميل (V-1) — الماركة والموديل والسنة إجباريين */
 class CustomerCar extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'visits';
 

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** 🔧 شغل اتعمل لعربية شركة (L-2) — أساس التقرير الشهري */
 class FleetJob extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     protected $fillable = ['fleet_company_id', 'fleet_vehicle_id', 'done_at', 'work', 'odometer', 'amount', 'invoice_ref', 'notes', 'user_id'];
 
     protected $casts = ['done_at' => 'date', 'amount' => 'decimal:2'];

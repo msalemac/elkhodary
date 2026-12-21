@@ -15,8 +15,14 @@ final class Training
 {
     public const SESSION_KEY = 'training_mode';
 
+    /** للاختبارات بس (الترمينال دايمًا برّه التدريب) */
+    public static ?bool $force = null;
+
     public static function active(): bool
     {
+        if (self::$force !== null) {
+            return self::$force;
+        }
         if (app()->runningInConsole() || ! app()->bound('session')) {
             return false;
         }
@@ -27,7 +33,7 @@ final class Training
     /** الـ Scope يتطبّق؟ (لأ في الترمينال/الطابور) */
     public static function shouldHide(): bool
     {
-        return ! app()->runningInConsole() && ! self::active();
+        return (self::$force !== null || ! app()->runningInConsole()) && ! self::active();
     }
 
     public static function toggle(): bool

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** 🏢 شركة متعاقدة (L-2) */
 class FleetCompany extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     public const STATUSES = ['active' => 'متعاقدة', 'paused' => 'موقوفة', 'ended' => 'انتهى التعاقد'];
 
     protected $fillable = ['name', 'contact_name', 'phone', 'email', 'governorate', 'tax_no', 'status', 'discount_pct', 'payment_terms',

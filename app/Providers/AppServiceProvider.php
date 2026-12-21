@@ -42,6 +42,16 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
+            // 🎓 TR-1: في التدريب — الإضافة للحاجات التشغيلية بس، والتعديل/المسح لبيانات التدريب بس (حتى للمطوّر)
+            if (\Modules\System\Support\Training::active()
+                && in_array($ability, ['create', 'update', 'delete', 'deleteAny', 'forceDelete', 'forceDeleteAny', 'restore', 'restoreAny', 'replicate', 'reorder'], true)
+                && ($c = is_object($target) ? $target::class : $target) && is_string($c) && is_subclass_of($c, \Illuminate\Database\Eloquent\Model::class)
+                && $target !== null && ! ($target instanceof \App\Models\User && $target->getKey() === $user->getKey())) {
+                if (! \Modules\System\Support\TrainingGuard::trainable($c) || (is_object($target) && $target->exists && ! $target->is_training)) {
+                    return false;
+                }
+            }
+
             // المطوّر بيعدّي أي صلاحية — حتى الشاشات اللي هتتعمل بعدين — في اللوحة والترمينال والـ cron
             return method_exists($user, 'hasRole') && $user->hasRole($developer()) ? true : null;
         });

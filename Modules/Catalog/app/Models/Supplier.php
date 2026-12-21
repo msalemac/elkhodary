@@ -9,7 +9,7 @@ use Modules\System\Models\Concerns\LogsChanges;
 /** 🔒 تاجر — سري: عمره ما بيظهر في الموقع، وفي اللوحة بصلاحية field.supplier.view */
 class Supplier extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'catalog';
 

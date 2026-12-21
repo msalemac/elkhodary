@@ -11,6 +11,8 @@ use Modules\Catalog\Models\StorageLocation;
 /** 📒 حركة مخزون (P-3 — 01 §18.6): وارد · صرف · تسوية · حجز · فك حجز · مرتجع · نقل — بالوحدة الأساسية */
 class StockMovement extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     public const UPDATED_AT = null;
 
     public const TYPES = ['in' => 'وارد', 'out' => 'صرف', 'adjust' => 'تسوية', 'reserve' => 'حجز', 'unreserve' => 'فك حجز', 'return' => 'مرتجع', 'transfer' => 'نقل مكان'];

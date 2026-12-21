@@ -12,6 +12,8 @@ use Modules\Catalog\Models\ItemVariant;
 /** 🔖 حجز (P-5): بيقلّل "المتاح" لحد ما يتباع أو يتفك أو تخلص مدته */
 class Reservation extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     public const STATUSES = ['active' => 'محجوز', 'sold' => 'اتباع', 'released' => 'اتفك', 'expired' => 'خلصت مدته'];
 
     public const STATUS_COLORS = ['active' => 'info', 'sold' => 'success', 'released' => 'gray', 'expired' => 'warning'];

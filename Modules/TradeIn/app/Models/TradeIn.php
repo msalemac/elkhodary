@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** ♻️ طلب "بيع طقمك القديم" (L-1) */
 class TradeIn extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     public const KINDS = ['set' => 'جنوط بالكاوتش', 'rims' => 'جنوط بس', 'tires' => 'كاوتش بس'];
 
     public const STATUSES = ['new' => 'جديد', 'reviewing' => 'بنقيّمه', 'offered' => 'اتبعت عرض', 'accepted' => 'وافق ✓', 'rejected' => 'مش مناسب', 'converted' => 'اتحوّل لصنف'];

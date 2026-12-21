@@ -52,7 +52,7 @@ class VisitsReport extends Report
 
     private function base(array $f)
     {
-        return DB::table('visits as v')->when(filled($f['technician'] ?? null), fn ($q) => $q->where('v.technician', 'like', '%' . $f['technician'] . '%'));
+        return DB::table('visits as v')->where('v.is_training', false)->when(filled($f['technician'] ?? null), fn ($q) => $q->where('v.technician', 'like', '%' . $f['technician'] . '%'));
     }
 
     public function build(Period $p, array $f): array
@@ -61,7 +61,7 @@ class VisitsReport extends Report
             ->selectRaw('COUNT(*) as n, COUNT(DISTINCT v.customer_car_id) as cars, SUM(v.report_sent_at IS NOT NULL) as sent')->first(), null, false);
         $now = $t($p);
         $prev = $t($p->previous());
-        $newCars = fn (Period $x) => (int) rescue(fn () => $x->apply(DB::table('customer_cars'), 'created_at')->count(), 0, false);
+        $newCars = fn (Period $x) => (int) rescue(fn () => $x->apply(DB::table('customer_cars')->where('is_training', false), 'created_at')->count(), 0, false);
         $series = $p->series($this->base($f), 'v.visited_at');
         $prevSeries = $p->previous()->series($this->base($f), 'v.visited_at');
 
@@ -73,8 +73,8 @@ class VisitsReport extends Report
         $makes = rescue(fn () => $p->apply($this->base($f), 'v.visited_at')->join('customer_cars as c', 'c.id', '=', 'v.customer_car_id')
             ->join('car_makes as m', 'm.id', '=', 'c.car_make_id')->groupBy('m.id', 'm.name', 'm.name_ar', 'c.model')
             ->selectRaw("COALESCE(NULLIF(m.name_ar, ''), m.name) as make, c.model as model, COUNT(*) as n")->orderByDesc('n')->limit(20)->get(), collect(), false);
-        $due = (int) rescue(fn () => DB::table('customer_cars')->whereNotNull('next_due_date')->where('next_due_date', '<', today())->count(), 0, false);
-        $reminded = (int) rescue(fn () => $p->apply(DB::table('customer_cars'), 'reminded_at')->count(), 0, false);
+        $due = (int) rescue(fn () => DB::table('customer_cars')->where('is_training', false)->whereNotNull('next_due_date')->where('next_due_date', '<', today())->count(), 0, false);
+        $reminded = (int) rescue(fn () => $p->apply(DB::table('customer_cars')->where('is_training', false), 'reminded_at')->count(), 0, false);
 
         $n = (int) ($now->n ?? 0);
         $sent = (int) ($now->sent ?? 0);

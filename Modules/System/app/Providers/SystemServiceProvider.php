@@ -42,6 +42,7 @@ class SystemServiceProvider extends ServiceProvider
         // 🎓 وضع التدريب: زرار في شريط اللوحة + شريط برتقالي وهو شغّال (أسماء الـ hooks كنص)
         FilamentView::registerRenderHook('panels::user-menu.before', fn (): string => view('system::training.toggle')->render());
         FilamentView::registerRenderHook('panels::body.start', fn (): string => view('system::training.banner')->render());
+        \Modules\System\Support\TrainingGuard::register();   // TR-1: التدريب لكل الأقسام
 
         // الموقع العام: كل views الموقع بتاخد $site (الإعدادات مجهّزة للعرض)
         View::composer(['layouts.site', 'site.*', 'errors.*'], fn ($view) => $view->with('site', Site::data()));

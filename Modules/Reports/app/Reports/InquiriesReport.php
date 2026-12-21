@@ -54,7 +54,7 @@ class InquiriesReport extends Report
 
     private function base(array $f)
     {
-        return DB::table('inquiries as q')
+        return DB::table('inquiries as q')->where('q.is_training', false)
             ->when(filled($f['channel'] ?? null), fn ($x) => $x->where('q.channel', $f['channel']))
             ->when(filled($f['user'] ?? null), fn ($x) => $x->where('q.handled_by', $f['user']));
     }

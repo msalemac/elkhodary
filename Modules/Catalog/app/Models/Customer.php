@@ -10,7 +10,7 @@ use Modules\System\Models\Concerns\LogsChanges;
 /** 👥 عميل — بيتعمل لوحده من أول استفسار أو "بلّغني" (بالموبايل) */
 class Customer extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'customers';
 

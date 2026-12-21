@@ -15,7 +15,7 @@ use Modules\System\Models\Concerns\LogsChanges;
 /** 📅 طلب حجز (B-1) — العميل بيختار يوم وفترة، والمركز بيكلّمه يأكد الميعاد */
 class Booking extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'booking';
 

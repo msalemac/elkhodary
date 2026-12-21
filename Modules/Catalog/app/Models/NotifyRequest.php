@@ -12,7 +12,7 @@ use Modules\System\Models\Concerns\LogsChanges;
 /** 🔔 "بلّغني لما ييجي" — بيتطابق لوحده مع أي صنف بيتنشر (NotifyMatcher) والموظف بيبلّغ العميل على واتساب */
 class NotifyRequest extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'notify_requests';
 

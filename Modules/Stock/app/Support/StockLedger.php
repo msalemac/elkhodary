@@ -87,6 +87,7 @@ final class StockLedger
      */
     public static function consume(int $variantId, float $qty, string $refType, ?int $refId, string $note, bool $refresh = true): array
     {
+        self::trainingGuard($variantId);
         $alloc = [];
         $left = round($qty, 3);
         $batches = StockBatch::query()->where('variant_id', $variantId)->where('qty_left', '>', 0)
@@ -139,6 +140,7 @@ final class StockLedger
     /** الجرد: الرصيد الفعلي ← الفرق حركة تسوية (الزيادة دفعة بالمتوسط · النقص صرف FIFO) */
     public static function adjust(int $variantId, float $actual, string $note): float
     {
+        self::trainingGuard($variantId);
         return DB::transaction(function () use ($variantId, $actual, $note) {
             self::refresh($variantId);
             $current = (float) ItemVariant::withTrashed()->whereKey($variantId)->lockForUpdate()->value('stock_qty');
@@ -165,9 +167,18 @@ final class StockLedger
 
     public static function move(int $variantId, string $type, float $qty, ?int $batchId, ?float $unitCost, ?string $refType, ?int $refId, ?string $note, ?int $locationId = null): StockMovement
     {
+        self::trainingGuard($variantId);   // TR-1: كل حركة مخزون بتعدّي من هنا
         return StockMovement::create(['variant_id' => $variantId, 'type' => $type, 'qty' => round($qty, 3), 'batch_id' => $batchId,
             'unit_cost' => $unitCost, 'storage_location_id' => $locationId, 'ref_type' => $refType, 'ref_id' => $refId,
             'note' => $note ? mb_substr($note, 0, 300) : null, 'user_id' => auth()->id(), 'created_at' => now()]);
+    }
+
+    /** TR-1: في التدريب المخزون الحقيقي ما يتلمسش — الشراء والبيع والحجز والجرد على أصناف التدريب بس */
+    public static function trainingGuard(int $variantId): void
+    {
+        if (\Modules\System\Support\Training::active() && ! DB::table('item_variants')->where('id', $variantId)->value('is_training')) {
+            throw new \Modules\System\Support\TrainingBlocked('في وضع التدريب 🎓: الشراء والبيع والحجز والجرد على أصناف التدريب بس (اللي ضفتها وانت في التدريب) — المخزون الحقيقي ما بيتلمسش.');
+        }
     }
 
     /** الرصيد والمحجوز والتكلفة وحالة الطقم — من الدفتر */

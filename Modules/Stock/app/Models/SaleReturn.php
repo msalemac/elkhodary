@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** ↩️ مرتجع بيع (P-5) */
 class SaleReturn extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     protected $fillable = ['number', 'sale_id', 'return_date', 'reason', 'amount', 'user_id'];
 
     protected function casts(): array

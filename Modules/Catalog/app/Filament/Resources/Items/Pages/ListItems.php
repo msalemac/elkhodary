@@ -22,18 +22,14 @@ class ListItems extends ListRecords
         return [
             Action::make('quickAdd')->label('إضافة سريعة 📱')->color('gray')
                 ->url(fn () => \Modules\Catalog\Filament\Pages\QuickAddItem::getUrl()),
-            // 🎓 وضع التدريب: مسح أصنافي التدريبية
-            Action::make('clearTraining')->label('امسح أصنافي التدريبية')->color('warning')->icon('heroicon-o-trash')
-                ->visible(fn () => Training::active())
+            // 🎓 TR-1: مسح كل بيانات التدريب (أصناف، بيع، شراء، عروض، استفسارات…) — الحقيقي ما بيتلمسش
+            Action::make('clearTraining')->label('امسح بيانات التدريب')->color('warning')->icon('heroicon-o-trash')
+                ->visible(fn () => Training::active() || Item::userCanPublish())
                 ->requiresConfirmation()
+                ->modalDescription('بيمسح كل اللي اتعمل في وضع التدريب لكل الموظفين: الأصناف وصورها، البيع والشراء والحجز، العروض، الاستفسارات والعملاء… البيانات الحقيقية ما بتتلمسش.')
                 ->action(function () {
-                    $n = 0;
-                    Item::onlyTraining()->withTrashed()->where('created_by', auth()->id())->get()
-                        ->each(function (Item $item) use (&$n) {
-                            $item->forceDelete();
-                            $n++;
-                        });
-                    Notification::make()->success()->title("اتمسح {$n} صنف تدريبي")->send();
+                    $n = array_sum(\Modules\System\Support\TrainingGuard::purge());
+                    Notification::make()->success()->title($n ? "اتمسح {$n} سطر تدريب" : 'مفيش بيانات تدريب')->send();
                 }),
             CreateAction::make()->label('إضافة صنف'),
         ];

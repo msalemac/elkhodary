@@ -53,7 +53,7 @@ class FleetReport extends Report
 
     private function base(array $f)
     {
-        return DB::table('fleet_jobs as j')->when(filled($f['company'] ?? null), fn ($q) => $q->where('j.fleet_company_id', $f['company']));
+        return DB::table('fleet_jobs as j')->where('j.is_training', false)->when(filled($f['company'] ?? null), fn ($q) => $q->where('j.fleet_company_id', $f['company']));
     }
 
     public function build(Period $p, array $f): array

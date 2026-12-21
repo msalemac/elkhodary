@@ -12,6 +12,8 @@ use Illuminate\Support\Collection;
  */
 class Offer extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     protected $fillable = ['title', 'description', 'type', 'value', 'applies_to', 'category_ids', 'brand_ids', 'item_ids',
         'badge_label', 'badge_color', 'image', 'starts_at', 'ends_at', 'is_active', 'show_on_page', 'sort_order'];
 

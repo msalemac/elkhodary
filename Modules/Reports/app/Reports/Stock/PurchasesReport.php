@@ -59,7 +59,7 @@ class PurchasesReport extends Report
 
     private function invoices(Period $p, array $f)
     {
-        return $p->apply(DB::table('purchase_invoices as pi'), 'pi.invoice_date')->where('pi.status', 'posted')
+        return $p->apply(DB::table('purchase_invoices as pi'), 'pi.invoice_date')->where('pi.status', 'posted')->where('pi.is_training', false)
             ->when(filled($f['supplier'] ?? null), fn ($q) => $q->where('pi.supplier_id', $f['supplier']));
     }
 
@@ -113,7 +113,7 @@ class PurchasesReport extends Report
     {
         $now = $this->totals($p, $f);
         $before = $this->totals($p->previous(), $f);
-        $base = DB::table('purchase_invoices as pi')->where('pi.status', 'posted')
+        $base = DB::table('purchase_invoices as pi')->where('pi.status', 'posted')->where('pi.is_training', false)
             ->when(filled($f['supplier'] ?? null), fn ($q) => $q->where('pi.supplier_id', $f['supplier']));
         $series = $p->series(clone $base, 'pi.invoice_date', 'SUM(pi.total)');
         $prevSeries = $p->previous()->series(clone $base, 'pi.invoice_date', 'SUM(pi.total)');

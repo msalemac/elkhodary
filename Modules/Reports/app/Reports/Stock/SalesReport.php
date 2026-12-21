@@ -72,7 +72,7 @@ class SalesReport extends Report
     private function lines(array $f)
     {
         return DB::table('sale_lines as sl')
-            ->join('sales as s', 's.id', '=', 'sl.sale_id')
+            ->join('sales as s', 's.id', '=', 'sl.sale_id')->where('s.is_training', false)
             ->join('item_variants as v', 'v.id', '=', 'sl.variant_id')
             ->join('items as i', 'i.id', '=', 'v.item_id')
             ->when(filled($f['payment'] ?? null), fn ($q) => $q->where('s.payment_method', $f['payment']))
@@ -94,7 +94,7 @@ class SalesReport extends Report
         $cost = self::cost($f['method'] ?? 'avg');
         $r = rescue(fn () => $p->apply($this->lines($f), 's.sale_date')
             ->selectRaw('SUM(' . self::REV . ') as rev, SUM(' . $cost . ') as cost, COUNT(DISTINCT s.id) as n, SUM(sl.base_qty - sl.returned_qty) as qty')->first(), null, false);
-        $ret = (float) rescue(fn () => $p->apply(DB::table('sales as s'), 's.sale_date')
+        $ret = (float) rescue(fn () => $p->apply(DB::table('sales as s')->where('s.is_training', false), 's.sale_date')
             ->when(filled($f['payment'] ?? null), fn ($q) => $q->where('s.payment_method', $f['payment']))
             ->when(filled($f['user'] ?? null), fn ($q) => $q->where('s.user_id', $f['user']))->sum('s.returned_amount'), 0, false);
         $rev = round((float) ($r->rev ?? 0), 2);

@@ -12,6 +12,8 @@ use Modules\Catalog\Models\Inquiry;
 /** 🧾 بيعة (P-5) — ما بتتعدّلش بعد الحفظ (التصحيح = مرتجع) */
 class Sale extends Model
 {
+    use \Modules\System\Models\Concerns\HasTrainingFlag;   // TR-1
+
     public const PAYMENTS = ['cash' => 'كاش', 'card' => 'فيزا', 'instapay' => 'إنستاباي', 'wallet' => 'محفظة', 'transfer' => 'تحويل بنكي', 'deferred' => 'آجل', 'installments' => 'تقسيط'];
 
     public const STATUSES = ['done' => 'تمت', 'partial' => 'مرتجع جزئي', 'returned' => 'مرتجع كامل'];

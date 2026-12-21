@@ -33,6 +33,10 @@ final class SalesService
             throw new RuntimeException('البيعة مفيهاش سطور');
         }
 
+        foreach ($lines as $l) {
+            StockLedger::trainingGuard((int) $l['variant_id']);
+        }
+
         return DB::transaction(function () use ($head, $lines) {
             // الحجز (لو البيعة جاية منه) بيتفك الأول عشان الكمية ترجع "متاحة" للصرف
             $res = ! empty($head['reservation_id']) ? Reservation::query()->lockForUpdate()->find($head['reservation_id']) : null;
@@ -146,6 +150,7 @@ final class SalesService
 
     public static function reserve(int $variantId, float $qty, array $data = []): Reservation
     {
+        StockLedger::trainingGuard($variantId);
         return DB::transaction(function () use ($variantId, $qty, $data) {
             $v = ItemVariant::query()->whereKey($variantId)->lockForUpdate()->firstOrFail();
             StockLedger::refresh($variantId);

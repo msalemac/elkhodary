@@ -16,7 +16,7 @@ use Modules\Visits\Settings\VisitsSettings;
 /** 🧾 زيارة (V-1): الخدمات · Hunter قبل/بعد · ملاحظات · ملفات · الضبط الجاي · تقرير /r/{token} */
 class Visit extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     protected static string $logName = 'visits';
 

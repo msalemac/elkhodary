@@ -14,7 +14,7 @@ use Modules\System\Models\Concerns\LogsChanges;
 /** 🧾 فاتورة شراء (P-2) — مسودة ← مُرحّلة (P-3) ← ملغية */
 class PurchaseInvoice extends Model
 {
-    use LogsChanges;
+    use LogsChanges, \Modules\System\Models\Concerns\HasTrainingFlag;
 
     public const STATUSES = ['draft' => 'مسودة', 'posted' => 'مُرحّلة', 'cancelled' => 'ملغية'];
 

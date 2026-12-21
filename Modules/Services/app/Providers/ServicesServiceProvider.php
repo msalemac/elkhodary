@@ -14,7 +14,6 @@ class ServicesServiceProvider extends ServiceProvider
     {
         $base = dirname(__DIR__, 2);
         $this->loadMigrationsFrom($base . '/database/migrations');
-        $this->loadViewsFrom($base . '/resources/views', 'services');   // view('services::…')
         $this->loadRoutesFrom($base . '/routes/web.php');                  // S-2: /services …
 
         Nav::register('services', [

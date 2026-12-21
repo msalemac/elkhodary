@@ -117,7 +117,8 @@ final class PanelTheme
         $icon = match ($t['panel_icon_style']) {
             'soft' => 'background:color-mix(in srgb,var(--grp) 14%,transparent);color:var(--grp)!important;',
             'plain' => 'background:transparent;color:var(--grp)!important;padding:.2rem;',
-            default => "background:var(--grp);color:#fff!important;box-shadow:{$tileShadow};",
+            // UI-1: متدرّج بلون المجموعة (فاتح ← اللون ← غامق) بدل اللون الواحد
+            default => "background:linear-gradient(135deg,color-mix(in srgb,var(--grp) 72%,#fff) 0%,var(--grp) 52%,color-mix(in srgb,var(--grp) 72%,#000) 100%);color:#fff!important;box-shadow:{$tileShadow},inset 0 1px 0 rgb(255 255 255/.28);",
         };
 
         $css = ":root{--elk-r:{$r};--elk-rl:{$rl};--elk-ri:{$ri}}html{font-size:{$fs}px}";
@@ -136,13 +137,15 @@ final class PanelTheme
         }
 
         $css .= <<<CSS
-.fi-sidebar-item-btn>.fi-icon{box-sizing:border-box;width:2.125rem;height:2.125rem;padding:.45rem;border-radius:var(--elk-ri);transition:transform .15s ease,box-shadow .15s ease;{$icon}}
-.fi-sidebar-item-btn:hover>.fi-icon{transform:translateY(-1px)}
+.fi-sidebar-item-btn>.fi-icon{box-sizing:border-box;width:2.125rem;height:2.125rem;padding:.45rem;border-radius:var(--elk-ri);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,filter .25s ease;{$icon}}
+.fi-sidebar-item-btn:hover>.fi-icon{transform:scale(1.1) rotate(-6deg);filter:saturate(1.15);box-shadow:0 8px 18px color-mix(in srgb,var(--grp) 45%,transparent),inset 0 1px 0 rgb(255 255 255/.28)}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon{box-shadow:0 0 0 3px color-mix(in srgb,var(--grp) 28%,transparent),0 6px 14px color-mix(in srgb,var(--grp) 40%,transparent)}
+@media (prefers-reduced-motion:reduce){.fi-sidebar-item-btn>.fi-icon,.elk-ic{transition:none!important}.fi-sidebar-item-btn:hover>.fi-icon{transform:none}}
 .fi-sidebar-item.fi-active>.fi-sidebar-item-btn{background:color-mix(in srgb,var(--grp) 11%,transparent)}
-.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label{color:color-mix(in srgb,var(--grp) 78%,#000);font-weight:700}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label{color:color-mix(in srgb,var(--grp) 62%,#000);font-weight:700}
 .dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label{color:color-mix(in srgb,var(--grp) 60%,#fff)}
 .fi-sidebar-item-btn{border-radius:var(--elk-r)}
-.fi-sidebar-group-label{display:flex;align-items:center;gap:.5rem;font-weight:800;color:color-mix(in srgb,var(--grp) 78%,#000)}
+.fi-sidebar-group-label{display:flex;align-items:center;gap:.5rem;font-weight:800;color:color-mix(in srgb,var(--grp) 66%,#000)}
 .dark .fi-sidebar-group-label{color:color-mix(in srgb,var(--grp) 60%,#fff)}
 .fi-sidebar-group-label::before{content:"";width:.5rem;height:.5rem;border-radius:9999px;background:var(--grp);flex:none}
 .fi-section,.fi-ta-ctn,.fi-wi-stats-overview-stat,.fi-modal-window,.fi-dropdown-panel{border-radius:var(--elk-rl)}

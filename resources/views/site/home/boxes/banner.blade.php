@@ -9,7 +9,7 @@
             </div>
         </div>
         @if ($d['url'])
-            <a class="btn" style="background:#fff;color:var(--red)" href="{{ $d['url'] }}" @if (str_starts_with($d['url'], 'http')) target="_blank" rel="noopener" @endif>
+            <a class="btn" style="background:#fff;color:var(--red-t)" href="{{ $d['url'] }}" @if (str_starts_with($d['url'], 'http')) target="_blank" rel="noopener" @endif>
                 {{ $box->opt('button_label') ?: t('home.banner_button', 'كلّمنا دلوقتي') }}</a>
         @endif
     </div>

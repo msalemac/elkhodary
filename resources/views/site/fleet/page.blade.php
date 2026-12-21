@@ -8,7 +8,7 @@
     <style>
         .fl-points{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 22px}
         .fl-points div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:800;display:flex;gap:8px;align-items:center}
-        .fl-points div::before{content:"✓";color:var(--red);font-weight:900}
+        .fl-points div::before{content:"✓";color:var(--red-t);font-weight:900}
         .fl-form{display:grid;gap:14px}.fl-form label{display:grid;gap:6px;font-weight:700}
         .fl-form input,.fl-form select,.fl-form textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
         .fl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}

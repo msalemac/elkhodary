@@ -588,7 +588,11 @@ Require valid-user
 | 10 | N-1 (إشعارات الموظفين) | `migrate --force` · `shield:generate …` · `RolesSeeder` · `help:sync` · `optimize:clear` |
 | 11 | V-3 (إنستجرام وتيك توك) | `migrate --force` · `help:sync` · `optimize:clear` |
 | 12 | SEO-1 (السيو الكامل) | `migrate --force` · `shield:generate …` · `RolesSeeder` · `help:sync` · `optimize:clear` |
-| 13 | D-1 (الوثائق) | — |
+| 13 | D-1 (الوثائق + دليل PDF) | `view:clear` |
+| 14 | H-1 (شرح الصفحات الجديدة) | `help:sync` · `optimize:clear` |
+| 15 | TR-1 (التدريب لكل الأقسام) | `migrate --force` · `help:sync` · `optimize:clear` |
+| 16 | PERF-1 (سرعة اللوحة) | `optimize:clear` · `optimize` · `filament:optimize` |
+| 17 | UI-1 (النهاري والليلي والأيقونات) | `optimize:clear` · `view:clear` |
 
 `RolesSeeder` = `~/bin/php artisan db:seed --class="Modules\System\Database\Seeders\RolesSeeder" --force`
 

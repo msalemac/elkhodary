@@ -19,7 +19,7 @@
                 <span></span>
                 <button class="btn b-red" type="submit">{{ t('store.search.go', 'ابحث') }}</button>
                 @if (Route::has('fitment.read'))
-                    <a class="search-tip" href="{{ route('fitment.read') }}" style="grid-column:1/-1;font-size:14px;font-weight:700;color:var(--red)">{{ t('store.search.dont_know', 'مش عارف مقاسك؟ اقرا كاوتشك ←') }}</a>
+                    <a class="search-tip" href="{{ route('fitment.read') }}" style="grid-column:1/-1;font-size:14px;font-weight:700;color:var(--red-t)">{{ t('store.search.dont_know', 'مش عارف مقاسك؟ اقرا كاوتشك ←') }}</a>
                 @endif
             </form>
         @endisset

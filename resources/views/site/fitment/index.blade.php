@@ -25,7 +25,7 @@
                                 @foreach ($sizes as $sz)<a class="ltr" href="{{ route('fitment', ['size' => $sz]) }}">{{ $d }}": {{ $sz }}</a>@endforeach
                             @endforeach
                         </div>
-                        <a href="{{ route('fitment.calculator', ['size' => $result['size'][0] . '/' . $result['size'][1] . 'R' . $result['size'][2]]) }}" style="font-weight:800;color:var(--red)">{{ t('fit.open_calc', 'افتح حاسبة المقاسات ←') }}</a>
+                        <a href="{{ route('fitment.calculator', ['size' => $result['size'][0] . '/' . $result['size'][1] . 'R' . $result['size'][2]]) }}" style="font-weight:800;color:var(--red-t)">{{ t('fit.open_calc', 'افتح حاسبة المقاسات ←') }}</a>
                     </div>
                 @endif
                 @include('site.fitment.legend')

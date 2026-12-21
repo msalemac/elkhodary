@@ -8,9 +8,9 @@
     .rpt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.75rem}
     .rpt-k{border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.8rem 1rem}
     .rpt-k b{display:block;font-size:1.6rem;font-weight:800;line-height:1.2}
-    .rpt-k span{opacity:.7;font-size:.9rem}
+    .rpt-k span{opacity:.7;font-size:.9rem}.rpt-k .rpt-up span,.rpt-k .rpt-down span{opacity:1}
     .rpt-k small{display:block;margin-top:.25rem;font-size:.8rem}
-    .rpt-up{color:#16a34a}.rpt-down{color:#dc2626}.rpt-flat{opacity:.6}
+    .rpt-up{color:#15803d}.rpt-down{color:#b91c1c}.dark .rpt-up{color:#4ade80}.dark .rpt-down{color:#f87171}.rpt-flat{opacity:.6}
     .rpt-box{border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.9rem 1rem}
     .rpt-box h3{font-weight:800;margin:0 0 .35rem;font-size:1.05rem}
     .rpt-note{opacity:.7;font-size:.85rem;margin:0 0 .5rem}
@@ -41,7 +41,7 @@
                     @if ($compare && array_key_exists('prev', $k))
                         <small class="{{ $cls }}">
                             @if ($ch !== null){{ $ch > 0 ? '▲' : ($ch < 0 ? '▼' : '■') }} {{ $fmtv(abs($ch), 'pct') }} @endif
-                            <span style="opacity:.8">· قبلها {{ $fmtv($k['prev'], $f) }}</span>
+                            <span style="font-weight:600">· قبلها {{ $fmtv($k['prev'], $f) }}</span>
                         </small>
                     @endif
                 </div>

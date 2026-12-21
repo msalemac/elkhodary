@@ -54,6 +54,28 @@ final class Brand
     }
 
     /**
+     * UI-1: لون اللوحة الأساسي اللي Filament بيحسب منه شكل الزراير (خلفية غامقة وكلام أبيض للألوان الغامقة).
+     * لو اتسجّل لون فاتح (Amber) والـ CSS قلبه أحمر ← الزراير كانت بتطلع سلمون وكلامها بني (مقروءة بالعافية).
+     */
+    public static function panelPrimary(): array
+    {
+        return rescue(function () {
+            $look = app(AppearanceSettings::class);
+
+            if (! ($look->panel_brand_colors ?? false)) {
+                return Color::Amber;
+            }
+            $hex = static::hex($look->primary_color, self::DEFAULT_PRIMARY);
+            // الزرار = 600 والـ hover = 500، والاتنين لازم الأبيض عليهم ≥ 4.5 وإلا Filament بيرجع لزرار فاتح بكلام غامق.
+            // فـ 500 = لون البراند نفسه، و600 = أغمق منه 14% (array_replace مش [...]: الـ spread بيعيد ترقيم المفاتيح)
+            $rgb = sscanf($hex, '#%02x%02x%02x');
+            $dark = vsprintf('#%02X%02X%02X', array_map(fn (int $c): int => (int) round($c * .86), $rgb));
+
+            return array_replace(Color::hex($hex), [500 => $hex, 600 => $dark]);
+        }, Color::Amber, false);
+    }
+
+    /**
      * ألوان اللوحة من إعدادات المظهر: CSS بيغيّر متغيرات primary بتاعة Filament.
      * بيتحط آخر الـ <head> فبيكسب على ألوان الـ Panel الافتراضية.
      */
@@ -65,7 +87,7 @@ final class Brand
                 return '';
             }
 
-            $palette = Color::hex(static::hex($look->primary_color, self::DEFAULT_PRIMARY));
+            $palette = static::panelPrimary();
         } catch (\Throwable) {
             return '';
         }

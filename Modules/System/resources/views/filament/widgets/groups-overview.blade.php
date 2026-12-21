@@ -10,17 +10,21 @@
         .elk-dash-head h2{margin:0;font-size:1.6rem;font-weight:800}
         .elk-dash-head p{margin:.2rem 0 0;color:rgb(91 98 117)}
         .elk-dash-actions{display:flex;flex-wrap:wrap;gap:.5rem}
-        .elk-dash-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 1.1rem;border-radius:var(--elk-r,.5rem);background:var(--c);color:#fff!important;font-weight:700;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+        .elk-dash-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 1.1rem;border-radius:var(--elk-r,.5rem);background:color-mix(in srgb,var(--c) 82%,#000);color:#fff!important;font-weight:700;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
         .elk-dash-btn svg{width:1.15rem;height:1.15rem}
         .elk-dash-stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
         .elk-card{background:#fff;border:1px solid rgb(230 232 238);border-radius:var(--elk-rl,.875rem);box-shadow:0 1px 2px rgb(16 24 40/.05),0 4px 12px rgb(16 24 40/.05)}
         .dark .elk-card{background:rgb(24 24 27);border-color:rgb(255 255 255/.08)}
         .elk-stat{padding:1rem;display:flex;flex-direction:column;gap:.25rem;border-top:3px solid var(--c)}
-        .elk-stat span{font-size:.82rem;color:rgb(91 98 117)}
+        .elk-stat span{font-size:.82rem;color:rgb(82 88 104)}.dark .elk-stat span{color:rgb(161 161 170)}
         .elk-stat strong{font-size:1.75rem;font-weight:800;line-height:1.2}
         .elk-dash-groups{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}
         .elk-group{padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
-        .elk-tile{width:3.25rem;height:3.25rem;border-radius:var(--elk-rl,.875rem);background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px color-mix(in srgb,var(--c) 32%,transparent)}
+        .elk-tile{width:3.25rem;height:3.25rem;border-radius:var(--elk-rl,.875rem);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 72%,#fff) 0%,var(--c) 52%,color-mix(in srgb,var(--c) 72%,#000) 100%);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px color-mix(in srgb,var(--c) 32%,transparent),inset 0 1px 0 rgb(255 255 255/.28);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+        .elk-group{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}.elk-group:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 40%,transparent);box-shadow:0 14px 30px color-mix(in srgb,var(--c) 18%,transparent)}
+        .elk-group:hover .elk-tile{transform:scale(1.08) rotate(-6deg);box-shadow:0 12px 24px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgb(255 255 255/.28)}
+        .elk-dash-btn{transition:transform .2s ease,filter .2s ease}.elk-dash-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+        @media (prefers-reduced-motion:reduce){.elk-tile,.elk-group,.elk-dash-btn{transition:none!important;transform:none!important}}
         .elk-tile svg{width:1.7rem;height:1.7rem}
         .elk-group h3{margin:0;font-size:1.1rem;font-weight:800}
         .elk-group p{margin:.15rem 0 0;font-size:.85rem;color:rgb(91 98 117)}

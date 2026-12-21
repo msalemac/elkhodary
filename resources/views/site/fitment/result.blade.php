@@ -115,7 +115,7 @@
                                     <td style="white-space:normal">{{ $tr['how'] }}</td>
                                     <td>{{ $tr['effect'] }}</td>
                                     <td>
-                                        @if (isset($tr['rim']))<a href="{{ $base }}?{{ http_build_query($keep + ['rim' => $tr['rim']]) }}" style="color:var(--red);font-weight:800">{{ $tr['available'] ?? t('fit.t.see', 'شوف') }} ←</a>
+                                        @if (isset($tr['rim']))<a href="{{ $base }}?{{ http_build_query($keep + ['rim' => $tr['rim']]) }}" style="color:var(--red-t);font-weight:800">{{ $tr['available'] ?? t('fit.t.see', 'شوف') }} ←</a>
                                         @else{{ $tr['available'] ?? '—' }}@endif
                                     </td>
                                 </tr>

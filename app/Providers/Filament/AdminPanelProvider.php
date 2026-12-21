@@ -40,9 +40,7 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: true,
             )
             ->multiFactorAuthenticationRequiredMiddlewareName(\Modules\System\Http\Middleware\RequireTwoFactor::class)
-            ->colors([
-                'primary' => Color::Amber,
-            ])
+            ->colors(fn (): array => ['primary' => \Modules\System\Support\Brand::panelPrimary()])
             // LOOK-1: نفس اسم ولوجو الموقع (الإعدادات ← الهوية) — لو مفيش لوجو يفضل الاسم مكتوب
             ->brandName(fn () => rescue(fn () => app(\Modules\System\Settings\GeneralSettings::class)->site_name, null, false) ?: config('app.name'))
             ->brandLogo(fn () => rescue(fn () => ($l = app(\Modules\System\Settings\GeneralSettings::class)->logo_light) ? \Illuminate\Support\Facades\Storage::disk('public')->url($l) : null, null, false))

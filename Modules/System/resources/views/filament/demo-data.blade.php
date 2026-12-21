@@ -1,4 +1,5 @@
 <x-filament-panels::page>
+    <style>.elk-ok{color:#15803d}.dark .elk-ok{color:#4ade80}</style>
     <div dir="rtl" style="display:flex;flex-direction:column;gap:1rem">
         <x-filament::section>
             <x-slot name="heading">إيه ده؟</x-slot>
@@ -17,7 +18,7 @@
                 @forelse ($this->getGroups() as $name => $g)
                     <div style="border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem">
                         <div style="min-width:0">
-                            <div style="font-weight:700"><code>{{ $name }}</code> @if ($g['seeded'])<span style="color:#16a34a">✓ متضافة</span>@endif</div>
+                            <div style="font-weight:700"><code>{{ $name }}</code> @if ($g['seeded'])<span class="elk-ok">✓ متضافة</span>@endif</div>
                             <div style="opacity:.7;font-size:.875rem">{{ $g['label'] }}</div>
                         </div>
                         <div style="flex:none">{{ ($this->seedGroupAction)(['name' => $name]) }}</div>

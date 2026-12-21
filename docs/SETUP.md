@@ -592,7 +592,11 @@ Require valid-user
 | 14 | H-1 (شرح الصفحات الجديدة) | `help:sync` · `optimize:clear` |
 | 15 | TR-1 (التدريب لكل الأقسام) | `migrate --force` · `help:sync` · `optimize:clear` |
 | 16 | PERF-1 (سرعة اللوحة) | `optimize:clear` · `optimize` · `filament:optimize` |
-| 17 | UI-1 (النهاري والليلي والأيقونات) | `optimize:clear` · `view:clear` |
+| 17 | FIX-71 (optimize عند views) | `optimize:clear` · `optimize` · `filament:optimize` |
+| 18 | UI-1 (النهاري والليلي والأيقونات) | `optimize:clear` · `view:clear` |
+| 19 | D-2 (دليلين PDF + ملف النقل) | `git rm docs/elkhodary-guide.pdf` |
+
+> بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 
 `RolesSeeder` = `~/bin/php artisan db:seed --class="Modules\System\Database\Seeders\RolesSeeder" --force`
 

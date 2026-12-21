@@ -115,6 +115,14 @@ final class Maintenance
             'value' => is_link($link) ? '→ ' . readlink($link) : (file_exists($link) ? 'فولدر عادي مش لينك!' : 'مش موجود'),
             'hint' => $linkOk ? null : 'دوس "إصلاح لينك الصور"'];
 
+        // ⚡ PERF-1: OPcache — من غيره PHP بيعيد قراية كل ملف مع كل طلب (اللوحة أبطأ 2-3 مرات)
+        $oc = function_exists('opcache_get_status') ? @opcache_get_status(false) : false;
+        $rows[] = ['label' => 'سرعة اللوحة (OPcache)', 'ok' => ($oc['opcache_enabled'] ?? false) ? true : false,
+            'value' => ($oc['opcache_enabled'] ?? false)
+                ? 'شغّال · ' . round(($oc['memory_usage']['used_memory'] ?? 0) / 1048576) . 'MB · نسبة النجاح ' . round($oc['opcache_statistics']['opcache_hit_rate'] ?? 0) . '%'
+                : 'مقفول',
+            'hint' => ($oc['opcache_enabled'] ?? false) ? null : 'WHM ← MultiPHP INI Editor (أو cPanel ← Select PHP Version ← Options): opcache.enable=On · opcache.memory_consumption=256 · opcache.max_accelerated_files=20000 · opcache.validate_timestamps=On'];
+
         // البيئة
         $rows[] = ['label' => 'البيئة', 'ok' => ! (app()->isProduction() && config('app.debug')),
             'value' => 'APP_ENV=' . app()->environment() . ' · DEBUG=' . (config('app.debug') ? 'on' : 'off') . ' · ' . parse_url((string) config('app.url'), PHP_URL_HOST),

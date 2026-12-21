@@ -110,6 +110,9 @@ echo "https://الدومين/server-check.php?key=$KEY"
 | `post_max_size` | 64M |
 | `max_input_vars` | 5000 |
 | `display_errors` | Off |
+| `opcache.enable` | On ⚡ (سرعة اللوحة — النظام ← الصيانة بتقولك شغّال ولا لأ) |
+| `opcache.memory_consumption` | 256 |
+| `opcache.max_accelerated_files` | 20000 |
 
 ### 3.2 الإضافات (WHM ← EasyApache 4 ← PHP Extensions)
 فعّل الناقص من القايمة في §1 للـ `ea-php84`. **مش معاك WHM؟** اطلبها من الدعم برسالة الفاحص.

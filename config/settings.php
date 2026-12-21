@@ -6,9 +6,12 @@ return [
      * Each settings class used in your application must be registered, you can
      * put them (manually) here.
      */
-    'settings' => [
-
-    ],
+    'settings' => array_map(
+        // ⚡ PERF-1: إعدادات المديولات (Modules/X/app/Settings/Y.php ← Modules\X\Settings\Y). من غير تسجيلها
+        // كل قراية كانت بتعمل نسخة جديدة واستعلام للقاعدة (44 مرة في صفحة الأصناف)
+        fn (string $f): string => 'Modules\\' . basename(dirname($f, 3)) . '\\Settings\\' . basename($f, '.php'),
+        glob(base_path('Modules/*/app/Settings/*.php')) ?: []
+    ),
 
     /*
      * The path where the settings classes will be created.

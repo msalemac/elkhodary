@@ -28,6 +28,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path(config('app.admin_path'))
+            // ⚡ PERF-1: التنقل جوه اللوحة من غير إعادة تحميل الصفحة كلها (CSS/JS/الخطوط بتفضل)
+            ->spa()
+            ->spaUrlExceptions(fn (): array => [url('/_system/*'), url('/reports/print*')])
             ->login(\App\Filament\Pages\Auth\Login::class)
             // A-1: التحقق بخطوتين — الميزة بتتفتح من النظام ← الأمان (TwoFactorApp بيقفلها لو مقفولة)،
             // و"إجباري" للأدوار المختارة هناك بيتفحص في RequireTwoFactor (مش وقت تسجيل الروابط).

@@ -194,22 +194,54 @@ final class Demo
         return DB::table('demo_records')->exists();
     }
 
+    /**
+     * FIX-73: بيع/شراء اتعمل تجربة على أصناف تجريبية — سطوره بتمنع مسح الصنف (sale_lines / purchase_invoice_lines ← RESTRICT).
+     * بيشيل السطور دي بس، والفاتورة اللي تفضى بعدها. سطور الأصناف الحقيقية ما بتتلمسش.
+     */
+    private static function clearDemoStock(): int
+    {
+        $items = DB::table('demo_records')->where('kind', 'model')->where('record_type', \Modules\Catalog\Models\Item::class)->pluck('record_id');
+        $variants = DB::table('item_variants')->whereIn('item_id', $items)->pluck('id');
+        if ($variants->isEmpty()) {
+            return 0;
+        }
+        $sales = DB::table('sale_lines')->whereIn('variant_id', $variants)->distinct()->pluck('sale_id');
+        $invoices = DB::table('purchase_invoice_lines')->whereIn('variant_id', $variants)->distinct()->pluck('purchase_invoice_id');
+        $n = DB::table('sale_lines')->whereIn('variant_id', $variants)->delete()
+           + DB::table('purchase_invoice_lines')->whereIn('variant_id', $variants)->delete();
+        $n += DB::table('sales')->whereIn('id', $sales)
+            ->whereNotExists(fn ($q) => $q->from('sale_lines')->whereColumn('sale_lines.sale_id', 'sales.id'))->delete();
+        $n += DB::table('purchase_invoices')->whereIn('id', $invoices)
+            ->whereNotExists(fn ($q) => $q->from('purchase_invoice_lines')->whereColumn('purchase_invoice_lines.purchase_invoice_id', 'purchase_invoices.id'))->delete();
+
+        return $n;
+    }
+
     /** المسح: من الأحدث للأقدم (الأبناء قبل الآباء) + رجوع الإعدادات */
     public static function clear(): array
     {
         $deleted = 0;
         $missing = 0;
+        $kept = [];   // سجلات تجريبية لسه فيه بيانات حقيقية معتمدة عليها ← بتفضل (ومتعلّمة تجريبي)
         self::$running = true;
         try {
-            foreach (DB::table('demo_records')->where('kind', 'model')->orderByDesc('id')->cursor() as $row) {
+            $deleted += self::clearDemoStock();
+            foreach (DB::table('demo_records')->where('kind', 'model')->orderByDesc('id')->get() as $row) {
                 $class = $row->record_type;
                 $soft = class_exists($class) && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($class), true);
                 $model = class_exists($class)
                     ? ($soft ? $class::withTrashed()->find($row->record_id) : $class::query()->find($row->record_id))
                     : null;
                 if ($model) {
-                    $soft ? $model->forceDelete() : $model->delete();   // التجريبي بيتشال نهائي
-                    $deleted++;
+                    try {
+                        $soft ? $model->forceDelete() : $model->delete();   // التجريبي بيتشال نهائي
+                        $deleted++;
+                    } catch (\Illuminate\Database\QueryException $e) {
+                        if (($e->errorInfo[0] ?? '') !== '23000') {
+                            throw $e;
+                        }
+                        $kept[] = $row->id;   // FIX-73: مفتاح أجنبي (حاجة حقيقية بتشاور عليه) — يفضل بدل ما الأمر يقع في النص
+                    }
                 } else {
                     $missing++;
                 }
@@ -233,12 +265,12 @@ final class Demo
                     $settings->save();
                 }
             }
-            DB::table('demo_records')->delete();
+            DB::table('demo_records')->whereNotIn('id', $kept)->delete();
         } finally {
             self::$running = false;
         }
 
-        $result = ['deleted' => $deleted, 'missing' => $missing];
+        $result = ['deleted' => $deleted, 'missing' => $missing, 'kept' => count($kept)];
         rescue(fn () => activity('system')->causedBy(auth()->user())->withProperties($result)->log('مسح البيانات التجريبية'), report: false);
 
         return $result;

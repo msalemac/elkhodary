@@ -23,7 +23,14 @@ class DemoClearCommand extends Command
         }
 
         $result = Demo::clear();
+        // FIX-50: أرصدة المخزون ترجع مظبوطة (زي زرار اللوحة)
+        if (array_key_exists('stock:rebuild', $this->getApplication()->all())) {
+            $this->call('stock:rebuild');
+        }
         $this->info("✔ اتمسح {$result['deleted']} سجل" . ($result['missing'] ? " ({$result['missing']} كانوا متمسحين قبل كده)" : ''));
+        if ($result['kept']) {
+            $this->warn("⚠ {$result['kept']} سجل تجريبي فضل — فيه بيانات حقيقية بتشاور عليه (مثلًا فاتورة فيها صنف حقيقي وتجريبي). شوفه من النظام ← البيانات التجريبية.");
+        }
 
         return self::SUCCESS;
     }

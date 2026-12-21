@@ -119,7 +119,7 @@ class DemoData extends Page
                     if (array_key_exists('stock:rebuild', \Illuminate\Support\Facades\Artisan::all())) {
                         rescue(fn () => \Illuminate\Support\Facades\Artisan::call('stock:rebuild'), report: false);
                     }
-                    Notification::make()->success()->title('اتمسحت ✓')->body("اتمسح {$result['deleted']} سجل")->send();
+                    Notification::make()->success()->title('اتمسحت ✓')->body("اتمسح {$result['deleted']} سجل" . ($result['kept'] ? " · ⚠ فضل {$result['kept']} — فيه بيانات حقيقية بتشاور عليه" : ''))->send();
                 }),
         ];
     }

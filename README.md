@@ -6,7 +6,7 @@
 
 مبني على **Laravel 13 + Filament 5 + PHP 8.4** بنظام **موديولات منفصلة** (nwidart/laravel-modules)، وكل حاجة في الموقع — الكلام والقوايم والألوان والأقسام والأسعار والصلاحيات — بتتظبط من اللوحة من غير كود.
 
-> 📘 **التركيب خطوة بخطوة:** [`docs/SETUP.md`](docs/SETUP.md) · 🚀 **النقل من dev للدومين الرئيسي:** [`docs/DEPLOY-MAIN.md`](docs/DEPLOY-MAIN.md) · 📕 **الدليل المصوّر:** [للمدير والموظفين](docs/elkhodary-guide-manager.pdf) · [للمطوّر](docs/elkhodary-guide-developer.pdf) · 📂 تفاصيل كل خطوة اتنفذت: [`docs/steps/`](docs/steps)
+> 📘 **التركيب خطوة بخطوة:** [`docs/SETUP.md`](docs/SETUP.md) · 🚀 **النقل من dev للدومين الرئيسي:** [`docs/DEPLOY-MAIN.md`](docs/DEPLOY-MAIN.md) · 📕 **الدليل المصوّر:** [للمدير والموظفين](docs/elkhodary-guide-manager.pdf) · [للمطوّر](docs/elkhodary-guide-developer.pdf) · 📚 الأدلة: [العميل](docs/guides/CUSTOMER.md) · [الموظف](docs/guides/STAFF.md) · [المدير](docs/guides/MANAGER.md) · [المطوّر](docs/guides/DEVELOPER.md) · 📂 تفاصيل كل خطوة اتنفذت: [`docs/steps/`](docs/steps)
 
 ---
 
@@ -268,6 +268,11 @@ DB_CONNECTION=mysql DB_DATABASE=elkhodary_test CACHE_STORE=array php vendor/bin/
 |---|---|
 | `docs/SETUP.md` | التركيب والنشر والنقل من الصفر للإطلاق |
 | `docs/DEPLOY-MAIN.md` | نقل المشروع من dev للإنتاج (GitHub + السيرفر + الدومين) خطوة بخطوة |
+| `docs/guides/CUSTOMER.md` | دليل العميل — إزاي يستخدم الموقع |
+| `docs/guides/STAFF.md` | دليل الموظف (إدخال البيانات) |
+| `docs/guides/MANAGER.md` | دليل المدير — كل شاشات اللوحة اللي بيشوفها + الشغل اليومي |
+| `docs/guides/DEVELOPER.md` | دليل المطوّر — طريقة العمل والأوامر والقواعد |
+| `scripts/check-docs.sh` | التأكد إن الوثائق والكود كلهم على GitHub (main) ومطابقين |
 | `docs/elkhodary-guide-manager.pdf` | الدليل المصوّر للمدير والموظفين (الموقع + الشاشات اللي بيشوفوها) |
 | `docs/elkhodary-guide-developer.pdf` | الدليل المصوّر للمطوّر (كل الشاشات + البنية والسيرفر والأوامر وحل المشاكل) |
 | `docs/01-…` | المشروع والإمكانيات (المرجع الأساسي + حالة التنفيذ) |

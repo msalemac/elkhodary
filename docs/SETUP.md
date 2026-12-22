@@ -595,6 +595,12 @@ Require valid-user
 | 17 | FIX-71 (optimize عند views) | `optimize:clear` · `optimize` · `filament:optimize` |
 | 18 | UI-1 (النهاري والليلي والأيقونات) | `optimize:clear` · `view:clear` |
 | 19 | D-2 (دليلين PDF + ملف النقل) | `git rm docs/elkhodary-guide.pdf` |
+| 20 | FIX-72 (ملف الـ heartbeat) | `git rm --cached storage/framework/scheduler-heartbeat` |
+| 21 | FIX-73 (مسح التجريبي) | — |
+| 22 | FIX-74 (نسخ الصور في النسخ الاحتياطي) | — |
+| 23 | FIX-75 (ستايل الموبايل) | `view:clear` |
+| 24 | FIX-76 (الفوتر) | `migrate --force` · `help:sync` · `optimize:clear` |
+| 25 | D-3 (أدلة md + ملف النقل الفعلي + check-docs) | `bash scripts/check-docs.sh` |
 
 > بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 

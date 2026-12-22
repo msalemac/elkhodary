@@ -189,7 +189,7 @@
             e.preventDefault(); deferred = e;
             if (canAsk) bar.hidden = false;
         });
-        if (canAsk && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+        if (canAsk && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) {
             bar.querySelector('[data-ios]').hidden = false;
             bar.querySelector('[data-android]').hidden = true;
             bar.querySelector('[data-install-yes]').hidden = true;
@@ -458,4 +458,11 @@
         dlg.querySelector('[data-fw-close]')?.addEventListener('click', () => dlg.close());
         dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     }
+})();
+
+/* FIX-76: الزرار العايم "اختار لعربيتك" بيتخفى لما الفوتر يبان (كان بيغطي مواعيد العمل) */
+(() => {
+    const foot = document.querySelector('.s-footer');
+    if (!foot || !('IntersectionObserver' in window) || !document.querySelector('.fw-fab')) return;
+    new IntersectionObserver(([e]) => document.body.classList.toggle('at-foot', e.isIntersecting), { rootMargin: '0px 0px -40px 0px' }).observe(foot);
 })();

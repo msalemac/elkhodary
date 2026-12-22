@@ -160,9 +160,11 @@ class ManageAppearance extends SettingsPage
                         ->collapsible()
                         ->columns(3)
                         ->schema([
-                            Toggle::make('footer_show_social')->label('السوشيال ميديا')->inline(false),
+                            Toggle::make('footer_show_social')->label('السوشيال ميديا')->inline(false)->withHelp('look.footer'),
                             Toggle::make('footer_show_hours')->label('مواعيد العمل')->inline(false),
-                            Toggle::make('footer_show_map')->label('الخريطة')->inline(false),
+                            Toggle::make('footer_show_map')->label('زرار الخريطة')->inline(false),
+                            Toggle::make('footer_show_payments')->label('طرق الدفع')->inline(false),
+                            Toggle::make('footer_show_review')->label('زرار "قيّمنا على جوجل"')->inline(false),
                             TextInput::make('copyright_text')->label('سطر الحقوق')->maxLength(200)
                                 ->placeholder('لو فاضي ← © السنة + اسم الموقع')
                                 ->columnSpanFull(),

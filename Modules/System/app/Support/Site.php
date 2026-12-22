@@ -111,6 +111,8 @@ final class Site
                 'footer_social' => (bool) ($a?->footer_show_social ?? true),
                 'footer_hours' => (bool) ($a?->footer_show_hours ?? true),
                 'footer_map' => (bool) ($a?->footer_show_map ?? false),
+                'footer_payments' => (bool) ($a?->footer_show_payments ?? true),
+                'footer_review' => (bool) ($a?->footer_show_review ?? true),
                 'copyright' => $a?->copyright_text,
                 // STEP 12b: الحجم والحواف والظلال (المظهر ← الموقع) ← متغيرات CSS في layouts.site
                 'font_size' => ['sm' => 15, 'md' => 16, 'lg' => 17, 'xl' => 18][$a?->site_font_size ?? 'md'] ?? 16,

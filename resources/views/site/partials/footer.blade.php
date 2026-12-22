@@ -1,24 +1,39 @@
-{{-- 🛞 الفوتر (النموذج المعتمد): عن المركز + طرق الدفع · روابط (القوائم ← الفوتر) · التواصل والمواعيد --}}
+{{-- 🛞 الفوتر: عن المركز + طرق الدفع · روابط (المظهر ← القوايم ← الفوتر) · التواصل والمواعيد — كل جزء بيتخفى من المظهر ← المظهر ← الفوتر --}}
 @php
     $look = $site['look'];
     $contact = $site['contact'];
     $hours = $contact['hours'];
-    $pay = array_filter(array_map('trim', explode('،', t('store.footer.payments', 'كاش،Visa،Mastercard،ميزة،تقسيط في المركز'))));
+    $pay = ($look['footer_payments'] ?? true) ? array_filter(array_map('trim', explode('،', t('store.footer.payments', 'كاش،Visa،Mastercard،ميزة،تقسيط في المركز')))) : [];
+    // FIX-76: أيقونة لكل رابط — من القايمة، ولو فاضية بتتختار من الاسم
+    $guess = static function (string $label): string {
+        foreach ([
+            'نحن|عنّا|عنا' => 'info', 'ضمان|استبدال' => 'shield-check', 'خصوصي' => 'lock', 'شروط|أحكام' => 'scroll',
+            'شحن|توصيل' => 'truck', 'أسئلة|سؤال' => 'question', 'تواصل|اتصل' => 'phone', 'خدم' => 'wrench',
+            'حاسب|مقاس' => 'calculator', 'بيع|طقمك' => 'hand-coins', 'شرك|أسطول|أساطيل' => 'buildings',
+            'عروض|خصم' => 'percent', 'حجز|ميعاد' => 'calendar-check', 'شغل|ركّبناه|ركبناه' => 'camera', 'جنط|جنوط' => 'circle-notch', 'كاوتش' => 'tire',
+        ] as $re => $icon) {
+            if (preg_match('/' . $re . '/u', $label)) {
+                return $icon;
+            }
+        }
+
+        return 'arrow-up-left';
+    };
 @endphp
 <footer class="s-footer">
     <div class="wrap">
-        <div>
+        <div class="f-about">
             @if ($site['logo_dark'] ?: $site['logo'])
                 <img src="{{ $site['logo_dark'] ?: $site['logo'] }}" alt="{{ $site['name'] }}">
             @else
                 <h4 style="font-size:22px">{{ $site['name'] }}</h4>
             @endif
-            @if ($site['description'])<p style="margin-top:10px">{{ $site['description'] }}</p>@endif
+            @if ($site['description'])<p>{{ $site['description'] }}</p>@endif
             @if ($pay)
-                <div class="payicons">@foreach ($pay as $p)<span>{{ $p }}</span>@endforeach</div>
+                <div class="payicons"><x-site-icon name="credit-card" />@foreach ($pay as $p)<span>{{ $p }}</span>@endforeach</div>
             @endif
-            @if ($review = $site['store']?->review_url ?? null)
-                <a class="btn b-line review" href="{{ $review }}" target="_blank" rel="noopener" style="margin-top:12px;color:#fff">⭐ {{ t('store.review', 'قيّمنا على جوجل') }}</a>
+            @if (($look['footer_review'] ?? true) && ($review = $site['store']?->review_url ?? null))
+                <a class="f-review" href="{{ $review }}" target="_blank" rel="noopener"><span>⭐⭐⭐⭐⭐</span>{{ t('store.review', 'قيّمنا على جوجل') }}</a>
             @endif
             @if ($look['footer_social'] && $site['social'])
                 <div class="soc">
@@ -29,31 +44,43 @@
             @endif
         </div>
 
-        <div>
-            @if (! empty($menus['footer']))
+        @if (! empty($menus['footer']))
+            <nav aria-label="{{ t('footer.links', 'روابط مهمة') }}">
                 <h4>{{ t('footer.links', 'روابط مهمة') }}</h4>
-                @foreach ($menus['footer'] as $link)
-                    <a href="{{ $link['url'] }}" @if ($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a>
-                @endforeach
-            @endif
-        </div>
+                <div class="f-links">
+                    @foreach ($menus['footer'] as $link)
+                        <a href="{{ $link['url'] }}" @if ($link['new_tab']) target="_blank" rel="noopener" @endif>
+                            <i><x-site-icon :name="$link['icon'] ?: $guess($link['label'])" /></i><span>{{ $link['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </nav>
+        @endif
 
         <div>
             <h4>{{ t('footer.contact', 'تواصل معانا') }}</h4>
-            @foreach ($contact['phones'] as $phone)
-                <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone['number']) }}"><span class="ltr">{{ $phone['number'] }}</span></a>
-            @endforeach
-            @foreach ($contact['whatsapp'] as $wa)
-                <a href="{{ $wa['link'] }}" target="_blank" rel="noopener">{{ t('store.whatsapp', 'واتساب') }} · {{ $wa['label'] }}</a>
-            @endforeach
-            @if ($contact['address'])
-                <a @if ($contact['map_url']) href="{{ $contact['map_url'] }}" target="_blank" rel="noopener" @endif>{{ $contact['address'] }}</a>
+            <div class="f-contact">
+                @foreach ($contact['phones'] as $phone)
+                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone['number']) }}"><i><x-site-icon name="phone" /></i><span class="ltr">{{ $phone['number'] }}</span></a>
+                @endforeach
+                @foreach ($contact['whatsapp'] as $wa)
+                    <a href="{{ $wa['link'] }}" target="_blank" rel="noopener"><i class="wa"><x-site-icon name="whatsapp-logo" /></i><span>{{ t('store.whatsapp', 'واتساب') }}@if ($wa['label'])<small> · {{ $wa['label'] }}</small>@endif</span></a>
+                @endforeach
+                @if ($contact['address'])
+                    <a @if ($contact['map_url']) href="{{ $contact['map_url'] }}" target="_blank" rel="noopener" @endif><i><x-site-icon name="map-pin" /></i><span>{{ $contact['address'] }}</span></a>
+                @endif
+            </div>
+            @if (($look['footer_map'] ?? false) && $contact['map_url'])
+                <a class="f-map" href="{{ $contact['map_url'] }}" target="_blank" rel="noopener"><x-site-icon name="map-trifold" /> {{ t('footer.map', 'افتح الموقع على الخريطة') }}</a>
             @endif
             @if ($look['footer_hours'] && $hours['list'])
-                <div class="hours-mini" style="margin-top:10px">
-                    @foreach ($hours['list'] as $day)
-                        <div class="{{ $day['today'] ? 'today' : '' }}"><span>{{ $day['day'] }}</span><span>{{ $day['open'] ? $day['from'] . ' – ' . $day['to'] : t('hours.closed', 'إجازة') }}</span></div>
-                    @endforeach
+                <div class="f-hours">
+                    <b><x-site-icon name="clock" /> {{ t('footer.hours', 'مواعيد العمل') }}</b>
+                    <div class="hours-mini">
+                        @foreach ($hours['list'] as $day)
+                            <div class="{{ $day['today'] ? 'today' : '' }}"><span>{{ $day['day'] }}</span><span>{{ $day['open'] ? $day['from'] . ' – ' . $day['to'] : t('hours.closed', 'إجازة') }}</span></div>
+                        @endforeach
+                    </div>
                 </div>
             @endif
         </div>

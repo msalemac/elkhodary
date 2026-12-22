@@ -43,6 +43,10 @@ class AppearanceSettings extends Settings
 
     public bool $footer_show_map;
 
+    public bool $footer_show_payments;   // FIX-76
+
+    public bool $footer_show_review;     // FIX-76
+
     /** لو فاضي ← © السنة + اسم الموقع */
     public ?string $copyright_text;
 

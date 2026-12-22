@@ -42,3 +42,9 @@ error_log
 *.save
 *.save.*
 *.zip
+# FIX-77: ملفات باسوردات ونسخ قواعد ما تترفعش أبدًا
+*.cnf
+*.sql
+*.sql.gz
+/public/.*
+!/public/.htaccess

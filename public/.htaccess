@@ -1,3 +1,8 @@
+# FIX-77: ممنوع تحميل أي ملف مخفي (أوله نقطة) أو ملف حساس من الموقع — باسوردات، نسخ قواعد، سجلات
+<FilesMatch "^\.|\.(cnf|sql|sql\.gz|env|bak|backup|log|ini|sh)$">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

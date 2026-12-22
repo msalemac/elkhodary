@@ -13,8 +13,8 @@ class DemoSeedCommand extends Command
 
     public function handle(): int
     {
-        if (app()->isProduction() && ! $this->option('force')) {
-            $this->error('ده الموقع الأساسي — البيانات التجريبية للتطوير بس (أو استخدم --force).');
+        if (! Demo::allowed() && ! $this->option('force') && ! $this->option('list')) {
+            $this->error('ده الموقع الأساسي — شغّل الإضافة من اللوحة: النظام ← البيانات التجريبية ← "تشغيل الإضافة" (أو استخدم --force).');
 
             return self::FAILURE;
         }

@@ -27,6 +27,28 @@ final class Demo
     /** وقت التشغيل: سجل العمليات بيسكت (عشان ما يتملاش بآلاف السطور) */
     public static bool $running = false;
 
+    /** FIX-78: المجموعة اللي بتتضاف دلوقتي (بتتكتب في كل سطر demo_records) */
+    private static ?string $group = null;
+
+    /** FIX-78: الإضافة مسموحة؟ على التطوير دايمًا — على الأساسي لو المطوّر شغّل المفتاح */
+    public static function allowed(): bool
+    {
+        return ! app()->isProduction() || rescue(fn () => (bool) app(\Modules\System\Settings\SecuritySettings::class)->demo_enabled, false, false);
+    }
+
+    public static function setAllowed(bool $on): void
+    {
+        $s = app(\Modules\System\Settings\SecuritySettings::class);
+        $s->demo_enabled = $on;
+        $s->save();
+        rescue(fn () => activity('system')->causedBy(auth()->user())->log($on ? 'شغّل البيانات التجريبية' : 'قفل البيانات التجريبية'), report: false);
+    }
+
+    private static function record(array $row): void
+    {
+        DB::table('demo_records')->insert($row + ['group' => self::$group, 'created_at' => now()]);
+    }
+
     /** @var array<string, array{label:string, seed:callable}> */
     private static array $groups = [];
 
@@ -52,14 +74,16 @@ final class Demo
         $g = self::$groups[$name] ?? throw new \InvalidArgumentException("مفيش مجموعة اسمها {$name} — المتاح: " . implode(', ', array_keys(self::$groups)));
         $before = DB::table('demo_records')->count();
         self::$running = true;
+        self::$group = $name;
         try {
             DB::transaction(function () use ($g, $name, $command) {
                 $command?->line('▶ ' . $name . ' — ' . $g['label']);
                 ($g['seed'])($command);
-                DB::table('demo_records')->insert(['kind' => 'group', 'record_type' => $name, 'created_at' => now()]);
+                self::record(['kind' => 'group', 'record_type' => $name]);
             });
         } finally {
             self::$running = false;
+            self::$group = null;
         }
 
         return DB::table('demo_records')->count() - $before - 1;
@@ -70,7 +94,7 @@ final class Demo
     {
         foreach (array_chunk($ids, 500) as $chunk) {
             DB::table('demo_records')->insert(array_map(fn ($id) => [
-                'kind' => 'row', 'record_type' => $table, 'record_id' => $id, 'created_at' => now(),
+                'kind' => 'row', 'group' => self::$group, 'record_type' => $table, 'record_id' => $id, 'created_at' => now(),
             ], $chunk));
         }
     }
@@ -124,9 +148,7 @@ final class Demo
 
     public static function track(Model $model): Model
     {
-        DB::table('demo_records')->insert([
-            'kind' => 'model', 'record_type' => $model::class, 'record_id' => $model->getKey(), 'created_at' => now(),
-        ]);
+        self::record(['kind' => 'model', 'record_type' => $model::class, 'record_id' => $model->getKey()]);
 
         return $model;
     }
@@ -158,9 +180,9 @@ final class Demo
         if (filled($current)) {
             return;
         }
-        DB::table('demo_records')->insert([
+        self::record([
             'kind' => 'attr', 'record_type' => $model::class, 'record_id' => $model->getKey(), 'setting_name' => $column,
-            'original' => json_encode(['value' => $current], JSON_UNESCAPED_UNICODE), 'created_at' => now(),
+            'original' => json_encode(['value' => $current], JSON_UNESCAPED_UNICODE),
         ]);
         $model->forceFill([$column => $value])->saveQuietly();
     }
@@ -172,9 +194,9 @@ final class Demo
         if (filled($current) && $current !== false) {
             return;
         }
-        DB::table('demo_records')->insert([
+        self::record([
             'kind' => 'setting', 'setting_class' => $class, 'setting_name' => $name,
-            'original' => json_encode(['value' => $current], JSON_UNESCAPED_UNICODE), 'created_at' => now(),
+            'original' => json_encode(['value' => $current], JSON_UNESCAPED_UNICODE),
         ]);
         $settings->{$name} = $value;
         $settings->save();
@@ -198,9 +220,9 @@ final class Demo
      * FIX-73: بيع/شراء اتعمل تجربة على أصناف تجريبية — سطوره بتمنع مسح الصنف (sale_lines / purchase_invoice_lines ← RESTRICT).
      * بيشيل السطور دي بس، والفاتورة اللي تفضى بعدها. سطور الأصناف الحقيقية ما بتتلمسش.
      */
-    private static function clearDemoStock(): int
+    private static function clearDemoStock(?string $only = null): int
     {
-        $items = DB::table('demo_records')->where('kind', 'model')->where('record_type', \Modules\Catalog\Models\Item::class)->pluck('record_id');
+        $items = self::q($only)->where('kind', 'model')->where('record_type', \Modules\Catalog\Models\Item::class)->pluck('record_id');
         $variants = DB::table('item_variants')->whereIn('item_id', $items)->pluck('id');
         if ($variants->isEmpty()) {
             return 0;
@@ -217,16 +239,22 @@ final class Demo
         return $n;
     }
 
-    /** المسح: من الأحدث للأقدم (الأبناء قبل الآباء) + رجوع الإعدادات */
-    public static function clear(): array
+    /** FIX-78: سطور demo_records — كلها، أو مجموعة واحدة بس */
+    private static function q(?string $only)
+    {
+        return DB::table('demo_records')->when($only !== null, fn ($q) => $q->where('group', $only));
+    }
+
+    /** المسح: من الأحدث للأقدم (الأبناء قبل الآباء) + رجوع الإعدادات — $only = مجموعة واحدة (FIX-78) */
+    public static function clear(?string $only = null): array
     {
         $deleted = 0;
         $missing = 0;
         $kept = [];   // سجلات تجريبية لسه فيه بيانات حقيقية معتمدة عليها ← بتفضل (ومتعلّمة تجريبي)
         self::$running = true;
         try {
-            $deleted += self::clearDemoStock();
-            foreach (DB::table('demo_records')->where('kind', 'model')->orderByDesc('id')->get() as $row) {
+            $deleted += self::clearDemoStock($only);
+            foreach (self::q($only)->where('kind', 'model')->orderByDesc('id')->get() as $row) {
                 $class = $row->record_type;
                 $soft = class_exists($class) && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($class), true);
                 $model = class_exists($class)
@@ -246,32 +274,32 @@ final class Demo
                     $missing++;
                 }
             }
-            foreach (DB::table('demo_records')->where('kind', 'row')->get()->groupBy('record_type') as $table => $rows) {
+            foreach (self::q($only)->where('kind', 'row')->get()->groupBy('record_type') as $table => $rows) {
                 if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
                     foreach ($rows->pluck('record_id')->chunk(500) as $ids) {
                         $deleted += DB::table($table)->whereIn('id', $ids->all())->delete();
                     }
                 }
             }
-            foreach (DB::table('demo_records')->where('kind', 'attr')->orderByDesc('id')->get() as $row) {
+            foreach (self::q($only)->where('kind', 'attr')->orderByDesc('id')->get() as $row) {
                 if (class_exists($row->record_type) && ($m = $row->record_type::query()->find($row->record_id))) {
                     $m->forceFill([$row->setting_name => json_decode($row->original, true)['value'] ?? null])->saveQuietly();
                 }
             }
-            foreach (DB::table('demo_records')->where('kind', 'setting')->orderByDesc('id')->get() as $row) {
+            foreach (self::q($only)->where('kind', 'setting')->orderByDesc('id')->get() as $row) {
                 if (class_exists($row->setting_class)) {
                     $settings = app($row->setting_class);
                     $settings->{$row->setting_name} = json_decode($row->original, true)['value'] ?? null;
                     $settings->save();
                 }
             }
-            DB::table('demo_records')->whereNotIn('id', $kept)->delete();
+            self::q($only)->whereNotIn('id', $kept)->delete();
         } finally {
             self::$running = false;
         }
 
         $result = ['deleted' => $deleted, 'missing' => $missing, 'kept' => count($kept)];
-        rescue(fn () => activity('system')->causedBy(auth()->user())->withProperties($result)->log('مسح البيانات التجريبية'), report: false);
+        rescue(fn () => activity('system')->causedBy(auth()->user())->withProperties($result + ['group' => $only])->log($only ? "مسح المجموعة التجريبية {$only}" : 'مسح البيانات التجريبية'), report: false);
 
         return $result;
     }

@@ -13,6 +13,9 @@ class SecuritySettings extends Settings
     /** أدوار لازم تفعّلها (أول دخول بيروح على صفحة التفعيل ومش بيكمل من غيرها) */
     public array $mfa_required_roles = [];
 
+    /** FIX-78: البيانات التجريبية مسموحة على الموقع الأساسي (المطوّر بيشغّلها ويقفلها من صفحة البيانات التجريبية) */
+    public bool $demo_enabled = false;
+
     public static function group(): string
     {
         return 'security';

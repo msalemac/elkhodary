@@ -7,13 +7,16 @@
                 بيانات للتجربة والتدريب في كل الموديولات. <strong>كل سجل تجريبي بيتسجّل</strong>،
                 فالمسح بيشيل التجريبي بس — وأي حاجة حقيقية ضفتها ما بتتلمسش. الإعدادات بتتملي بس لو كانت فاضية، وبترجع لأصلها مع المسح.
                 <br>بعد المسح أرصدة المخزون بتتحسب من جديد لوحدها (<code>stock:rebuild</code>).
-                <br>⚠ امسح التجريبي قبل الإطلاق. (على الموقع الأساسي الإضافة مقفولة.)
+                <br>⚠ امسح التجريبي قبل الإطلاق.
+                @if (app()->isProduction())
+                    <br><strong>على الموقع الأساسي:</strong> الإضافة {!! $this->isAllowed() ? '<span class="elk-ok">شغالة ✓</span> — اقفلها وامسح التجريبي أول ما تخلّص.' : 'مقفولة 🔒 — شغّلها بزرار "تشغيل الإضافة" فوق.' !!}
+                @endif
             </div>
         </x-filament::section>
 
         <x-filament::section>
             <x-slot name="heading">المجموعات (للإحصائيات والتقارير والشروحات)</x-slot>
-            <x-slot name="description">كل مجموعة بتتضاف لوحدها — نفس <code>php artisan demo:seed --only=اسمها</code></x-slot>
+            <x-slot name="description">كل مجموعة بتتضاف وتتمسح لوحدها — نفس <code>demo:seed --only=اسمها</code> و <code>demo:clear --only=اسمها</code></x-slot>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.75rem">
                 @forelse ($this->getGroups() as $name => $g)
                     <div style="border:1px solid rgba(127,127,127,.25);border-radius:.75rem;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem">
@@ -21,7 +24,10 @@
                             <div style="font-weight:700"><code>{{ $name }}</code> @if ($g['seeded'])<span class="elk-ok">✓ متضافة</span>@endif</div>
                             <div style="opacity:.7;font-size:.875rem">{{ $g['label'] }}</div>
                         </div>
-                        <div style="flex:none">{{ ($this->seedGroupAction)(['name' => $name]) }}</div>
+                        <div style="flex:none;display:flex;gap:.35rem">
+                            @if ($g['seeded']){{ ($this->clearGroupAction)(['name' => $name]) }}@endif
+                            {{ ($this->seedGroupAction)(['name' => $name]) }}
+                        </div>
                     </div>
                 @empty
                     <div style="opacity:.7">مفيش مجموعات متسجّلة.</div>

@@ -100,7 +100,6 @@ final class Widget
     ];
 
     public const TOOLS_PLACES = [
-        'fitbox' => 'تحت صندوق "اختار لعربيتك" (في كل مكان بيظهر فيه)',
         'categories' => 'فوق صفحات الأقسام',
         'item' => 'صفحة الصنف',
         'search' => 'صفحة البحث',
@@ -132,9 +131,9 @@ final class Widget
         return $s && $place && in_array($place, $s->tools_places, true) && ! self::match($s->widget_exclude) && self::tools();
     }
 
-    /** شريط لوحده فوق الصفحة — إلا لو صندوق الصفحة نفسه هيعرضه تحته (ما نكررهوش) */
+    /** شريط لوحده فوق الصفحة (F-80: مابقاش بيظهر تحت صندوق "اختار لعربيتك") */
     public static function toolsAlone(?string $declared): bool
     {
-        return self::toolsAt(self::place($declared)) && ! (self::toolsAt('fitbox') && self::top($declared) && self::data());
+        return self::toolsAt(self::place($declared));
     }
 }

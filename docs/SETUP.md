@@ -604,6 +604,7 @@ Require valid-user
 | 26 | FIX-77 (منع الملفات المخفية والحساسة) | `git rm --cached public/.elkhodary-main-backup.cnf` · غيّر باسورد القاعدة |
 | 27 | FIX-78 (تشغيل/إيقاف التجريبي + مسح مجموعة) | `migrate --force` · `help:sync` · `optimize:clear` |
 | 28 | FIX-79 (أدوات المقاسات + صورة القسم + رينج) | `help:sync` · `texts:sync` · `optimize:clear` |
+| 29 | F-80 (صفحة وبوكس أدوات المقاسات) | `help:sync` · `texts:sync` · `db:seed --class=…FitmentMenuSeeder --force` · `optimize:clear` |
 
 > بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 

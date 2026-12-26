@@ -68,9 +68,8 @@
             </form>
         @endif
     </div>
-    @if (\Modules\Catalog\Support\Fitment\Widget::toolsAt('fitbox'))
-        @include('site.fitment.tools-bar')   {{-- FIX-70 --}}
-    @elseif (Route::has('fitment.read'))
-        <a class="fit-dontknow" href="{{ route('fitment.read') }}">{{ t('fit.box.dont_know', 'مش عارف مقاسك؟ اقرا كاوتشك ←') }}</a>
+    {{-- F-80: الأدوات ليها صفحة وبوكس لوحدهم — هنا لينك بس --}}
+    @if (Route::has('fitment.tools') && \Modules\Catalog\Support\Fitment\Widget::tools())
+        <a class="fit-dontknow" href="{{ route('fitment.tools') }}">{{ t('fit.box.dont_know2', 'مش عارف مقاسك؟ أدوات المقاسات ←') }}</a>
     @endif
 </div>

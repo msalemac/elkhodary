@@ -8,6 +8,7 @@ use Modules\System\Support\Site;
 
 /**
  * 🛞 أدوات المقاسات (STEP 22 — 01 §10، 02 §5):
+ *   /fitment/tools           🧰 صفحة الأدوات كلها (F-80)
  *   /fitment/read-your-tire  🔎 اقرا كاوتشك
  *   /fitment/calculator      🧮 حاسبة المقاسات (?size=205/55R16&rim=17)
  *   /fitment/compare         ⚖️ قارن مقاسين (?a=…&b=…)
@@ -74,6 +75,15 @@ class FitmentToolsController
         $this->guard();
 
         return view('site.fitment.' . $tool, $data + ['tool' => $tool, 'fit' => $this->config()]);
+    }
+
+    /** F-80: صفحة الأدوات (كروت) — نفس الأدوات والترتيب اللي في إعدادات أدوات المقاسات */
+    public function tools()
+    {
+        $this->guard();
+        abort_unless(\Modules\Catalog\Support\Fitment\Widget::tools(), 404);
+
+        return view('site.fitment.tools');
     }
 
     public function read(Request $request)

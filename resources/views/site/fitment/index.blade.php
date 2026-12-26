@@ -29,12 +29,6 @@
                     </div>
                 @endif
                 @include('site.fitment.legend')
-            @else
-                <div class="fit-tools">
-                    <a class="box" href="{{ route('fitment.read') }}"><x-site-icon name="magnifying-glass" /><b>{{ t('fit.read', 'اقرا كاوتشك') }}</b><small>{{ t('fit.read_sub', 'معنى كل رقم وحرف على جنب الفردة') }}</small></a>
-                    <a class="box" href="{{ route('fitment.calculator') }}"><x-site-icon name="calculator" /><b>{{ t('fit.calc', 'حاسبة المقاسات') }}</b><small>{{ t('fit.calc_sub', 'البدائل والتكبير والعداد') }}</small></a>
-                    <a class="box" href="{{ route('fitment.compare') }}"><x-site-icon name="scales" /><b>{{ t('fit.compare', 'قارن مقاسين') }}</b><small>{{ t('fit.compare_sub', 'الفرق بالرسمة والأرقام') }}</small></a>
-                </div>
             @endif
 
             @if ($credit)

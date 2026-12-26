@@ -69,7 +69,7 @@ class FitmentWidgetTest extends TestCase
             ->set('data.widget_icon', 'lg')
             ->set('data.widget_new_tab', true)
             ->set('data.tools_tabs', ['compare', 'read'])
-            ->set('data.tools_places', ['fitbox'])
+            ->set('data.tools_places', ['item'])
             ->set('data.tools_icon', 'sm')
             ->set('data.tools_new_tab', true)
             ->call('save')->assertHasNoErrors();
@@ -80,7 +80,7 @@ class FitmentWidgetTest extends TestCase
         $this->assertSame('lg', $s->widget_icon);
         $this->assertTrue($s->widget_new_tab);
         $this->assertEqualsCanonicalizing(['compare', 'read'], $s->tools_tabs);
-        $this->assertSame(['fitbox'], $s->tools_places);
+        $this->assertSame(['item'], $s->tools_places);
         $this->assertSame('sm', $s->tools_icon);
         $this->assertTrue($s->tools_new_tab);
     }
@@ -115,8 +115,8 @@ class FitmentWidgetTest extends TestCase
         $this->assertStringNotContainsString(route('fitment.calculator'), $this->cards($tires));
 
         \Illuminate\Support\Facades\Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
-        $s->widget_places = ['categories'];                                          // الصندوق + الشريط تحته = مرة واحدة بس
-        $s->tools_places = ['categories', 'fitbox'];
+        $s->widget_places = ['categories'];                                          // F-80: الصندوق مابقاش فيه الشريط — الشريط مرة واحدة بس
+        $s->tools_places = ['categories'];
         $s->save();
         $this->assertSame(1, substr_count($this->get('/tires')->getContent(), 'class="ftools"'));
         $this->assertStringNotContainsString('class="ftools"', $this->get('/search')->getContent());   // مش متعلّم عليه
@@ -124,6 +124,38 @@ class FitmentWidgetTest extends TestCase
         $s->tools_enabled = false;                                                   // الأدوات مقفولة = مفيش شريط
         $s->save();
         $this->assertStringNotContainsString('class="ftools"', $this->get('/tires')->getContent());
+    }
+
+    /** F-80: صفحة الأدوات + "اختار لعربيتك" من غير الأدوات + بوكس الرئيسية + خريطة الموقع */
+    public function test_tools_page_and_finder_without_tools(): void
+    {
+        if (config('database.default') === 'sqlite') {
+            $this->markTestSkipped('محتاج MySQL');
+        }
+        $this->assertStringEndsWith('_test', (string) getenv('DB_DATABASE'), 'قاعدة الاختبار لازم اسمها يخلص بـ _test');
+        $this->seed('Modules\Catalog\Database\Seeders\CatalogSeeder');
+        \Illuminate\Support\Facades\Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
+        $s = app(FitmentSettings::class);
+        $s->tools_enabled = true;
+        $s->finder_enabled = true;
+        $s->tools_tabs = [];
+        $s->tools_places = [];
+        $s->save();
+
+        $tools = $this->get('/fitment/tools')->assertOk()->getContent();
+        foreach (['fitment.read', 'fitment.calculator', 'fitment.compare'] as $r) {
+            $this->assertStringContainsString(route($r), $this->cards($tools));
+        }
+        $finder = $this->get('/fitment')->assertOk()->getContent();
+        $this->assertStringNotContainsString('class="ftools"', $finder);
+        $this->assertStringNotContainsString('class="fit-tools"', $finder);
+        $this->assertStringContainsString(route('fitment.tools'), $finder);   // لينك "مش عارف مقاسك؟"
+        $this->assertStringContainsString(route('fitment.tools'), $this->get('/sitemap.xml')->getContent());
+
+        $s->tools_enabled = false;
+        $s->save();
+        $this->get('/fitment/tools')->assertNotFound();
+        $this->assertNull(\Modules\Content\Support\HomeGrid::data(new \Modules\Content\Models\HomeBox(['type' => 'tools'])));
     }
 
     /** كروت الشريط بس (من غير لينكات الفوتر وغيره) */

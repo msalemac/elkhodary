@@ -293,6 +293,8 @@ a.row:hover{outline:1px solid var(--red)}
 /* FIX-41: ⓘ للعميل · شكل الفلاتر (أقصر ومتجمّع) · الفلاتر من تحت على الموبايل */
 .qh{position:relative;display:inline-flex;vertical-align:middle}
 .qh-btn{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--mute);font:italic 700 12px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;box-shadow:none;flex:none}
+/* F-80: ⓘ جوه عنوان كبير (h1) كان بياخد حجم خط العنوان */
+.qh .qh-btn{font-size:12px;line-height:1}
 .qh-btn:hover,.qh.open .qh-btn{background:var(--red);border-color:var(--red);color:#fff}
 .qh-pop{position:absolute;z-index:70;top:calc(100% + 8px);inset-inline-start:-10px;width:min(280px,80vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.25);padding:12px 14px;font-size:14px;font-weight:500;line-height:1.7;white-space:normal;text-align:start}
 .qh-pop b{display:block;margin-bottom:4px;font-size:15px}

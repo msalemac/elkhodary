@@ -26,6 +26,7 @@ Route::middleware('web')->group(function () {
         Route::get('check', [FitmentController::class, 'check'])->name('fitment.api.check');
     });
     // 🛞 أدوات المقاسات (STEP 22)
+    Route::get('/fitment/tools', [FitmentToolsController::class, 'tools'])->name('fitment.tools');   // F-80
     Route::get('/fitment/read-your-tire', [FitmentToolsController::class, 'read'])->name('fitment.read');
     Route::get('/fitment/calculator', [FitmentToolsController::class, 'calculator'])->name('fitment.calculator');
     Route::get('/fitment/compare', [FitmentToolsController::class, 'compare'])->name('fitment.compare');

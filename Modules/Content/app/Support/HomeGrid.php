@@ -29,6 +29,7 @@ final class HomeGrid
     public const TYPES = [
         'hero' => ['label' => 'الواجهة (العجلة + الأزرار)', 'bleed' => true],
         'fitment' => ['label' => '🛞 اختار لعربيتك (بالعربية / بالمقاس)', 'bleed' => true],
+        'tools' => ['label' => '🧮 أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن)', 'bleed' => false],   // F-80
         'search' => ['label' => 'البحث بالمقاس (قديم — اتبدّل بـ "اختار لعربيتك")', 'bleed' => true],
         'categories' => ['label' => 'الأقسام', 'bleed' => false],
         'items' => ['label' => 'أصناف (وصل حديثًا / مميزة / قسم)', 'bleed' => false],
@@ -64,6 +65,7 @@ final class HomeGrid
             'hero' => ['wa' => Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع'))],
             'search' => self::search($box),
             'fitment' => self::fitment(),
+            'tools' => class_exists(\Modules\Catalog\Support\Fitment\Widget::class) && \Modules\Catalog\Support\Fitment\Widget::tools() ? [] : null,
             'categories' => self::categories($box),
             'items' => self::items($box),
             'services' => self::services($box),

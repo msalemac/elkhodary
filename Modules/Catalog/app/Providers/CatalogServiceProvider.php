@@ -39,7 +39,8 @@ class CatalogServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([\Modules\Catalog\Console\PurgeContactsCommand::class,   // STEP 21
                 \Modules\Catalog\Console\FitmentImportCommand::class, \Modules\Catalog\Console\FitmentRestoreCommand::class,   // STEP 23
-                \Modules\Catalog\Console\FitmentCheckUpdateCommand::class]);   // STEP 24
+                \Modules\Catalog\Console\FitmentCheckUpdateCommand::class,   // STEP 24
+                \Modules\Catalog\Console\MediaToPublicCommand::class]);   // FIX-86
         }
         $this->registerDashboard();
         $this->registerTour();

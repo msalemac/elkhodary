@@ -290,7 +290,7 @@ class ItemResource extends Resource
     public static function mediaFields(): array
     {
         return [
-            SpatieMediaLibraryFileUpload::make('images')->label('الصور')->collection('images')
+            SpatieMediaLibraryFileUpload::make('images')->label('الصور')->collection('images')->disk('public')   // FIX-86: كانت بتروح للخاص (local) ← 404 في الموقع
                 ->multiple()->reorderable()->image()->imageEditor()
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->maxFiles(fn () => Watermark::settings()?->max_images ?? 10)
@@ -298,7 +298,7 @@ class ItemResource extends Resource
                 ->panelLayout('grid')
                 ->withHelp('catalog.item.images'),
             TextInput::make('video_url')->label('رابط فيديو (يوتيوب / تيك توك…)')->url()->maxLength(500),
-            SpatieMediaLibraryFileUpload::make('video')->label('أو ارفع فيديو MP4')->collection('video')
+            SpatieMediaLibraryFileUpload::make('video')->label('أو ارفع فيديو MP4')->collection('video')->disk('public')
                 ->acceptedFileTypes(['video/mp4'])
                 ->maxSize(fn () => (Watermark::settings()?->max_video_mb ?? 10) * 1024),
         ];

@@ -129,10 +129,11 @@ class Item extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('images')
+        // FIX-86: التخزين العام دايمًا (الافتراضي في اللوحة local ← الصور كانت 404 في الموقع)
+        $this->addMediaCollection('images')->useDisk('public')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
 
-        $this->addMediaCollection('video')
+        $this->addMediaCollection('video')->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(['video/mp4']);
     }

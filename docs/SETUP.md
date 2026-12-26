@@ -611,6 +611,7 @@ Require valid-user
 | 33 | F-84 (القفل + أقصى خصم + منع البيع تحته) | `migrate --force` · `db:seed --class=…RolesSeeder --force` · `help:sync` · `texts:sync` · `optimize:clear` |
 | 34 | F-85 (أيقوناتي) | `migrate --force` · `shield:generate --all --panel=admin --option=permissions -n` · `db:seed --class=…RolesSeeder --force` · `help:sync` · `optimize:clear` |
 | 35 | D-4 (ⓘ في كل حتة + شرح الصفحات + تجريبي + الأدلة) | `help:sync` · `optimize:clear` · `bash scripts/check-docs.sh` |
+| 36 | FIX-86 (صور الأصناف 404 في الموقع) | `optimize:clear` · `media:to-public --yes` · `media-library:regenerate --only-missing --force` |
 
 > بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 

@@ -8,7 +8,9 @@
     const cfgEl = document.getElementById('fitConfig');
     if (!cfgEl) return;
     const C = JSON.parse(cfgEl.textContent || '{}');
-    const T = C.t || {};
+    const T = C.t || {}, H = C.h || {};
+    // FIX-79: مم + (سم · بوصة) تحتها
+    const mmCm = (v) => `${fmt(v)} ${esc(T.mm)}<small class="sub" dir="rtl"><bdi>${fmt(v / 10)}</bdi> ${esc(T.cm)} · <bdi>${fmt(v / 25.4)}″</bdi></small>`;
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const digits = (s) => String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -73,9 +75,9 @@
             drawRims(d);
             const D0 = dia(w, r, d);
             $('cStats').innerHTML = [
-                [T.total, `${fmt(D0)} ${T.mm}`], [T.side, `${fmt(side(w, r))} ${T.mm}`],
-                [T.circ, `${fmt(circ(D0), 0)} ${T.mm}`], [T.revs, fmt(revs(D0), 0)],
-            ].map(([k, v]) => `<div><small>${esc(k)}</small><b class="ltr">${esc(v)}</b></div>`).join('');
+                ['total', mmCm(D0)], ['side', mmCm(side(w, r))],
+                ['circ', `${fmt(circ(D0) / 1000, 2)} ${esc(T.m)}`], ['revs', fmt(revs(D0), 0)],
+            ].map(([k, v]) => `<div><small>${esc(T[k])} ${H[k] || ''}</small><b class="ltr">${v}</b></div>`).join('');
 
             const out = [];
             for (let ww = Math.max(125, w - C.widthRange); ww <= Math.min(355, w + C.widthRange); ww += 10) {
@@ -109,25 +111,30 @@
             $('cmpErr').hidden = !!(a && b); $('cmpErr').textContent = T.bad_size;
             if (!a || !b) return;
             const Da = dia(...a), Db = dia(...b), pct = (Db - Da) / Da * 100, [cls, label] = rate(pct);
+            // FIX-79: المسافة في اللفّة بالمتر · ⓘ جنب كل اسم
             const rows = [
-                [T.total, Da, Db, T.mm], [T.side, side(a[0], a[1]), side(b[0], b[1]), T.mm],
-                [T.width, a[0], b[0], T.mm], [T.rim_d, a[2] * 25.4, b[2] * 25.4, T.mm],
-                [T.circ, circ(Da), circ(Db), T.mm], [T.revs, revs(Da), revs(Db), ''],
+                ['total', Da, Db, T.mm], ['side', side(a[0], a[1]), side(b[0], b[1]), T.mm],
+                ['width', a[0], b[0], T.mm], ['rim_d', a[2] * 25.4, b[2] * 25.4, T.mm],
+                ['circ', circ(Da) / 1000, circ(Db) / 1000, T.m, 2], ['revs', revs(Da), revs(Db), '', 0],
             ];
-            $('cmpTable').innerHTML = rows.map(([k, x, y, u]) => `<tr><td>${esc(k)}</td><td class="ltr">${fmt(x)} ${esc(u)}</td><td class="ltr">${fmt(y)} ${esc(u)}</td><td class="ltr">${y - x >= 0 ? '+' : ''}${fmt(y - x)}</td></tr>`).join('')
-                + `<tr><td>${esc(T.speedo)}</td><td class="ltr">100</td><td class="ltr">${fmt(100 * Db / Da)}</td><td></td></tr>`
-                + `<tr><td>${esc(T.height)}</td><td colspan="3">${esc(heightTxt((Db - Da) / 2))}</td></tr>`;
+            $('cmpTable').innerHTML = rows.map(([k, x, y, u, d = 1]) => `<tr><td>${esc(T[k])} ${H[k] || ''}</td><td class="ltr">${fmt(x, d)} ${esc(u)}</td><td class="ltr">${fmt(y, d)} ${esc(u)}</td><td class="ltr">${y - x >= 0 ? '+' : ''}${fmt(y - x, d)}</td></tr>`).join('')
+                + `<tr><td>${esc(T.speedo)} ${H.speedo || ''}</td><td class="ltr">100</td><td class="ltr">${fmt(100 * Db / Da)}</td><td></td></tr>`
+                + `<tr><td>${esc(T.height)} ${H.height || ''}</td><td colspan="3">${esc(heightTxt((Db - Da) / 2))}</td></tr>`;
             $('cmpVerdict').innerHTML = `<span class="pill ${cls}">${pct >= 0 ? '+' : ''}${fmt(pct)}% · ${esc(label)}</span>
                 <span>${esc(heightTxt((Db - Da) / 2))}</span>${stockCell(...b)}`;
-            // الرسمة بالحجم النسبي: الحالي رمادي والجديد أحمر فوقه
-            const max = Math.max(Da, Db), sc = 220 / max, cx = 200, base = 245;
-            const wheel = (w, D, rimIn, color, op) => {
+            // FIX-79: الرسمة بالحجم النسبي — الحالي: كاوتش أزرق مليان + جنط فضي · الجديد: كاوتش أحمر خط بس + جنط دهبي (مفتاح الألوان فوق)
+            const max = Math.max(Da, Db), sc = 236 / max, cx = 200, base = 252;
+            const BLUE = '#3b82f6', RED = '#ef4444', SILVER = '#cbd5e1', GOLD = '#f59e0b';
+            const wheel = (D, rimIn, cur) => {
                 const R = D * sc / 2, r = rimIn * 25.4 * sc / 2, cy = base - R;
-                return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${color}" opacity="${op}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#9ca3af" opacity="${op}"/>`;
+                return cur
+                    ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${BLUE}" fill-opacity=".35" stroke="${BLUE}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${SILVER}" stroke="#64748b" stroke-width="2"/>`
+                    : `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="7 4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
             };
-            $('cmpSvg').innerHTML = `<line x1="20" y1="${base}" x2="380" y2="${base}" stroke="#555" stroke-width="2"/>`
-                + wheel(a[0], Da, a[2], '#6b7280', .55) + wheel(b[0], Db, b[2], 'var(--red,#e31e24)', .45)
-                + `<text x="20" y="20" font-size="14" fill="#9ca3af">${sizeStr(...a)}</text><text x="380" y="20" font-size="14" text-anchor="end" fill="var(--red,#e31e24)">${sizeStr(...b)}</text>`;
+            const key = (color, label, size, dash) => `<span><i style="border-color:${color};${dash ? '' : `background:${color}`}"></i>${esc(label)} · <bdi class="ltr">${size}</bdi></span>`;
+            if ($('cmpKey')) $('cmpKey').innerHTML = key(BLUE, T.cur, sizeStr(...a), false) + key(RED, T.new, sizeStr(...b), true);
+            $('cmpSvg').innerHTML = `<line x1="20" y1="${base}" x2="380" y2="${base}" stroke="#777" stroke-width="2"/>`
+                + wheel(Da, a[2], true) + wheel(Db, b[2], false);
             waText = tr(T.wa_compare, { a: sizeStr(...a), b: sizeStr(...b), diff: `${pct >= 0 ? '+' : ''}${fmt(pct)}%`, speedo: fmt(100 * Db / Da) });
             history.replaceState(null, '', `?a=${a[0]}/${a[1]}R${a[2]}&b=${b[0]}/${b[1]}R${b[2]}`);
         };

@@ -197,7 +197,9 @@ final class HomeGrid
             ? $cat::visible()->whereIn('id', $ids)->get()->sortBy(fn ($c) => array_search($c->id, $ids, true))
             : $cat::visible()->whereNull('parent_id')->orderBy('sort_order')->get();
         $items = $rows->take((int) $box->opt('limit', 4) ?: 4)
-            ->map(fn ($c) => ['name' => $c->name, 'text' => $c->description, 'icon' => $c->icon, 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($c)])->values()->all();
+            ->map(fn ($c) => ['name' => $c->name, 'text' => $c->description, 'icon' => $c->icon, 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($c),
+                // FIX-79: صورة القسم المرفوعة (لو البوكس مش مقفول على الأيقونة)
+                'image' => $c->image && $box->opt('visual', 'auto') !== 'icon' ? \Illuminate\Support\Facades\Storage::disk('public')->url($c->image) : null])->values()->all();
         foreach ((array) $box->opt('extra', []) as $x) {
             if (filled($x['title'] ?? null) && filled($x['url'] ?? null)) {
                 $items[] = ['name' => $x['title'], 'text' => $x['text'] ?? null, 'icon' => $x['icon'] ?? null, 'url' => $x['url']];
@@ -318,6 +320,8 @@ final class HomeGrid
                     ->helperText('فاضي = الأقسام الرئيسية بترتيبها. الترتيب هنا هو ترتيب الظهور.'),
                 Select::make('settings.icon_size')->label('حجم الأيقونة')->native(false)->selectablePlaceholder(false)->default('md')
                     ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير', 'xl' => 'كبير جدًا']),
+                Select::make('settings.visual')->label('صورة القسم ولا الأيقونة')->native(false)->selectablePlaceholder(false)->default('auto')
+                    ->options(['auto' => 'صورة القسم لو موجودة، وإلا الأيقونة', 'icon' => 'الأيقونة بس'])->withHelp('home.categories_visual'),
                 Repeater::make('settings.extra')->label('مربعات إضافية (روابط)')->columnSpanFull()
                     ->schema([
                         IconPicker::make('icon'),

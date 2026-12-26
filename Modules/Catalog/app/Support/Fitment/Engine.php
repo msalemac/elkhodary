@@ -15,7 +15,7 @@ use Modules\Catalog\Support\TireMath;
  * 🛞 محرك "اختار لعربيتك" (STEP 25/26 — الملف 01 §9.3، §9.4، §9.5):
  *
  * الدرجات (01 §9.3):  direct ✅ يركب مباشرة · alt 🔄 بديل مناسب · addon 🔧 يركب بإضافة · confirm 🟡 محتاج تأكيد
- * الجنط:  PCD مطابق (وإلا فلانشة تغيير أبعاد) · السنتر ≥ سنتر العربية (لو أكبر: دبلة · لو أصغر: ما يركبش)
+ * الجنط:  PCD مطابق (وإلا فلانشة تغيير أبعاد) · السنتر ≥ سنتر العربية (لو أكبر: رينج · لو أصغر: ما يركبش)
  *         · الأوفست في مدى العربية ± السماحية (أعلى: فلانشة طرد · أقل: بيطلع لبرّه ← ما يركبش) · ناقص سنتر/أوفست ← 🟡
  * الكاوتش: نفس المقاس الأصلي ← ✅ · فرق القطر ≤ الحد (3٪) ← 🔄 بالعداد والارتفاع · أكتر ← ما يظهرش
  * الربط بالمواصفات المسجّلة (StockIndex) مش بالكود. 🔒 مفيش تكلفة ولا تاجر.
@@ -180,7 +180,7 @@ final class Engine
             $parts[] = "{$n} " . ($n === 1 ? 'طقم جنوط' : 'أطقم جنوط') . ' تركب من غير تعديل';
         }
         if ($n = count($r['addon'] ?? [])) {
-            $parts[] = "{$n} بإضافة (فلانشة أو دبلة)";
+            $parts[] = "{$n} بإضافة (فلانشة أو رينج)";
         }
         if ($n = count($t['direct'] ?? []) + count($t['alt'] ?? [])) {
             $parts[] = "{$n} " . ($n === 1 ? 'طقم كاوتش' : 'أطقم كاوتش') . ' مناسبة';
@@ -251,7 +251,7 @@ final class Engine
         } elseif ((float) $cb - 0.05 > (float) $carCb) {
             $status = 'addon';
             $needs[] = ['ring', (float) $cb, (float) $carCb];
-            $notes[] = 'سنتر الجنط ' . self::n($cb) . ' وعربيتك ' . self::n($carCb) . ' ← دبلة ' . self::n($cb) . ' ← ' . self::n($carCb);
+            $notes[] = 'سنتر الجنط ' . self::n($cb) . ' وعربيتك ' . self::n($carCb) . ' ← رينج ' . self::n($cb) . ' ← ' . self::n($carCb);
         }
 
         if ($et === null || ! $off) {
@@ -370,7 +370,7 @@ final class Engine
                 }
                 $seen[$key] = true;
                 $out[] = match ($n[0]) {
-                    'ring' => ['title' => 'دبلة ' . self::n($n[1]) . ' ← ' . self::n($n[2]), 'why' => 'سنتر الجنط أكبر من صرّة عربيتك — الدبلة ضرورية للثبات',
+                    'ring' => ['title' => 'رينج ' . self::n($n[1]) . ' ← ' . self::n($n[2]), 'why' => 'سنتر الجنط أكبر من صرّة عربيتك — الرينج ضروري للثبات',
                         'card' => self::findAccessory(fn ($v) => self::eq($v['outer_diameter'] ?? null, $n[1]) && self::eq($v['inner_diameter'] ?? null, $n[2]))],
                     'adapter' => ['title' => "فلانشة تغيير أبعاد {$n[1]} ← {$n[2]}", 'why' => 'عشان جنط بأبعاد مختلفة يركب على عربيتك',
                         'card' => self::findAccessory(fn ($v) => StockIndex::pcd($v['pcd_from'] ?? null) === $n[1] && StockIndex::pcd($v['pcd_to'] ?? null) === $n[2])],
@@ -415,7 +415,7 @@ final class Engine
         $otherPcd = count(array_filter($rimsIdx, fn ($x) => ($p = StockIndex::pcd((string) StockIndex::get($x, 'pcd'))) && $p !== $carPcd));
         $out[] = ['title' => 'تغيير الـ PCD', 'how' => 'فلانشة تغيير أبعاد', 'effect' => 'جنوط أكتر قدامك', 'available' => $otherPcd ? "{$otherPcd} طقم بأبعاد تانية" : null, 'inspect' => true];
         $out[] = ['title' => 'تعديل الأوفست', 'how' => 'فلانشة طرد', 'effect' => 'الجنط يطلع لبرّه', 'available' => null, 'inspect' => false];
-        $out[] = ['title' => 'فرق السنتر', 'how' => 'دبلة', 'effect' => 'ضروري للثبات', 'available' => null, 'inspect' => false];
+        $out[] = ['title' => 'فرق السنتر', 'how' => 'رينج', 'effect' => 'ضروري للثبات', 'available' => null, 'inspect' => false];
 
         return $out;
     }

@@ -3,7 +3,11 @@
 <div class="cats" style="--cols:{{ min(4, count($d['items'])) }};--ci:{{ $d['icon'] ?? 30 }}px">
     @foreach ($d['items'] as $c)
         <a class="cat" href="{{ $c['url'] }}">
-            <span class="ic"><x-site-icon :name="$c['icon'] ?: 'squares-four'" /></span>
+            @if (! empty($c['image']))
+                <span class="ic ic-img"><img src="{{ $c['image'] }}" alt="" loading="lazy" decoding="async"></span>
+            @else
+                <span class="ic"><x-site-icon :name="$c['icon'] ?: 'squares-four'" /></span>
+            @endif
             <h3>{{ $c['name'] }}</h3>
             @if ($c['text'])<small>{{ \Illuminate\Support\Str::limit($c['text'], 80) }}</small>@endif
         </a>

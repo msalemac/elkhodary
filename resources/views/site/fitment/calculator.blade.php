@@ -32,12 +32,12 @@
             <div class="fit-table-wrap">
                 <table class="fit-table">
                     <thead><tr>
-                        <th>{{ t('fit.size', 'المقاس') }}</th>
-                        <th>{{ t('fit.total', 'القطر') }}</th>
+                        <th>{{ t('fit.size', 'المقاس') }} <x-store.help key="fit.size" /></th>
+                        <th>{{ t('fit.total', 'القطر') }} <x-store.help key="fit.total" /></th>
                         <th>{{ t('fit.diff', 'الفرق') }} <x-store.help key="fit.diff" /></th>
                         <th>{{ t('fit.speedo', 'العداد 100 =') }} <x-store.help key="fit.speedo" /></th>
                         <th>{{ t('fit.height', 'الارتفاع') }} <x-store.help key="fit.height" /></th>
-                        <th></th>
+                        <th>{{ t('fit.stock', 'عندنا؟') }} <x-store.help key="fit.stock" /></th>
                     </tr></thead>
                     <tbody id="cAlts"></tbody>
                 </table>

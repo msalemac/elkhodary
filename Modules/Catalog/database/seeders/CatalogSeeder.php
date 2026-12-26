@@ -14,6 +14,9 @@ use Modules\Catalog\Models\Condition;
  */
 class CatalogSeeder extends Seeder
 {
+    /** FIX-79: أسماء قديمة لنفس القسم (عشان ما يتعملش قسم مكرر على قاعدة فيها الاسم القديم) */
+    public const FORMER = ['رينجات' => ['رينجات (دبل)']];
+
     public function run(): void
     {
         $conditions = $this->conditions();
@@ -134,7 +137,7 @@ class CatalogSeeder extends Seeder
                     [null, 'تغيير أبعاد', null, [], ['pcd_from' => [true, false], 'pcd_to' => [true, false]], []],
                     [null, 'طرد', null, [], ['pcd' => [true, false]], []],
                 ]],
-                [null, 'رينجات (دبل)', null, [], ['outer_diameter' => [true, true], 'inner_diameter' => [true, true], 'ring_material' => [false, true]], []],
+                [null, 'رينجات', null, [], ['outer_diameter' => [true, true], 'inner_diameter' => [true, true], 'ring_material' => [false, true]], []],
                 [null, 'طبب', null, [], ['rim_diameter' => [false, false]], []],
                 [null, 'صواميل ومسامير', null, [], ['thread' => [true, true], 'seat_type' => [false, true]], []],
             ]],
@@ -150,7 +153,7 @@ class CatalogSeeder extends Seeder
     {
         [$key, $name, $icon, $conditions, $attributes, $children] = $node;
 
-        $query = $key ? Category::where('key', $key) : Category::where('parent_id', $parent?->id)->where('name', $name);
+        $query = $key ? Category::where('key', $key) : Category::where('parent_id', $parent?->id)->whereIn('name', [$name, ...(self::FORMER[$name] ?? [])]);
         $category = $query->first();
 
         if (! $category) {

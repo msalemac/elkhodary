@@ -84,7 +84,7 @@ class PanelRegressionTest extends TestCase
         $this->assertSame([], array_keys(array_filter($seen, fn ($n) => $n > 1)));
     }
 
-    /** FIX-63: "حدث خطأ" في مستشار المقاسات لما الجنط محتاج فلانشة/دبلة/طرد */
+    /** FIX-63: "حدث خطأ" في مستشار المقاسات لما الجنط محتاج فلانشة/رينج/طرد */
     public function test_fitment_advisor_with_car_selected(): void
     {
         Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
@@ -96,7 +96,7 @@ class PanelRegressionTest extends TestCase
             ->set('data.model', 'elantra')->assertOk()
             ->set('data.year', '2018')->assertOk()
             ->set('data.rim', '17')->assertOk()
-            ->assertSee('دبلة')   // جنط محتاج دبلة سنتر (الحالة اللي كانت بتوقع الصفحة)
+            ->assertSee('رينج')   // جنط محتاج رينج سنتر (الحالة اللي كانت بتوقع الصفحة)
             ->set('data.mode', 'size')->set('data.size', '205/55R16')->assertOk();
     }
 

@@ -34,6 +34,9 @@ class FitmentToolsController
             'load' => TireMath::LOAD,
             'speed' => TireMath::SPEED,
             'wa' => Site::whatsapp(''),
+            // FIX-79: ⓘ للخانات اللي بتترسم بالـ JS (الكارت + أعمدة البدائل والمقارنة)
+            'h' => collect(['size', 'total', 'side', 'circ', 'revs', 'width', 'rim_d', 'stock', 'speedo', 'height'])
+                ->mapWithKeys(fn ($k) => [$k => \Illuminate\Support\Facades\Blade::render('<x-store.help :key="$k" />', ['k' => 'fit.' . $k])])->all(),
             't' => [
                 'excellent' => t('fit.excellent', 'ممتاز'),
                 'ok' => t('fit.ok', 'مقبول'),
@@ -44,10 +47,15 @@ class FitmentToolsController
                 'lower' => t('fit.lower', 'بتوطى'),
                 'same' => t('fit.same', 'زي ما هي'),
                 'mm' => t('fit.mm', 'مم'),
+                'cm' => t('fit.cm', 'سم'),
+                'm' => t('fit.m', 'م'),
+                'stock' => t('fit.stock', 'عندنا؟'),
+                'cur' => t('fit.cmp.cur', 'الحالي'),
+                'new' => t('fit.cmp.new', 'الجديد'),
                 'total' => t('fit.total', 'القطر'),
                 'side' => t('fit.side', 'الجنب'),
-                'circ' => t('fit.circ', 'المحيط'),
-                'revs' => t('fit.revs', 'لفّة / كم'),
+                'circ' => t('fit.circ', 'المسافة في اللفّة'),
+                'revs' => t('fit.revs', 'لفّات في الكيلو'),
                 'width' => t('fit.width', 'العرض'),
                 'rim_d' => t('fit.rim_d', 'قطر الجنط'),
                 'speedo' => t('fit.speedo', 'العداد 100 ='),

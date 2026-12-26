@@ -56,7 +56,7 @@ class DemoSeeder extends Seeder
     {
         $node = Category::where('key', $rootKey)->first();
         foreach ($path as $name) {
-            $node = $node ? Category::where('parent_id', $node->id)->where('name', $name)->first() : null;
+            $node = $node ? Category::where('parent_id', $node->id)->whereIn('name', [$name, ...(CatalogSeeder::FORMER[$name] ?? [])])->first() : null;
         }
 
         return $node;
@@ -232,8 +232,8 @@ class DemoSeeder extends Seeder
             }
         }
 
-        // رينج (دبلة) بـ 4 نسخ: القطر الداخلي × الخامة
-        $ring = $this->item($this->cat('accessories', 'رينجات (دبل)'), 'new', null, [], ['title' => 'رينج سنتر (دبلة) 73.1']);
+        // رينج سنتر بـ 4 نسخ: القطر الداخلي × الخامة
+        $ring = $this->item($this->cat('accessories', 'رينجات'), 'new', null, [], ['title' => 'رينج سنتر 73.1']);
         if ($ring) {
             VariantGenerator::generate($ring, [
                 'outer_diameter' => [73.1], 'inner_diameter' => [67.1, 66.1],

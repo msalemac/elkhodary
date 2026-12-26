@@ -26,11 +26,11 @@ class Category extends Model
 
     protected static array $logHidden = ['description', 'tree_path'];
 
-    protected $fillable = ['parent_id', 'key', 'name', 'slug', 'icon', 'image', 'description', 'meta_title', 'meta_description', 'seo_text', 'is_visible', 'sort_order', 'show_price'];
+    protected $fillable = ['parent_id', 'key', 'name', 'slug', 'icon', 'image', 'description', 'meta_title', 'meta_description', 'seo_text', 'is_visible', 'sort_order', 'show_price', 'max_discount'];
 
     protected function casts(): array
     {
-        return ['is_visible' => 'boolean', 'sort_order' => 'integer', 'depth' => 'integer'];
+        return ['is_visible' => 'boolean', 'sort_order' => 'integer', 'depth' => 'integer', 'max_discount' => 'float'];
     }
 
     public function parent(): BelongsTo

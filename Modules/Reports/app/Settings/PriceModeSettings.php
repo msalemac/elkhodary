@@ -11,6 +11,9 @@ class PriceModeSettings extends Settings
 
     public bool $show_footer_icon;
 
+    /** F-84: زرار 🔒 ظاهر فوق صفحات الأقسام والأصناف */
+    public bool $show_lock_button = true;
+
     public int $minutes;
 
     public int $max_attempts;

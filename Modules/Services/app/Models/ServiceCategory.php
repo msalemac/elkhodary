@@ -24,8 +24,19 @@ class ServiceCategory extends Model
         return $this->hasMany(Service::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /** F-82: صفحة القسم لوحده — /services/c/{slug} */
+    public function url(): string
+    {
+        return url('services/c/' . $this->slug);
+    }
+
     protected static function booted(): void
     {
-        static::saving(fn (ServiceCategory $c) => $c->slug = Service::slugify($c->slug ?: $c->name));
+        static::saving(function (ServiceCategory $c) {
+            if (blank($c->slug) || $c->isDirty('slug')) {
+                $c->slug = \Modules\Services\Support\ServiceLinks::slug($c->slug ?: $c->name, 'category');
+            }
+        });
+        static::saved(fn (ServiceCategory $c) => \Modules\Services\Support\ServiceLinks::remember($c, '/services/c/'));
     }
 }

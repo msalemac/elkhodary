@@ -47,10 +47,17 @@
                         @php($sp = $o['spec'])
                         <dl>
                             @if ($o['label'])<dt class="trim">{{ $o['label'] }}</dt><dd></dd>@endif
-                            <dt>{{ t('fit.o.rim', 'الجنط') }}</dt><dd class="ltr">{{ $sp['oe'] ? implode(' / ', $sp['oe']) : '—' }} · PCD {{ $sp['pcd'] ?: '—' }} · {{ t('fit.o.cb', 'سنتر') }} {{ $sp['cb'] ?? '—' }}{{ $sp['offset'] ? ' · ' . $sp['offset'] : '' }}</dd>
-                            <dt>{{ t('fit.o.tire', 'الكاوتش') }}</dt><dd class="ltr">{{ $sp['tires'] ? implode(' / ', $sp['tires']) : t('fit.o.ask', 'اسألنا') }}</dd>
-                            <dt>{{ t('fit.o.nuts', 'الصواميل') }}</dt><dd>{{ $sp['thread'] ? $sp['thread'] . ($sp['seat'] ? ' · ' . $sp['seat'] : '') : t('fit.o.ask', 'اسألنا') }}</dd>
-                            @if ($sp['tpms'] !== null)<dt>{{ t('fit.o.tpms', 'حساسات ضغط') }}</dt><dd>{{ $sp['tpms'] ? t('yes', 'نعم') : t('no', 'لا') }}</dd>@endif
+                            {{-- F-81: كل مقاس في سطر لوحده بأيقونة و ⓘ --}}
+                            @php($ask = t('fit.o.ask', 'اسألنا'))
+                            @php($bolt = ($sp['lug_type'] ?? null) === 'bolt')
+                            <dt><x-site-icon name="circle-dashed" /> {{ t('fit.o.rim', 'الجنط') }} <x-store.help key="fit.o.rim" /></dt><dd class="ltr">{{ ($sp['rims'] ?? []) ? implode(' / ', $sp['rims']) : $ask }}</dd>
+                            <dt><x-site-icon name="tire" /> {{ t('fit.o.tire', 'الكاوتش') }} <x-store.help key="fit.o.tire" /></dt><dd class="ltr">{{ $sp['tires'] ? implode(' / ', $sp['tires']) : $ask }}</dd>
+                            <dt><x-site-icon name="asterisk" /> {{ t('fit.o.pcd', 'عدد المسامير والمسافة (PCD)') }} <x-store.help key="attr.pcd" /></dt><dd class="ltr">{{ $sp['pcd'] ?: $ask }}</dd>
+                            <dt><x-site-icon name="arrows-out-line-horizontal" /> {{ t('fit.o.et', 'البعد (ET)') }} <x-store.help key="attr.offset" /></dt><dd class="ltr">{{ $sp['offset'] ?: $ask }}</dd>
+                            <dt><x-site-icon name="crosshair" /> {{ t('fit.o.cb', 'السنتر') }} <x-store.help key="attr.center_bore" /></dt><dd class="ltr">{{ $sp['cb'] ? $sp['cb'] . ' ' . t('fit.mm', 'مم') : $ask }}</dd>
+                            <dt><x-site-icon name="nut" /> {{ $bolt ? t('fit.o.bolts', 'المسامير') : t('fit.o.nuts', 'الصواميل') }} <x-store.help key="fit.o.lug" /></dt><dd>{{ $sp['thread'] ? $sp['thread'] . ($sp['seat'] ? ' · ' . $sp['seat'] : '') : $ask }}</dd>
+                            @if ($bolt)<dt><x-site-icon name="ruler" /> {{ t('fit.o.bolt_length', 'طول المسمار') }} <x-store.help key="fit.car.bolt_length" /></dt><dd>{{ $sp['bolt_length'] ? rtrim(rtrim(number_format((float) $sp['bolt_length'], 1, '.', ''), '0'), '.') . ' ' . t('fit.mm', 'مم') : $ask }}</dd>@endif
+                            @if ($sp['tpms'] !== null)<dt><x-site-icon name="gauge" /> {{ t('fit.o.tpms', 'حساسات ضغط') }} <x-store.help key="fit.o.tpms" /></dt><dd>{{ $sp['tpms'] ? t('yes', 'نعم') : t('no', 'لا') }}</dd>@endif
                         </dl>
                     @endforeach
                     @if ($unsure ?? false)<p class="note">{{ t('fit.unsure_note', 'مش متأكد من الفئة؟ النتايج تحت بتراعي كل الفئات — واللي يختلف بينهم مكتوب "يتأكد بالمعاينة".') }}</p>@endif
@@ -106,15 +113,15 @@
                 {{-- ⑤ تعديلات وتحويلات --}}
                 <div class="box">
                     <div class="flabel">⑤ {{ t('fit.transforms', 'تعديلات وتحويلات') }} <x-store.help key="fit.transforms" /></div>
-                    <div class="fit-table-wrap"><table class="fit-table">
+                    <div class="fit-table-wrap"><table class="fit-table stack">
                         <thead><tr><th>{{ t('fit.t.what', 'التحويل') }}</th><th>{{ t('fit.t.how', 'إزاي') }}</th><th>{{ t('fit.t.effect', 'التأثير') }}</th><th>{{ t('fit.t.available', 'المتاح') }}</th></tr></thead>
                         <tbody>
                             @foreach ($r['transforms'] as $tr)
                                 <tr>
                                     <td><b>{{ $tr['title'] }}</b>@if ($tr['inspect'])<br><small class="insp">{{ t('fit.inspect', '⚠ يُفضّل معاينة في المركز') }}</small>@endif</td>
-                                    <td style="white-space:normal">{{ $tr['how'] }}</td>
-                                    <td>{{ $tr['effect'] }}</td>
-                                    <td>
+                                    <td style="white-space:normal" data-th="{{ t('fit.t.how', 'إزاي') }}">{{ $tr['how'] }}</td>
+                                    <td data-th="{{ t('fit.t.effect', 'التأثير') }}">{{ $tr['effect'] }}</td>
+                                    <td data-th="{{ t('fit.t.available', 'المتاح') }}">
                                         @if (isset($tr['rim']))<a href="{{ $base }}?{{ http_build_query($keep + ['rim' => $tr['rim']]) }}" style="color:var(--red-t);font-weight:800">{{ $tr['available'] ?? t('fit.t.see', 'شوف') }} ←</a>
                                         @else{{ $tr['available'] ?? '—' }}@endif
                                     </td>

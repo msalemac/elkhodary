@@ -44,8 +44,31 @@ class CreateSale extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         $lines = self::enforcePrices(array_values((array) ($data['lines'] ?? [])));
+        // F-84: أقل من أقصى خصم مسموح ← الموظف ممنوع · اللي معاه الصلاحية لازم يأكّد (وبيتسجّل)
+        if ($c = \Modules\Catalog\Support\PriceFloor::check($lines, (float) ($data['discount_amount'] ?? 0))) {
+            $money = fn ($v) => \Modules\Stock\Support\InvoiceMath::money($v);
+            if (! \Modules\System\Support\Fields::can('below_min')) {
+                Notification::make()->danger()->title('السعر أقل من المسموح')
+                    ->body('أقل إجمالي للبيعة دي ' . $money($c['floor']) . ' — قلّل الخصم، أو خلي المدير يكمّلها.')->persistent()->send();
+
+                throw new Halt;
+            }
+            if (empty($data['confirm_below_min'])) {
+                Notification::make()->warning()->title('أكّد البيع بأقل من الحد')
+                    ->body('علّم "موافق على البيع بأقل من الحد المسموح" تحت الحساب وبعدين احفظ.')->persistent()->send();
+
+                throw new Halt;
+            }
+            $below = $c;
+        }
         try {
-            return SalesService::sell($data, $lines);
+            $sale = SalesService::sell($data, $lines);
+            if (isset($below)) {
+                rescue(fn () => activity('stock')->performedOn($sale)->causedBy(auth()->user())
+                    ->withProperties(['floor' => $below['floor'], 'total' => $below['actual']])->log('بيع بأقل من الحد المسموح (بتأكيد)'), report: false);
+            }
+
+            return $sale;
         } catch (\RuntimeException $e) {
             Notification::make()->danger()->title('البيعة ما اتسجّلتش')->body($e->getMessage())->persistent()->send();
 

@@ -46,6 +46,13 @@
                     b.innerHTML = '<b></b><i></i>';
                     b.querySelector('b').textContent = p;
                     b.querySelector('i').textContent = it.status === 'sold' ? 'اتباع' : 'متاح ' + (+it.avail).toLocaleString('ar-EG');
+                    // F-84: أقصى خصم وأقل سعر
+                    if (it.min !== null && it.min !== undefined) {
+                        const d = document.createElement('small');
+                        d.className = 'pm-disc';
+                        d.textContent = +it.disc > 0 ? 'خصم لحد ' + (+it.disc).toLocaleString('ar-EG') + '٪ · أقل ' + money(it.min) + ' ج' : 'من غير خصم';
+                        b.appendChild(d);
+                    }
                     if (it.status === 'sold' || +it.avail <= 0) b.classList.add('out');
                 }
                 el.after(b);

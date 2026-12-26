@@ -71,6 +71,7 @@ class SystemServiceProvider extends ServiceProvider
 
         // 🧪 مجموعة "help" للبيانات التجريبية (CLOSE-4): فتحات وتقييمات للشروحات
         if (method_exists(\Modules\System\Support\Demo::class, 'group')) {
+            \Modules\System\Support\Demo::group('icons', 'أيقوناتي (3 أيقونات SVG)', fn ($cmd) => \Modules\System\Support\IconsDemo::seed($cmd));   // D-4
             \Modules\System\Support\Demo::group('help', 'الشروحات (500 فتحة + 120 تقييم)', fn ($cmd) => \Modules\System\Support\HelpDemo::seed($cmd));
         }
 
@@ -82,9 +83,18 @@ class SystemServiceProvider extends ServiceProvider
         Field::macro('withHelp', function (string $key) {
             /** @var Field $this */
             $action = Help::fieldAction($key);
+            if ($action) {
+                \Modules\System\Support\HelpAuto::markExplicit($this);
+            }
 
             return $action ? $this->hintAction($action) : $this;
         });
+        // D-4: ⓘ لكل خانة ملهاش withHelp (الشرح من f.{الشاشة}.{الخانة} ← f.{الخانة} ← بيتكتب لوحده) — HelpAuto
+        Field::configureUsing(fn (Field $f) => $f->hintAction(fn (Field $component) => \Modules\System\Support\HelpAuto::forField($component)));
+        // D-4: ⓘ جنب عنوان كل عمود في الجداول (الشرح بيظهر بالوقوف أو الضغط)
+        \Filament\Tables\Columns\Column::configureUsing(fn (\Filament\Tables\Columns\Column $c) => $c
+            ->headerTooltip(fn (\Filament\Tables\Columns\Column $column) => \Modules\System\Support\HelpAuto::columnTooltip($column))
+            ->extraHeaderAttributes(fn (\Filament\Tables\Columns\Column $column) => \Modules\System\Support\HelpAuto::forColumn($column) ? ['class' => 'elk-col-help'] : []));
         // اسم الـ hook كنص (لو اتغيّر في إصدار Filament، الزرار بس هيختفي من غير أخطاء)
         FilamentView::registerRenderHook('panels::page.header.actions.before', function (array $scopes = []): string {
             foreach ($scopes as $scope) {
@@ -102,6 +112,11 @@ class SystemServiceProvider extends ServiceProvider
         // 🧭 STEP 12a: مجموعات اللوحة (Nav) + الخط + طي القائمة مع كل طلب، وشكل اللوحة (CSS) آخر الـ head
         Filament::serving(fn () => rescue(fn () => PanelTheme::apply(), report: true));
         FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => PanelTheme::css());
+        // D-4: علامة ⓘ جنب عنوان العمود اللي ليه شرح (الشرح نفسه tooltip — HelpAuto::columnTooltip)
+        FilamentView::registerRenderHook(PanelsRenderHook::HEAD_END, fn (): string => '<style>.elk-col-help .fi-ta-header-cell-tooltip{cursor:help}'
+            . '.elk-col-help .fi-ta-header-cell-tooltip::after{content:"i";display:inline-grid;place-items:center;width:15px;height:15px;margin-inline-start:5px;'
+            . 'border-radius:50%;border:1px solid currentColor;font:italic 700 10px/1 Georgia,serif;opacity:.5;vertical-align:1px}'
+            . '.elk-col-help .fi-ta-header-cell-tooltip:hover::after{opacity:1}</style>');
 
         // خطوات وأرقام موديول النظام في لوحة البداية
         Nav::stat('system', fn () => auth()->user()?->can('ViewAny:User')

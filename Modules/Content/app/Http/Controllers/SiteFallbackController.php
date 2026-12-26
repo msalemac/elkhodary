@@ -46,6 +46,12 @@ class SiteFallbackController
 
         $page = Page::published()->where('slug', ltrim($path, '/'))->first();
         if ($page) {
+            // F-83: صفحة خاصة — شاشة الباسورد لحد ما تتفتح (ومفيش كاش ولا أرشفة في الحالتين)
+            if ($page->locked()) {
+                return response()->view($page->isUnlocked() ? 'site.page' : 'site.page-locked', ['page' => $page])
+                    ->header('Cache-Control', 'private, no-store, max-age=0')->header('X-Robots-Tag', 'noindex, nofollow');
+            }
+
             return view('site.page', ['page' => $page]);
         }
         if (rescue(fn () => app(\Modules\System\Settings\SeoSettings::class)->log_404, true, false)) {   // SEO-1: سجل الـ 404

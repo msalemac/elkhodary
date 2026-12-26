@@ -67,11 +67,16 @@ final class Engine
     {
         $off = self::offsetRange($car);
         $oe = collect((array) $car->oe_wheels)->map(fn ($w) => trim(($w['d'] ?? '?') . '" · ' . ($w['w'] ?? '?') . 'J' . (isset($w['et']) ? ' · ET' . $w['et'] : '')))->unique()->values()->all();
+        // F-81: الجنط من غير ET (الـ ET سطر لوحده)
+        $rims = collect((array) $car->oe_wheels)->map(fn ($w) => ($w['d'] ?? '?') . 'x' . ($w['w'] ?? '?') . 'J')->unique()->values()->all();
 
         return [
             'pcd' => $car->bolt_pattern,
             'cb' => $car->center_bore,
             'oe' => $oe,
+            'rims' => $rims,
+            'lug_type' => $car->lug_type,
+            'bolt_length' => $car->bolt_length,
             'offset' => $off ? ($off[0] === $off[1] ? "ET{$off[0]}" : "ET{$off[0]} – ET{$off[1]}") : null,
             'tires' => array_values((array) $car->tire_sizes),
             'thread' => $car->nut_thread,

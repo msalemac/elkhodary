@@ -4,6 +4,10 @@
 @section('title', $page->meta_title ?: (\Modules\System\Support\SeoTpl::get('page', 'title', ['title' => $page->title]) ?: $page->title))   {{-- SEO-1 --}}
 @section('description', $page->meta_description ?: \Modules\System\Support\SeoTpl::get('page', 'description', ['title' => $page->title]))
 
+@if ($page->locked())
+    @section('noindex', '1')   {{-- F-83: صفحة خاصة --}}
+@endif
+
 @section('content')
     <section class="band">
         <div class="wrap" style="max-width:820px">

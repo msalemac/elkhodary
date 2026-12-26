@@ -392,6 +392,9 @@ class ItemResource extends Resource
                         Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')->helperText('فاضي = زي الماركة أو القسم أو الإعداد العام'),   // PV-1
                         Select::make('show_supplier_code')->label('كود التاجر في صفحة الصنف')->native(false)->placeholder('زي الإعداد العام')
                             ->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_supplier_code'),
+                        TextInput::make('max_discount')->label('أقصى خصم (٪)')->numeric()->minValue(0)->maxValue(100)->step(0.5)->suffix('٪')
+                            ->placeholder('زي القسم')->withHelp('catalog.max_discount')
+                            ->visible(fn () => \Modules\System\Support\Fields::can('price_edit')),   // F-84
                     ]),
                 Section::make('طريقة البيع')->schema(static::saleFields()),
                 Section::make('داخلي')->description('ما بيظهرش للعميل')->collapsible()

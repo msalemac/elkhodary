@@ -66,7 +66,9 @@ final class Help
         }
 
         $all = [];
-        foreach (glob(base_path('Modules/*/help/ar.php')) ?: [] as $file) {
+        // D-4: fields.php (متولّد — help:fields) الأول، و ar.php (مكتوب بإيد) بيكسب عليه
+        $files = array_merge(glob(base_path('Modules/*/help/fields.php')) ?: [], glob(base_path('Modules/*/help/ar.php')) ?: []);
+        foreach ($files as $file) {
             $rows = require $file;
             foreach ((array) $rows as $key => $row) {
                 $all[$key] = [
@@ -102,10 +104,13 @@ final class Help
     public static function fieldAction(string $key): ?Action
     {
         $h = self::get($key);
-        if (! $h) {
-            return null;
-        }
 
+        return $h ? self::actionFor($h, $key) : null;
+    }
+
+    /** D-4: نفس الزرار من شرح جاهز (من الجدول أو اتكتب لوحده — HelpAuto) */
+    public static function actionFor(array $h, string $key): Action
+    {
         return Action::make('help_' . substr(md5($key), 0, 10))
             ->icon('heroicon-o-information-circle')
             ->iconButton()

@@ -101,6 +101,23 @@ class StaticPageResource extends Resource
                     Section::make('النشر')->schema([
                         Toggle::make('is_published')->label('منشورة')->default(true),
                     ]),
+                    // F-83: صفحة خاصة — الباسورد بيتحفظ مشفّر ومش بيتعرض تاني
+                    Section::make('🔒 صفحة خاصة بباسورد')->collapsible()->schema([
+                        Toggle::make('is_protected')->label('القفل شغال')->live()->withHelp('content.page.protected'),
+                        TextInput::make('password_hash')->label(fn (?Page $record) => filled($record?->password_hash) ? 'باسورد جديد (فاضي = زي ما هو)' : 'الباسورد')
+                            ->password()->revealable()->minLength(6)->maxLength(100)->autocomplete('new-password')
+                            ->formatStateUsing(fn () => null)
+                            ->dehydrated(fn (?string $state) => filled($state))
+                            ->dehydrateStateUsing(fn (string $state) => \Illuminate\Support\Facades\Hash::make($state))
+                            ->required(fn (Get $get, ?Page $record) => $get('is_protected') && blank($record?->password_hash))
+                            ->visible(fn (Get $get) => (bool) $get('is_protected'))->withHelp('content.page.password'),
+                        \Filament\Forms\Components\Select::make('unlock_hours')->label('تفضل مفتوحة على الجهاز')->native(false)->selectablePlaceholder(false)
+                            ->options([1 => 'ساعة', 8 => '8 ساعات', 24 => 'يوم', 168 => 'أسبوع', 720 => 'شهر'])->default(24)
+                            ->visible(fn (Get $get) => (bool) $get('is_protected')),
+                        \Filament\Infolists\Components\TextEntry::make('password_changed_view')->label('آخر تغيير للباسورد')
+                            ->state(fn (?Page $record) => $record?->password_changed_at?->diffForHumans() ?? '—')
+                            ->visible(fn (Get $get, ?Page $record) => $get('is_protected') && filled($record?->password_hash)),
+                    ]),
                     Section::make('السيو')
                         ->collapsible()
                         ->schema([
@@ -118,8 +135,11 @@ class StaticPageResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')->label('العنوان')->searchable()->sortable(),
-                TextColumn::make('slug')->label('الرابط')->prefix('/')->searchable()->color('gray'),
+                TextColumn::make('slug')->label('الرابط')->prefix('/')->searchable()->color('gray')
+                    ->copyable()->copyableState(fn (Page $r) => $r->url())->copyMessage('اللينك اتنسخ ✓')->icon('heroicon-o-link'),
                 IconColumn::make('is_published')->label('منشورة')->boolean(),
+                IconColumn::make('is_protected')->label('خاصة 🔒')->boolean()->trueIcon('heroicon-o-lock-closed')->falseIcon('heroicon-o-minus')
+                    ->trueColor('warning')->falseColor('gray')->state(fn (Page $r) => $r->locked()),
                 TextColumn::make('updated_at')->label('آخر تعديل')->since()->sortable(),
             ])
             ->recordActions([

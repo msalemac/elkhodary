@@ -4,6 +4,7 @@ namespace Modules\Services\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Services\Models\Service;
+use Modules\Services\Support\ServiceLinks;
 use Modules\Services\Models\ServiceCategory;
 
 /**
@@ -48,12 +49,15 @@ class ServicesSeeder extends Seeder
     public function run(): void
     {
         foreach (self::DATA as $ci => [$catName, $catIcon, $catSummary, $services]) {
-            $cat = ServiceCategory::firstOrCreate(['slug' => Service::slugify($catName)],
-                ['name' => $catName, 'icon' => $catIcon, 'summary' => $catSummary, 'is_visible' => true, 'sort_order' => $ci + 1]);
+            // F-82: بيلاقي القسم برابطه القديم (عربي) أو الجديد (إنجليزي)
+            $cat = ServiceLinks::find(ServiceCategory::class, $catName, ServiceLinks::CATEGORIES)
+                ?? ServiceCategory::create(['slug' => ServiceLinks::english($catName, ServiceLinks::CATEGORIES), 'name' => $catName, 'icon' => $catIcon,
+                    'summary' => $catSummary, 'is_visible' => true, 'sort_order' => $ci + 1]);
             foreach ($services as $si => $row) {
                 [$name, $duration, $icon, $summary] = $row;
-                $s = Service::firstOrCreate(['slug' => Service::slugify($name)], ['service_category_id' => $cat->id, 'name' => $name,
-                    'duration' => $duration, 'icon' => $icon, 'summary' => $summary, 'is_visible' => true, 'sort_order' => $si + 1]);
+                $s = ServiceLinks::find(Service::class, $name, ServiceLinks::SERVICES)
+                    ?? Service::create(['slug' => ServiceLinks::english($name, ServiceLinks::SERVICES), 'service_category_id' => $cat->id, 'name' => $name,
+                        'duration' => $duration, 'icon' => $icon, 'summary' => $summary, 'is_visible' => true, 'sort_order' => $si + 1]);
                 if ($s->wasRecentlyCreated && ! empty($row[4])) {
                     foreach ($row[4] as $gi => [$gName, $multiple, $opts]) {
                         $g = $s->optionGroups()->create(['name' => $gName, 'multiple' => $multiple, 'sort_order' => $gi]);

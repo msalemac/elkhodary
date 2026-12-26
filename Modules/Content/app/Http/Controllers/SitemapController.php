@@ -12,7 +12,8 @@ class SitemapController
     {
         $urls = [['loc' => route('home'), 'lastmod' => null]];
 
-        Page::published()->orderBy('id')->get(['slug', 'updated_at'])
+        Page::published()->where('is_protected', false)->orderBy('id')   // F-83: الخاصة مش لجوجل
+            ->get(['slug', 'updated_at'])
             ->each(function (Page $page) use (&$urls) {
                 $urls[] = ['loc' => $page->url(), 'lastmod' => $page->updated_at?->toAtomString()];
             });

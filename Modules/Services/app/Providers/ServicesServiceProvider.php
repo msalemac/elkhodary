@@ -12,6 +12,9 @@ class ServicesServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Modules\Services\Console\EnglishLinksCommand::class]);   // F-82
+        }
         $base = dirname(__DIR__, 2);
         $this->loadMigrationsFrom($base . '/database/migrations');
         $this->loadRoutesFrom($base . '/routes/web.php');                  // S-2: /services …
@@ -27,6 +30,9 @@ class ServicesServiceProvider extends ServiceProvider
         // خريطة الموقع (S-2)
         \Modules\Content\Support\SiteRoutes::sitemap(fn () => array_merge(
             [['loc' => url('services'), 'lastmod' => null]],
+            // F-82: صفحات أقسام الخدمات (اللي فيها خدمات ظاهرة)
+            \Modules\Services\Models\ServiceCategory::query()->where('is_visible', true)->whereHas('services', fn ($q) => $q->where('is_visible', true))
+                ->orderBy('sort_order')->get(['slug', 'updated_at'])->map(fn ($c) => ['loc' => $c->url(), 'lastmod' => $c->updated_at?->toAtomString()])->all(),
             \Modules\Services\Models\Service::query()->visible()->orderBy('sort_order')->get(['slug', 'updated_at'])
                 ->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at?->toAtomString()])->all(),
             \Modules\Services\Models\Faq::query()->where('is_published', true)->exists() ? [['loc' => url('faq'), 'lastmod' => null]] : [],

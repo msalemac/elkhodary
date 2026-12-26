@@ -37,14 +37,14 @@ class Item extends Model implements HasMedia
     protected $fillable = [
         'code', 'primary_category_id', 'condition_id', 'brand_id', 'title', 'slug', 'summary', 'description',
         'sale_mode', 'set_size', 'status', 'review_note', 'is_featured', 'warranty', 'video_url',
-        'internal_notes', 'published_at', 'is_training', 'show_price', 'show_supplier_code',
+        'internal_notes', 'published_at', 'is_training', 'show_price', 'show_supplier_code', 'max_discount',
     ];
 
     protected function casts(): array
     {
         return [
             'review_note' => 'array', 'is_featured' => 'boolean', 'has_variants' => 'boolean',
-            'is_training' => 'boolean', 'published_at' => 'datetime', 'set_size' => 'integer',
+            'is_training' => 'boolean', 'published_at' => 'datetime', 'set_size' => 'integer', 'max_discount' => 'float',
         ];
     }
 

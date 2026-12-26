@@ -71,7 +71,7 @@ class FaqSeeder extends Seeder
         $catModel = 'Modules\\Catalog\\Models\\Category';
         $added = 0;
         foreach (self::DATA as $ci => [$name, $icon, $rows]) {
-            $cat = FaqCategory::firstOrCreate(['slug' => Service::slugify($name)], ['name' => $name, 'icon' => $icon, 'sort_order' => $ci + 1]);
+            $cat = FaqCategory::firstOrCreate(['slug' => \Modules\Services\Support\ServiceLinks::legacy($name)], ['name' => $name, 'icon' => $icon, 'sort_order' => $ci + 1]);
             foreach ($rows as $qi => [$q, $a, $link]) {
                 if (Faq::query()->where('question', $q)->exists()) {
                     continue;
@@ -80,7 +80,7 @@ class FaqSeeder extends Seeder
                 if (is_string($link) && str_starts_with($link, 'cat:')) {
                     $attrs['category_id'] = class_exists($catModel) ? $catModel::query()->where('key', substr($link, 4))->value('id') : null;
                 } elseif ($link) {
-                    $attrs['service_id'] = Service::query()->where('slug', Service::slugify($link))->value('id');
+                    $attrs['service_id'] = \Modules\Services\Support\ServiceLinks::find(Service::class, $link, \Modules\Services\Support\ServiceLinks::SERVICES)?->id;
                 }
                 Faq::create($attrs);
                 $added++;

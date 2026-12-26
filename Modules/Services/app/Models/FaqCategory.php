@@ -13,7 +13,7 @@ class FaqCategory extends Model
     protected static function booted(): void
     {
         static::saving(function (self $c) {
-            $c->slug = Service::slugify($c->slug ?: $c->name);
+            $c->slug = \Modules\Services\Support\ServiceLinks::legacy($c->slug ?: $c->name);   // F-82: رابط داخلي (#) — زي ما كان
         });
     }
 

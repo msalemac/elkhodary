@@ -16,13 +16,15 @@ class Page extends Model
 
     protected static string $logLabel = 'صفحة';
 
-    protected static array $logHidden = ['content'];
+    protected static array $logHidden = ['content', 'password_hash'];   // F-83: الباسورد عمره ما يتسجّل
 
-    protected $fillable = ['title', 'slug', 'content', 'blocks', 'meta_title', 'meta_description', 'is_published'];   // blocks: S-2
+    protected $hidden = ['password_hash'];
+
+    protected $fillable = ['title', 'slug', 'content', 'blocks', 'meta_title', 'meta_description', 'is_published', 'is_protected', 'password_hash', 'unlock_hours'];   // blocks: S-2
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'blocks' => 'array'];
+        return ['is_published' => 'boolean', 'blocks' => 'array', 'is_protected' => 'boolean', 'password_changed_at' => 'datetime', 'unlock_hours' => 'integer'];
     }
 
     /** روابط محجوزة لأجزاء تانية في الموقع — ما ينفعش صفحة تاخدها */
@@ -49,6 +51,30 @@ class Page extends Model
         return $query->where('is_published', true);
     }
 
+    /** F-83: الصفحة مقفولة بباسورد دلوقتي؟ (القفل شغال + فيه باسورد) */
+    public function locked(): bool
+    {
+        return $this->is_protected && filled($this->password_hash);
+    }
+
+    /** بصمة الباسورد الحالي — بتتغيّر مع أي باسورد جديد فالفتح القديم يبطل */
+    private function unlockSig(): string
+    {
+        return hash_hmac('sha256', $this->id . '|' . $this->password_hash, (string) config('app.key'));
+    }
+
+    public function isUnlocked(): bool
+    {
+        $s = session('page_unlock.' . $this->id);
+
+        return is_array($s) && hash_equals($this->unlockSig(), (string) ($s['sig'] ?? '')) && (int) ($s['until'] ?? 0) > time();
+    }
+
+    public function unlock(): void
+    {
+        session()->put('page_unlock.' . $this->id, ['sig' => $this->unlockSig(), 'until' => time() + max(1, (int) $this->unlock_hours) * 3600]);
+    }
+
     public function url(): string
     {
         return url($this->slug);
@@ -68,6 +94,9 @@ class Page extends Model
     {
         static::saving(function (Page $page) {
             $page->slug = static::makeSlug($page->slug ?: $page->title);
+            if ($page->isDirty('password_hash')) {
+                $page->password_changed_at = now();   // F-83: باسورد جديد ← اللي فاتحين بيتقفل عليهم (البصمة اتغيّرت)
+            }
         });
         static::saved(fn () => Menus::flush());       // القوائم فيها روابط صفحات
         static::deleted(fn () => Menus::flush());

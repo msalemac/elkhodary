@@ -125,6 +125,9 @@ class CategoryResource extends Resource
                     Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
                     Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')
                         ->helperText('فاضي = زي القسم اللي فوقه، أو الإعداد العام'),   // PV-1
+                    TextInput::make('max_discount')->label('أقصى خصم (٪)')->numeric()->minValue(0)->maxValue(100)->step(0.5)->suffix('٪')
+                        ->placeholder('زي اللي فوقه')->withHelp('catalog.max_discount')
+                        ->visible(fn () => \Modules\System\Support\Fields::can('price_edit')),   // F-84
                     TextInput::make('sort_order')->label('الترتيب')->numeric()->minValue(0)->default(0)
                         ->helperText('الأصغر الأول (جوه نفس الأب)'),
                     TextInput::make('key')->label('المفتاح 🔒')->disabled()->dehydrated(false)

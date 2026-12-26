@@ -116,6 +116,10 @@ class ServiceResource extends Resource
                 TextColumn::make('name')->label('الخدمة')->weight('bold')->searchable()->description(fn (Service $r) => $r->duration),
                 TextColumn::make('category.name')->label('القسم')->badge()->color('gray'),
                 TextColumn::make('option_groups_count')->label('اختيارات')->badge()->color('info'),
+                // F-82: لينك ثابت للخدمة — اضغط عليه يتنسخ
+                TextColumn::make('link')->label('اللينك')->state(fn (Service $r) => '/services/' . $r->slug)
+                    ->icon('heroicon-o-link')->color('gray')->copyable()->copyableState(fn (Service $r) => $r->url())
+                    ->copyMessage('اللينك اتنسخ ✓')->extraAttributes(['dir' => 'ltr'])->tooltip('اضغط عشان تنسخ اللينك كامل')->toggleable(),
                 IconColumn::make('is_featured')->label('مميزة')->boolean(),
                 IconColumn::make('is_visible')->label('ظاهرة')->boolean(),
             ])

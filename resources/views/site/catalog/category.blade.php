@@ -30,7 +30,7 @@
 
             <div class="head">
                 <div>
-                    <h1 class="pt">{{ $category->name }}</h1>
+                    <h1 class="pt">{{ $category->name }} @include('site.partials.pm-lock-button')</h1>
                     @if ($category->description)<p class="lead">{{ $category->description }}</p>@endif
                 </div>
             </div>

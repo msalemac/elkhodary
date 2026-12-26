@@ -23,6 +23,9 @@ class StoreSettings extends Settings
     /** PV-1: كود التاجر يظهر في صفحة الصنف (الصنف ممكن يغيّره) */
     public bool $show_supplier_code = false;
 
+    /** F-84: أقصى خصم عام (٪) — القسم والصنف ممكن يغيّروه */
+    public float $max_discount = 0;
+
     public ?string $help_bar_text;
 
     /** شريط التنقّل تحت على الموبايل (01 §25.1) — العناصر من المظهر ← القوائم ← "شريط الموبايل" */

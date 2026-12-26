@@ -88,6 +88,8 @@ class ManageStore extends SettingsPage
                     Toggle::make('show_prices')->label('الأسعار تظهر للعميل')->inline(false)->withHelp('store.show_price'),
                     Toggle::make('price_date')->label('"محدّث بتاريخ…" جنب السعر')->inline(false),
                     Toggle::make('show_supplier_code')->label('كود التاجر يظهر في صفحة الصنف')->inline(false)->withHelp('store.show_supplier_code'),
+                    TextInput::make('max_discount')->label('أقصى خصم عام (٪)')->numeric()->minValue(0)->maxValue(100)->step(0.5)->suffix('٪')->default(0)
+                        ->withHelp('store.max_discount')->helperText('القسم أو الصنف ممكن يغيّروه'),   // F-84
                 ]),
 
             Section::make('التطبيق (PWA)')->columns(2)->collapsible()

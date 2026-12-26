@@ -71,9 +71,16 @@ class ServiceCategoryResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('القسم')->weight('bold')->searchable(),
                 TextColumn::make('services_count')->label('خدمات')->badge()->color('info'),
+                // F-82: لينك صفحة القسم — اضغط عليه يتنسخ
+                TextColumn::make('link')->label('اللينك')->state(fn (ServiceCategory $r) => '/services/c/' . $r->slug)
+                    ->icon('heroicon-o-link')->color('gray')->copyable()->copyableState(fn (ServiceCategory $r) => $r->url())
+                    ->copyMessage('اللينك اتنسخ ✓')->extraAttributes(['dir' => 'ltr'])->tooltip('اضغط عشان تنسخ اللينك كامل'),
                 IconColumn::make('is_visible')->label('ظاهر')->boolean(),
             ])
-            ->recordActions([EditAction::make(), DeleteAction::make()->visible(fn (ServiceCategory $r) => $r->services_count == 0)]);
+            ->recordActions([EditAction::make(),
+                \Filament\Actions\Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                    ->url(fn (ServiceCategory $r) => $r->url(), true)->visible(fn (ServiceCategory $r) => $r->is_visible && $r->services_count > 0),
+                DeleteAction::make()->visible(fn (ServiceCategory $r) => $r->services_count == 0)]);
     }
 
     public static function getPages(): array

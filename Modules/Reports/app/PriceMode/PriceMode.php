@@ -201,9 +201,15 @@ final class PriceMode
             ->whereIn('i.status', ['available', 'reserved', 'sold'])
             ->get(['i.id', 'i.code', 'i.status', 'v.sku', 'v.sale_price', 'v.stock_qty', 'v.reserved_qty']);
         $out = [];
+        // F-84: أقصى خصم وأقل سعر (للموظف بس — نفس الحساب اللي شاشة البيعة بتمنع بيه)
+        $pct = class_exists(\Modules\Catalog\Support\PriceFloor::class) ? \Modules\Catalog\Support\PriceFloor::percents($rows->pluck('id')->unique()->all()) : [];
         foreach ($rows->groupBy('code') as $code => $vs) {
             $prices = $vs->pluck('sale_price')->filter(fn ($p) => $p !== null)->map(fn ($p) => (float) $p);
+            $disc = (float) ($pct[$vs->first()->id] ?? 0);
+            $min = $prices->isEmpty() ? null : \Modules\Catalog\Support\PriceFloor::min($prices->min(), $disc);
             $out[$code] = [
+                'disc' => $disc,
+                'min' => $min,
                 'price' => $prices->isEmpty() ? null : ($prices->min() == $prices->max() ? $prices->min() : [$prices->min(), $prices->max()]),
                 'avail' => round((float) $vs->sum(fn ($v) => max(0, (float) $v->stock_qty - (float) ($v->reserved_qty ?? 0))), 3),
                 'variants' => $vs->count(),

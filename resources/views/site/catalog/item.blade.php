@@ -72,7 +72,7 @@
                             <span class="badge {{ $b['class'] ?? '' }}" style="font-size:13px;@isset($b['color']) background:{{ $b['color'] }};color:#fff @endisset">{{ $b['label'] }}</span>
                         @endforeach
                     </div>
-                    <h1>{{ $item->title }}</h1>
+                    <h1>{{ $item->title }} @include('site.partials.pm-lock-button')</h1>
                     <span class="code" style="font-size:15px">{{ t('store.code', 'كود') }}: <bdi dir="ltr">{{ $code }}</bdi>@if ($supplierCode) · {{ t('store.supplier_code', 'كود المصنع') }}: <bdi dir="ltr">{{ $supplierCode }}</bdi>@endif</span>
                     @if ($price && ! $sold)
                         <div class="pprice big">{{ $price['text'] }}@if ($price['old'] ?? null) <s>{{ $price['old'] }}</s>@endif @if ($price['date'])<small>{{ t('store.price.updated', 'محدّث بتاريخ :date', ['date' => $price['date']]) }}</small>@endif</div>

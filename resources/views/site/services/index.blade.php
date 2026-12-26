@@ -1,20 +1,30 @@
 {{-- 🔧 /services (S-2) — الأقسام وخدماتها --}}
 @extends('layouts.site')
 
-@section('title', t('services.title', 'خدماتنا'))
-@section('description', t('services.description', 'ضبط زوايا Hunter وعفشة وترصيص وتجديد جنوط وحساسات — مركز الخضري، الإسماعيلية.'))
+{{-- F-82: نفس الصفحة بتعرض قسم واحد على /services/c/{slug} ($single) --}}
+@php($single = $single ?? null)
+@section('title', $single ? $single->name . ' — ' . t('services.title', 'خدماتنا') : t('services.title', 'خدماتنا'))
+@section('description', $single?->summary ?: t('services.description', 'ضبط زوايا Hunter وعفشة وترصيص وتجديد جنوط وحساسات — مركز الخضري، الإسماعيلية.'))
 
 @section('content')
     <section class="band">
         <div class="wrap">
-            <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('services.title', 'خدماتنا') }}</span></nav>
-            <h1 class="pt">{{ t('services.title', 'خدماتنا') }}</h1>
-            <p class="lead">{{ t('services.lead', 'كل اللي عربيتك محتاجاه في مكان واحد — اختار الخدمة وكلّمنا.') }}</p>
+            @if ($single)
+                <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><a href="{{ url('services') }}">{{ t('services.title', 'خدماتنا') }}</a><span>›</span><span>{{ $single->name }}</span></nav>
+                <h1 class="pt">@if ($single->icon)<x-site-icon :name="$single->icon" weight="duotone" class="pt-ic" /> @endif{{ $single->name }}</h1>
+                @if ($single->summary)<p class="lead">{{ $single->summary }}</p>@endif
+            @else
+                <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('services.title', 'خدماتنا') }}</span></nav>
+                <h1 class="pt">{{ t('services.title', 'خدماتنا') }}</h1>
+                <p class="lead">{{ t('services.lead', 'كل اللي عربيتك محتاجاه في مكان واحد — اختار الخدمة وكلّمنا.') }}</p>
+            @endif
 
             @foreach ($cats as $c)
                 <div class="svc-cat" id="{{ $c->slug }}">
-                    <h2 class="svc-h">@if ($c->icon)<x-site-icon :name="$c->icon" weight="duotone" />@endif{{ $c->name }}</h2>
-                    @if ($c->summary)<p class="note">{{ $c->summary }}</p>@endif
+                    @unless ($single)
+                        <h2 class="svc-h"><a href="{{ $c->url() }}" style="color:inherit;text-decoration:none">@if ($c->icon)<x-site-icon :name="$c->icon" weight="duotone" />@endif{{ $c->name }}</a></h2>
+                        @if ($c->summary)<p class="note">{{ $c->summary }}</p>@endif
+                    @endunless
                     <div class="svc-grid">
                         @foreach ($c->services as $s)
                             <a class="svc-card" href="{{ $s->url() }}">
@@ -28,6 +38,9 @@
                     </div>
                 </div>
             @endforeach
+            @if ($single)
+                <p style="margin-top:18px"><a href="{{ url('services') }}" style="font-weight:800;color:var(--red-t)">{{ t('services.all', 'كل خدماتنا ←') }}</a></p>
+            @endif
         </div>
     </section>
 @endsection

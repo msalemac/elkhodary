@@ -14,3 +14,10 @@
 .pm-btn:disabled{opacity:.5}
 .pm-link{color:#71717a;text-decoration:none;font-size:14px}
 .pm-err{color:#b91c1c;font-weight:700;margin:0}.pm-ok{color:#15803d;font-weight:700;margin:0}
+/* F-84: أقصى خصم + زرار القفل فوق الأقسام والصنف */
+.pm-badge .pm-disc{flex-basis:100%;font-size:12px;font-weight:800;color:#166534}
+.pm-badge.out .pm-disc{color:#7f1d1d}
+.pm-lockbtn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-inline-start:8px;background:var(--soft,#f4f4f5);border:1px solid var(--line,#e4e4e7);color:var(--mute,#71717a);opacity:.85;text-decoration:none;transition:opacity .2s,color .2s}
+.pm-lockbtn svg{width:15px;height:15px}
+.pm-lockbtn:hover,.pm-lockbtn:focus-visible{opacity:1;color:var(--red-t,#dc2626)}
+body.pm-on .pm-lockbtn{display:none}

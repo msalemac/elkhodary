@@ -18,6 +18,8 @@ final class Fields
             'where' => 'تفاصيل فاتورة البيع · تقرير المبيعات والربح', 'roles' => [Roles::MANAGER]],
         'price_edit' => ['perm' => 'field.price.edit', 'label' => '✏️ تعديل سعر البيع',
             'where' => '"سعر بيع جديد" في كارت النسخة · تغيير السعر في فاتورة البيع (من غيرها السعر بيتاخد من الصنف)', 'roles' => [Roles::MANAGER]],
+        'below_min' => ['perm' => 'field.price.below_min', 'label' => '⬇️ البيع بأقل من أقصى خصم',   // F-84
+            'where' => 'فاتورة البيع: يكمّل بيعة أقل من الحد المسموح (بتأكيد، وبتتسجّل في سجل العمليات) · من غيرها البيعة بتترفض', 'roles' => [Roles::MANAGER]],
     ];
 
     public static function can(string $key, $user = null): bool

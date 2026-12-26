@@ -36,12 +36,10 @@ class Service extends Model
         return $q->where('services.is_visible', true)->whereHas('category', fn ($c) => $c->where('is_visible', true));
     }
 
-    /** عربي أو إنجليزي — المسافات شرطة (زي الصفحات) */
+    /** F-82: الرابط إنجليزي (العربي بيتحوّل حروف لاتيني) — ServiceLinks */
     public static function slugify(?string $s): string
     {
-        $s = trim(preg_replace('/[^\p{Arabic}\p{L}\p{N}]+/u', '-', mb_strtolower((string) $s)), '-');
-
-        return $s !== '' ? mb_substr($s, 0, 150) : 'service-' . substr(md5((string) microtime()), 0, 6);
+        return \Modules\Services\Support\ServiceLinks::slug($s);
     }
 
     public function url(): string
@@ -51,6 +49,12 @@ class Service extends Model
 
     protected static function booted(): void
     {
-        static::saving(fn (Service $s) => $s->slug = self::slugify($s->slug ?: $s->name));
+        // F-82: الرابط بيتعمل مرة واحدة (فاضي ← من الاسم). رابط قديم موجود ما بيتلمسش إلا لو المدير غيّره بنفسه
+        static::saving(function (Service $s) {
+            if (blank($s->slug) || $s->isDirty('slug')) {
+                $s->slug = self::slugify($s->slug ?: $s->name);
+            }
+        });
+        static::saved(fn (Service $s) => \Modules\Services\Support\ServiceLinks::remember($s, '/services/'));
     }
 }

@@ -121,4 +121,19 @@ class PanelRegressionTest extends TestCase
         // الخطأ كان في query الجدول (fn ($q) ← Filament بيبعت المتغير بالاسم $query)
         Livewire::test(\Modules\Fleet\Filament\Resources\FleetCompanies\Pages\ListFleetCompanies::class)->assertOk();
     }
+
+    /** D-4: ⓘ تلقائي لكل خانة وعمود — ومن غير ما يبوّظ شاشات الباكدجات (Shield كانت بتقع) */
+    public function test_auto_help_on_fields_and_columns(): void
+    {
+        Livewire::test(\BezhanSalleh\FilamentShield\Resources\Roles\Pages\CreateRole::class)->assertOk();
+        $html = Livewire::test(\Modules\Catalog\Filament\Resources\Customers\Pages\ManageCustomers::class)->html();
+        $this->assertStringContainsString('elk-col-help', $html);
+        $this->assertStringContainsString('fi-ta-header-cell-tooltip', $html);
+        $form = Livewire::test(\Modules\Fleet\Filament\Resources\FleetCompanies\Pages\CreateFleetCompany::class)->html();
+        $this->assertGreaterThan(10, substr_count($form, 'help_'));   // زرار ⓘ لكل خانة
+        $this->assertNotNull(\Modules\System\Support\Help::get('f.name'));
+        $this->assertNotNull(\Modules\System\Support\Help::get('f.fleet_company.tax_no'));
+        $c = \Modules\System\Support\HelpAuto::compose('Toggle', 'ظاهر', 'is_visible');
+        $this->assertSame('ظاهر', $c['title']);
+    }
 }

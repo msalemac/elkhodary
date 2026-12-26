@@ -69,6 +69,7 @@ class ManagePriceMode extends SettingsPage
             Section::make('التشغيل')->columns(['default' => 1, 'md' => 2])->columnSpanFull()->schema([
                 Toggle::make('enabled')->label('وضع الأسعار شغال')->inline(false)->withHelp('pm.enabled'),
                 Toggle::make('show_footer_icon')->label('🔒 في الفوتر')->inline(false)->withHelp('pm.footer_icon'),
+                Toggle::make('show_lock_button')->label('🔒 جنب عنوان الأقسام والصنف')->inline(false)->withHelp('pm.lock_button'),   // F-84
                 TextInput::make('minutes')->label('خروج تلقائي بعد')->numeric()->minValue(1)->maxValue(60)->suffix('دقيقة')->required()->withHelp('pm.minutes'),
             ]),
             Section::make('الحماية')->columns(['default' => 1, 'md' => 2])->columnSpanFull()->schema([

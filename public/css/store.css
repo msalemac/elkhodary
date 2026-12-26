@@ -293,6 +293,8 @@ a.row:hover{outline:1px solid var(--red)}
 /* FIX-41: ⓘ للعميل · شكل الفلاتر (أقصر ومتجمّع) · الفلاتر من تحت على الموبايل */
 .qh{position:relative;display:inline-flex;vertical-align:middle}
 .qh-btn{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--mute);font:italic 700 12px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;box-shadow:none;flex:none}
+/* F-82: أيقونة جنب عنوان الصفحة */
+.pt .pt-ic{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;color:var(--red-t)}
 /* F-80: ⓘ جوه عنوان كبير (h1) كان بياخد حجم خط العنوان */
 .qh .qh-btn{font-size:12px;line-height:1}
 .qh-btn:hover,.qh.open .qh-btn{background:var(--red);border-color:var(--red);color:#fff}
@@ -394,7 +396,7 @@ a.row:hover{outline:1px solid var(--red)}
 .fit-summary{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:var(--r);padding:14px 16px;font-weight:800;font-size:17px;margin-bottom:14px}
 @supports not (color: color-mix(in srgb, red 50%, blue)){.fit-summary{background:var(--soft);border-color:var(--red)}}
 .fit-orig dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}
-.fit-orig dt{font-weight:800;color:var(--mute)}.fit-orig dt.trim{grid-column:1/-1;color:var(--red-t);margin-top:8px}
+.fit-orig dt{font-weight:800;color:var(--mute);display:flex;align-items:center;gap:6px}.fit-orig dt svg{width:18px;height:18px;color:var(--red-t);flex:none}.fit-orig dt.trim{grid-column:1/-1;color:var(--red-t);margin-top:8px}
 .fit-orig dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}.fit-orig dd.ltr{text-align:end;white-space:normal}
 @media(max-width:600px){.fit-orig dl{grid-template-columns:1fr;gap:2px}.fit-orig dt.trim{margin-top:10px}.fit-orig dd{margin-bottom:10px}}
 .fit .box{margin-bottom:14px}

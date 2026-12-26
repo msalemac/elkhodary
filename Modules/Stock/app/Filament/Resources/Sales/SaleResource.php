@@ -113,6 +113,20 @@ class SaleResource extends Resource
 
                     return InvoiceMath::money(max(0, $sub - (float) $get('discount_amount')));
                 }),
+                // F-84: أقل إجمالي مسموح (أقصى خصم للصنف/القسم/العام) — الموظف ممنوع تحته، واللي معاه الصلاحية يأكّد
+                Placeholder::make('floor')->label('أقل إجمالي مسموح')->hintAction(fn () => \Modules\System\Support\Help::fieldAction('stock.sale.floor'))
+                    ->content(function (Get $get) {
+                        $c = \Modules\Catalog\Support\PriceFloor::check((array) $get('lines'), (float) $get('discount_amount'));
+                        if (! $c) {
+                            return '✓ في الحدود';
+                        }
+
+                        return '⚠ ' . InvoiceMath::money($c['floor']) . ' — المطلوب دلوقتي ' . InvoiceMath::money(max(0, $c['actual'])) . ' (أقل من المسموح)';
+                    }),
+                \Filament\Forms\Components\Checkbox::make('confirm_below_min')->label('موافق على البيع بأقل من الحد المسموح')
+                    ->visible(fn (Get $get) => \Modules\System\Support\Fields::can('below_min')
+                        && \Modules\Catalog\Support\PriceFloor::check((array) $get('lines'), (float) $get('discount_amount')) !== null)
+                    ->dehydrated()->columnSpanFull(),
                 Textarea::make('notes')->withHelp('stock.notes')->label('ملاحظات')->rows(2),
             ]),
         ]);

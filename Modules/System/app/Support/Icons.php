@@ -105,10 +105,36 @@ final class Icons
         'linkedin-logo' => 'لينكدإن',
     ];
 
-    /** أيقونات بتظهر أول ما تفتح الاختيار */
+    /** أيقونات بتظهر أول ما تفتح الاختيار — F-85: أيقوناتي الأول */
     public static function popular(): array
     {
-        return array_values(array_filter(array_keys(self::ARABIC), fn ($n) => self::exists($n)));
+        return array_merge(self::customValues(), array_values(array_filter(array_keys(self::ARABIC), fn ($n) => self::exists($n))));
+    }
+
+    // ───────────────────────────── F-85: أيقوناتي (مرفوعة)
+
+    public static function isCustom(?string $name): bool
+    {
+        return str_starts_with((string) $name, \Modules\System\Models\CustomIcon::PREFIX);
+    }
+
+    /** رابط صورة الأيقونة المرفوعة — null لو مش موجودة */
+    public static function customUrl(?string $name): ?string
+    {
+        return self::isCustom($name) ? (\Modules\System\Models\CustomIcon::map()[substr((string) $name, strlen(\Modules\System\Models\CustomIcon::PREFIX))]['url'] ?? null) : null;
+    }
+
+    /** @return string[] custom:{key} */
+    public static function customValues(?string $q = null): array
+    {
+        $out = [];
+        foreach (\Modules\System\Models\CustomIcon::map() as $key => $i) {
+            if ($q === null || $q === '' || str_contains(mb_strtolower($i['name']), $q) || str_contains($key, str_replace(' ', '-', $q))) {
+                $out[] = \Modules\System\Models\CustomIcon::PREFIX . $key;
+            }
+        }
+
+        return $out;
     }
 
     /** الستايل المختار للموقع */
@@ -183,7 +209,7 @@ final class Icons
             return self::popular();
         }
 
-        $hits = [];
+        $hits = array_fill_keys(self::customValues($q), true);   // F-85
         foreach (self::ARABIC as $name => $words) {
             if (str_contains($words, $q) && self::exists($name)) {
                 $hits[$name] = true;
@@ -204,6 +230,14 @@ final class Icons
     /** الشكل في قايمة الاختيار: الأيقونة + الاسم العربي + الاسم الإنجليزي */
     public static function optionHtml(string $name): string
     {
+        if (self::isCustom($name)) {   // F-85: صورة الأيقونة + اسمها + "أيقوناتي"
+            $url = self::customUrl($name);
+            $label = \Modules\System\Models\CustomIcon::map()[substr($name, strlen(\Modules\System\Models\CustomIcon::PREFIX))]['name'] ?? $name;
+
+            return '<span style="display:inline-flex;align-items:center;gap:.6rem">'
+                . ($url ? '<img src="' . e($url) . '" alt="" style="width:1.5rem;height:1.5rem;object-fit:contain;flex-shrink:0">' : '')
+                . '<span>' . e($label) . ' <span style="opacity:.55;font-size:.8em">⭐ أيقوناتي</span></span></span>';
+        }
         $component = self::component($name);
         $svg = $component
             ? rescue(fn () => svg($component, '', ['style' => 'width:1.5rem;height:1.5rem;flex-shrink:0'])->toHtml(), '', false)
@@ -226,7 +260,7 @@ final class Icons
 
     public static function isValid(?string $name): bool
     {
-        return $name === null || $name === '' || self::exists($name)
+        return $name === null || $name === '' || self::exists($name) || self::customUrl($name) !== null
             || str_starts_with($name, 'heroicon-') || str_starts_with($name, 'si-');
     }
 }

@@ -605,6 +605,12 @@ Require valid-user
 | 27 | FIX-78 (تشغيل/إيقاف التجريبي + مسح مجموعة) | `migrate --force` · `help:sync` · `optimize:clear` |
 | 28 | FIX-79 (أدوات المقاسات + صورة القسم + رينج) | `help:sync` · `texts:sync` · `optimize:clear` |
 | 29 | F-80 (صفحة وبوكس أدوات المقاسات) | `help:sync` · `texts:sync` · `db:seed --class=…FitmentMenuSeeder --force` · `optimize:clear` |
+| 30 | F-81 (نتيجة العربية + نوع التثبيت وطول المسمار) | `migrate --force` · `help:sync` · `texts:sync` · `optimize:clear` |
+| 31 | F-82 (صفحات أقسام الخدمات + روابط إنجليزي) | `help:sync` · `texts:sync` · `services:english-links --yes` · `optimize:clear` |
+| 32 | F-83 (صفحة خاصة بباسورد) | `migrate --force` · `help:sync` · `texts:sync` · `optimize:clear` |
+| 33 | F-84 (القفل + أقصى خصم + منع البيع تحته) | `migrate --force` · `db:seed --class=…RolesSeeder --force` · `help:sync` · `texts:sync` · `optimize:clear` |
+| 34 | F-85 (أيقوناتي) | `migrate --force` · `shield:generate --all --panel=admin --option=permissions -n` · `db:seed --class=…RolesSeeder --force` · `help:sync` · `optimize:clear` |
+| 35 | D-4 (ⓘ في كل حتة + شرح الصفحات + تجريبي + الأدلة) | `help:sync` · `optimize:clear` · `bash scripts/check-docs.sh` |
 
 > بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 

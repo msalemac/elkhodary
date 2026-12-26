@@ -105,8 +105,11 @@ class CarResource extends Resource
             Section::make('الكاوتش والصواميل والحساسات (يدوي — مش في ANKUSI)')->columns(4)->columnSpanFull()->schema([
                 TagsInput::make('tire_sizes')->label('مقاسات الكاوتش الأصلية')->placeholder('205/55R16 ثم Enter')->columnSpan(2)
                     ->nestedRecursiveRules(['regex:/^\d{3}\/\d{2}R\d{2}$/'])->withHelp('fit.car.tires'),
-                TextInput::make('nut_thread')->label('سن الصواميل')->placeholder('M12x1.5')->maxLength(20)->withHelp('attr.thread'),
-                Select::make('nut_seat')->label('شكل الصامولة')->options(Car::SEATS)->native(false),
+                Select::make('lug_type')->label('نوع التثبيت')->options(Car::LUG_TYPES)->native(false)->live()->withHelp('fit.car.lug_type'),
+                TextInput::make('nut_thread')->label(fn ($get) => $get('lug_type') === 'bolt' ? 'سن المسمار' : 'سن الصواميل')->placeholder('M12x1.5')->maxLength(20)->withHelp('attr.thread'),
+                Select::make('nut_seat')->label('شكل القاعدة')->options(Car::SEATS)->native(false)->withHelp('fit.car.seat'),
+                TextInput::make('bolt_length')->label('طول المسمار (مم)')->numeric()->minValue(10)->maxValue(120)->step(0.5)
+                    ->visible(fn ($get) => $get('lug_type') === 'bolt')->withHelp('fit.car.bolt_length'),
                 Toggle::make('has_tpms')->label('فيها حساسات ضغط (TPMS)')->inline(false),
             ]),
             Section::make('المصدر')->columns(3)->columnSpanFull()->collapsed()->schema([
@@ -228,7 +231,7 @@ class CarResource extends Resource
     public static function copyFields(Car $from, Car $to, bool $overwrite): int
     {
         $n = 0;
-        foreach (['tire_sizes', 'nut_thread', 'nut_seat', 'has_tpms', 'bolt_pattern', 'center_bore', 'lug_count'] as $f) {
+        foreach (['tire_sizes', 'nut_thread', 'nut_seat', 'lug_type', 'bolt_length', 'has_tpms', 'bolt_pattern', 'center_bore', 'lug_count'] as $f) {
             $src = $from->{$f};
             $empty = $to->{$f} === null || $to->{$f} === [] || $to->{$f} === '' || ($f === 'has_tpms' && ! $to->{$f});
             if ($src !== null && $src !== [] && $src !== '' && ($overwrite || $empty) && $to->{$f} !== $src) {

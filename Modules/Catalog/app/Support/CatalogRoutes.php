@@ -58,8 +58,8 @@ final class CatalogRoutes
                 $urls[] = ['loc' => Storefront::itemUrl($item), 'lastmod' => $item->updated_at?->toAtomString()];
             });
         }
-        // F-80: "اختار لعربيتك" وصفحة الأدوات وكل أداة
-        foreach (['fitment', 'fitment.tools', 'fitment.read', 'fitment.calculator', 'fitment.compare'] as $r) {
+        // F-80: "اختار لعربيتك" وصفحة الأدوات وكل أداة · FIX-89: تواصل معانا وطرق الدفع
+        foreach (['store.contact', 'store.payments', 'fitment', 'fitment.tools', 'fitment.read', 'fitment.calculator', 'fitment.compare'] as $r) {
             if (\Illuminate\Support\Facades\Route::has($r)) {
                 $urls[] = ['loc' => route($r), 'lastmod' => null];
             }

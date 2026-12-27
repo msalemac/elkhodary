@@ -121,7 +121,7 @@ class CategoryResource extends Resource
                 ->schema([
                     FileUpload::make('image')->label('صورة القسم')->image()
                         ->disk('public')->directory('categories')->visibility('public')
-                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048),
+                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048)->slim(800, 800),   // FIX-91
                     Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true),
                     Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')
                         ->helperText('فاضي = زي القسم اللي فوقه، أو الإعداد العام'),   // PV-1

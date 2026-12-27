@@ -101,7 +101,7 @@ class OfferResource extends Resource
                 Toggle::make('is_active')->label('مفعّل')->default(true)->inline(false),
                 Toggle::make('show_on_page')->label('يظهر في صفحة /offers')->default(true)->inline(false)->withHelp('catalog.offer.show_on_page'),
                 FileUpload::make('image')->label('صورة العرض (اختياري)')->image()->disk('public')->directory('offers')->visibility('public')
-                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048)->columnSpanFull(),
+                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048)->slim(1200, 1200)->columnSpanFull(),   // FIX-91
             ]),
         ]);
     }

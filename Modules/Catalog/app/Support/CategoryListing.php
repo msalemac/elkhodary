@@ -14,6 +14,7 @@ use Modules\Catalog\Models\Condition;
 /**
  * 🗂️ صفحة القسم (STEP 16) — شكل النموذج: تابات الأقسام الفرعية · فلاتر من خصائص القسم · الحالة · "بتقرير فحص" · ترتيب · صفحات.
  * الفلاتر في الرابط: ?f[tire_width]=205&f[tire_ratio]=55&c=import&checked=1&sort=size&page=2
+ * F-87: أكتر من قيمة لنفس الفلتر = "أو": ?f[rim_d][]=13&f[rim_d][]=14 (أو ?f[rim_d]=13,14 — اللينك القديم بقيمة واحدة زي ما هو)
  * القيم في الفلاتر = الموجودة فعلًا في أصناف القسم الظاهرة (مفيش اختيار يطلّع صفر).
  * فاضي ← فورم "بلّغني لما ييجي" (STEP 18) أو واتساب.
  */
@@ -46,7 +47,7 @@ final class CategoryListing
 
         // ── المختار
         $selected = collect((array) $request->input('f', []))
-            ->only(array_keys($filters))->map(fn ($v) => is_scalar($v) ? trim((string) $v) : '')->filter(fn ($v) => $v !== '')->all();
+            ->only(array_keys($filters))->map(fn ($v) => self::values($v))->filter()->all();   // F-87: [key => [قيم]]
         $conditionKey = (string) $request->input('c', '');
         $checked = $request->boolean('checked');
         $sort = in_array($request->input('sort'), ['new', 'old', 'size'], true) ? $request->input('sort') : 'new';
@@ -111,7 +112,7 @@ final class CategoryListing
             'summary' => $summary,
             'notify' => Route::has('store.notify'),
             'notifyConditions' => $category->effectiveConditions()->where('is_visible', true)->pluck('name', 'id')->all(),
-            'notifyFilters' => $selected,
+            'notifyFilters' => array_map(fn ($v) => implode(',', $v), $selected),   // بلّغني: "13,14" نص (NotifyMatcher بيفهمه)
         ];
     }
 
@@ -146,15 +147,32 @@ final class CategoryListing
     }
 
     /** الصنف بيطابق لو القيمة عنده هو أو عند نسخة ظاهرة منه */
-    public static function applyFilter(Builder $q, Attribute $a, string $value): void
+    /** F-87: قيمة الفلتر ← قايمة قيم (array من الخانات، أو "13,14"، أو قيمة واحدة) */
+    public static function values(mixed $v): array
     {
-        $match = function (QB $v) use ($a, $value) {
+        $list = is_array($v) ? $v : explode(',', is_scalar($v) ? (string) $v : '');
+
+        return array_slice(array_values(array_unique(array_filter(array_map(fn ($x) => is_scalar($x) ? trim((string) $x) : '', $list), fn ($x) => $x !== '' && mb_strlen($x) <= 60))), 0, 20);
+    }
+
+    /** الصنف بيطابق أي قيمة من القيم المختارة (أو) */
+    public static function applyFilter(Builder $q, Attribute $a, string|array $value): void
+    {
+        $values = self::values($value);
+        if (! $values) {
+            return;
+        }
+        $match = function (QB $v) use ($a, $values) {
             $v->where('v.attribute_id', $a->id);
             match ($a->type) {
-                'select', 'multiselect' => $v->whereIn('v.option_id', DB::table('attribute_options')->select('id')->where('attribute_id', $a->id)->where('value', $value)),
-                'number' => $v->whereBetween('v.value_number', [(float) $value - 0.00005, (float) $value + 0.00005]),
-                'boolean' => $v->where('v.value_number', $value ? 1 : 0),
-                default => $v->where('v.value_text', $value),
+                'select', 'multiselect' => $v->whereIn('v.option_id', DB::table('attribute_options')->select('id')->where('attribute_id', $a->id)->whereIn('value', $values)),
+                'number' => $v->where(function (QB $w) use ($values) {
+                    foreach ($values as $n) {
+                        $w->orWhereBetween('v.value_number', [(float) $n - 0.00005, (float) $n + 0.00005]);
+                    }
+                }),
+                'boolean' => $v->where('v.value_number', $values[0] ? 1 : 0),
+                default => $v->whereIn('v.value_text', $values),
             };
         };
 
@@ -164,9 +182,9 @@ final class CategoryListing
                 ->whereColumn('iv.item_id', 'items.id')->where('iv.is_visible', true)->whereNull('iv.deleted_at')->where($match)));
     }
 
-    public static function label(Attribute $a, string $value, array $options): string
+    public static function label(Attribute $a, string|array $value, array $options): string
     {
-        return $a->name . ' ' . ($options[$value] ?? $value);
+        return $a->name . ' ' . implode(' أو ', array_map(fn ($v) => $options[$v] ?? $v, self::values($value)));
     }
 
     public static function num(mixed $n): string

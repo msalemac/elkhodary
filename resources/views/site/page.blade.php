@@ -22,7 +22,7 @@
             @if ($page->blocks)
                 <div style="margin-top:14px">{{ \Modules\Content\Support\Blocks::render($page->blocks, ['title' => $page->title]) }}</div>
                 @if ($faqs = \Modules\Content\Support\Blocks::faqs($page->blocks))
-                    @push('head')<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faqs)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endpush
+                    @push('head')<script type="application/ld+json">{!! json_encode(['@' . 'context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faqs)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endpush
                 @endif
             @endif
             @if ($wa = $site['contact']['whatsapp'][0]['link'] ?? null)

@@ -4,7 +4,7 @@
     @foreach ($d['items'] as $c)
         <a class="cat" href="{{ $c['url'] }}">
             @if (! empty($c['image']))
-                <span class="ic ic-img"><img src="{{ $c['image'] }}" alt="" loading="lazy" decoding="async"></span>
+                <span class="ic ic-img"><img src="{{ $c['image'] }}" @imgsize($c['image']) alt="" loading="lazy" decoding="async"></span>
             @else
                 <span class="ic"><x-site-icon :name="$c['icon'] ?: 'squares-four'" /></span>
             @endif

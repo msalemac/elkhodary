@@ -6,7 +6,7 @@
         <div class="bk-team-grid">
             @foreach ($team as $m)
                 <div class="bk-member">
-                    @if ($m->photo)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($m->photo) }}" alt="{{ $m->name }}" loading="lazy">@else<span class="bk-av">{{ mb_substr($m->name, 0, 1) }}</span>@endif
+                    @if ($m->photo)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($m->photo) }}" @imgsize(\Modules\Content\Support\Blocks::storageUrl($m->photo)) alt="{{ $m->name }}" loading="lazy">@else<span class="bk-av">{{ mb_substr($m->name, 0, 1) }}</span>@endif
                     <b>{{ $m->name }}</b>
                     @if ($m->role)<span class="note">{{ $m->role }}@if ($m->years) · {{ $m->years }} {{ t('blocks.years', 'سنة خبرة') }}@endif</span>@endif
                     @if ($m->bio)<p>{{ $m->bio }}</p>@endif

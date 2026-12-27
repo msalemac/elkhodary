@@ -2,11 +2,11 @@
 @php($imgs = array_values((array) $job->images))
 <article class="job" id="job{{ $job->id }}">
     @if ($imgs)
-        <div class="job-strip">@foreach ($imgs as $k => $p)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($p) }}" alt="{{ $job->title }} {{ $k + 1 }}" loading="lazy">@endforeach</div>
+        <div class="job-strip">@foreach ($imgs as $k => $p)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($p) }}" @imgsize(\Modules\Content\Support\Blocks::storageUrl($p)) alt="{{ $job->title }} {{ $k + 1 }}" loading="lazy">@endforeach</div>
         {{-- H-2: عدد الصور + فيديو --}}
         <span class="job-n">@if (count($imgs) > 1)<x-site-icon name="images" weight="fill" /> {{ count($imgs) }}@endif @if ($job->youtubeId())<x-site-icon name="play-circle" weight="fill" />@endif</span>
     @elseif ($yid = $job->youtubeId())
-        <img class="job-yt" src="https://i.ytimg.com/vi/{{ $yid }}/hqdefault.jpg" alt="{{ $job->title }}" loading="lazy">
+        <img class="job-yt" src="https://i.ytimg.com/vi/{{ $yid }}/hqdefault.jpg" width="480" height="360" alt="{{ $job->title }}" loading="lazy">
     @endif
     <div class="job-b">
         <b>{{ $job->title }}</b>

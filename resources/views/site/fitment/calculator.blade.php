@@ -30,7 +30,7 @@
         <div class="box" style="margin-top:16px">
             <div class="flabel">{{ t('fit.calc.alts', 'المقاسات البديلة') }} <x-store.help key="fit.diff" /></div>
             <div class="fit-table-wrap">
-                <table class="fit-table">
+                <table class="fit-table stack">
                     <thead><tr>
                         <th>{{ t('fit.size', 'المقاس') }} <x-store.help key="fit.size" /></th>
                         <th>{{ t('fit.total', 'القطر') }} <x-store.help key="fit.total" /></th>

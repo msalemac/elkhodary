@@ -56,6 +56,8 @@ class ManageMedia extends SettingsPage
             Section::make('الحدود')
                 ->columns(3)
                 ->schema([
+                    Toggle::make('slim_uploads')->label('تصغير صور الواجهة وقت الرفع (WebP)')->columnSpanFull()
+                        ->withHelp('catalog.media.slim'),   // FIX-91
                     TextInput::make('max_images')->label('أقصى عدد صور للصنف')->numeric()->minValue(1)->maxValue(30)->required(),
                     TextInput::make('max_image_mb')->label('أقصى حجم للصورة')->numeric()->minValue(1)->maxValue(20)->suffix('ميجا')->required(),
                     TextInput::make('max_video_mb')->label('أقصى حجم للفيديو')->numeric()->minValue(1)->maxValue(50)->suffix('ميجا')->required()

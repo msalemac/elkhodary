@@ -61,7 +61,7 @@ class TeamMemberResource extends Resource
             TextInput::make('years')->withHelp('services.team.years')->label('سنين الخبرة')->numeric()->minValue(0)->maxValue(60),
             TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
             FileUpload::make('photo')->withHelp('services.team.photo')->label('الصورة')->image()->disk('public')->directory('team')->visibility('public')
-                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(3072)->imageEditor()->imageCropAspectRatio('1:1'),
+                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(3072)->imageEditor()->imageCropAspectRatio('1:1')->slim(480, 480),   // FIX-91
             Textarea::make('bio')->label('نبذة (سطرين)')->rows(3)->maxLength(400),
             Toggle::make('is_visible')->label('ظاهر في الموقع')->default(true)->withHelp('services.team'),
         ]);

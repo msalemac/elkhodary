@@ -13,6 +13,7 @@ final class Widget
 {
     public const PLACES = [
         'categories' => 'فوق صفحات الأقسام (الجنوط والكاوتش …)',
+        'categories_line' => 'سطر صغير في صفحات الأقسام (تحت العنوان) — بدل الصندوق الكبير',   // FIX-92
         'item' => 'صفحة الصنف',
         'search' => 'صفحة البحث',
         'services' => 'صفحات الخدمات',
@@ -51,6 +52,15 @@ final class Widget
         $place = self::place($declared);
 
         return ($place && in_array($place, $s->widget_places, true)) || self::match($s->widget_include);
+    }
+
+    /** FIX-92: سطر صغير "اختار لعربيتك" تحت عنوان القسم — بدل الصندوق اللي كان بيزق العنوان لتحت على الموبايل */
+    public static function line(string $place = 'categories'): bool
+    {
+        $s = self::settings();
+
+        return $s && $s->finder_enabled && in_array($place . '_line', $s->widget_places, true)
+            && ! self::match($s->widget_exclude) && ! self::top($place);
     }
 
     /** الزرار العائم */

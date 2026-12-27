@@ -23,6 +23,8 @@ class MediaSettings extends Settings
 
     public int $watermark_opacity;
 
+    public bool $slim_uploads = true;   // FIX-91
+
     public static function positions(): array
     {
         return [

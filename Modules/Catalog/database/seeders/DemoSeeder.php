@@ -255,6 +255,41 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * F-87: مجموعة "أصناف تجريبية" لوحدها (من صفحة البيانات التجريبية) — جنوط بمقاسات مختلفة (13 → 17) عشان فلتر المقاس،
+     * وكاوتش جديد بأكتر من مقاس، وإكسسوارات. مستقلة: ما بتعتمدش على باقي البيانات التجريبية، وبتتمسح لوحدها.
+     */
+    public function extraItems(?\Illuminate\Console\Command $cmd = null): void
+    {
+        $n = 0;
+        $rims = $this->cat('rims', 'جديد');
+        foreach ([
+            [13, 5.5, '4x100', 35, 'فضي'], [14, 6, '4x100', 38, 'أسود لامع'], [14, 6, '4x114.3', 40, 'جن ميتال'],
+            [15, 6.5, '4x100', 40, 'فضي'], [15, 6.5, '5x114.3', 42, 'أسود مطفي'], [16, 7, '5x114.3', 45, 'فضي مكنة'],
+            [17, 7.5, '5x112', 45, 'جن ميتال'],
+        ] as [$d, $w, $pcd, $et, $color]) {
+            $n += (int) (bool) $this->item($rims, 'new', null,
+                ['rim_diameter' => $d, 'rim_width' => $w, 'pcd' => $pcd, 'offset' => $et, 'color' => $color, 'material' => 'ألومنيوم'],
+                ['sale_mode' => 'set_only', 'set_size' => 4, 'warranty' => 'ضمان سنة ضد عيوب الصناعة', 'summary' => 'صنف تجريبي — بيتمسح مع البيانات التجريبية'],
+                ['stock_qty' => 4, 'sale_price' => 1800 + $d * 250]);
+        }
+        $tires = $this->cat('tires', 'جديد');
+        foreach ([[175, 70, 13, '82', 'T'], [185, 65, 14, '86', 'H'], [185, 60, 15, '84', 'H'], [195, 55, 15, '85', 'V'], [215, 55, 17, '94', 'W']] as [$w, $r, $d, $load, $speed]) {
+            $n += (int) (bool) $this->item($tires, 'new', null,
+                ['tire_width' => $w, 'tire_ratio' => $r, 'tire_diameter' => $d, 'load_index' => $load, 'speed_index' => $speed],
+                ['warranty' => 'ضمان ضد عيوب الصناعة', 'summary' => 'صنف تجريبي — بيتمسح مع البيانات التجريبية'],
+                ['stock_qty' => 8, 'sale_price' => 900 + $d * 120]);
+        }
+        foreach ([
+            [['accessories', 'فلانشات', 'طرد'], ['pcd' => '4x100'], 'فلانشة طرد 4x100 (تجريبي)'],
+            [['accessories', 'رينجات'], [], 'رينج سنتر 60.1 (تجريبي)'],
+            [['accessories', 'صواميل ومسامير'], [], 'مسمار جنط M14x1.5 (تجريبي)'],
+        ] as [$path, $attrs, $title]) {
+            $n += (int) (bool) $this->item($this->cat(...$path), 'new', null, $attrs, ['title' => $title, 'summary' => 'صنف تجريبي'], ['stock_qty' => 20, 'sale_price' => 150]);
+        }
+        $cmd?->line("   {$n} صنف (جنوط 13 → 17 · كاوتش · إكسسوارات)");
+    }
+
     /** 👥 عملاء واستفسارات وطلبات "بلّغني" تجريبية (STEP 18) — أرقام وهمية 0100000000x */
     private function customers(): void
     {

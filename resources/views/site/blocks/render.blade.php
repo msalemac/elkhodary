@@ -27,13 +27,13 @@
             @break
         @case('image')
             @if ($src = $u($d['image'] ?? null))
-                <figure class="bk-img"><img src="{{ $src }}" alt="{{ $d['caption'] ?? ($ctx['title'] ?? '') }}" loading="lazy">@if (filled($d['caption'] ?? null))<figcaption>{{ $d['caption'] }}</figcaption>@endif</figure>
+                <figure class="bk-img"><img src="{{ $src }}" @imgsize($src) alt="{{ $d['caption'] ?? ($ctx['title'] ?? '') }}" loading="lazy">@if (filled($d['caption'] ?? null))<figcaption>{{ $d['caption'] }}</figcaption>@endif</figure>
             @endif
             @break
         @case('image_text')
             @if ($src = $u($d['image'] ?? null))
                 <div class="bk-it {{ ($d['side'] ?? 'start') === 'end' ? 'is-end' : '' }}">
-                    <img src="{{ $src }}" alt="{{ $d['title'] ?? '' }}" loading="lazy">
+                    <img src="{{ $src }}" @imgsize($src) alt="{{ $d['title'] ?? '' }}" loading="lazy">
                     <div>@if (filled($d['title'] ?? null))<h3 class="bk-h3">{{ $d['title'] }}</h3>@endif
                         @if (filled($d['html'] ?? null))<div class="page-content">{{ \Modules\Content\Support\Blocks::html($d['html'] ?? '') }}</div>@endif</div>
                 </div>
@@ -42,8 +42,8 @@
         @case('before_after')
             @if (($a = $u($d['before'] ?? null)) && ($z = $u($d['after'] ?? null)))
                 <figure class="bk-ba">
-                    <div><img src="{{ $a }}" alt="قبل" loading="lazy"><span>{{ t('blocks.before', 'قبل') }}</span></div>
-                    <div><img src="{{ $z }}" alt="بعد" loading="lazy"><span>{{ t('blocks.after', 'بعد') }}</span></div>
+                    <div><img src="{{ $a }}" @imgsize($a) alt="قبل" loading="lazy"><span>{{ t('blocks.before', 'قبل') }}</span></div>
+                    <div><img src="{{ $z }}" @imgsize($z) alt="بعد" loading="lazy"><span>{{ t('blocks.after', 'بعد') }}</span></div>
                     @if (filled($d['caption'] ?? null))<figcaption>{{ $d['caption'] }}</figcaption>@endif
                 </figure>
             @endif

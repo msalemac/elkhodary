@@ -57,7 +57,8 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\CreateAdminCommand::class,   // W-3
                 \Modules\System\Console\ExportSiteCommand::class,   // T-1
                 \Modules\System\Console\ImportSiteCommand::class,   // T-2
-                \Modules\System\Console\EnvCommand::class]);   // T-2
+                \Modules\System\Console\EnvCommand::class,   // T-2
+                \Modules\System\Console\MediaSlimCommand::class]);   // FIX-91
         }
 
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات
@@ -91,6 +92,17 @@ class SystemServiceProvider extends ServiceProvider
         });
         // D-4: ⓘ لكل خانة ملهاش withHelp (الشرح من f.{الشاشة}.{الخانة} ← f.{الخانة} ← بيتكتب لوحده) — HelpAuto
         Field::configureUsing(fn (Field $f) => $f->hintAction(fn (Field $component) => \Modules\System\Support\HelpAuto::forField($component)));
+
+        // FIX-92: @imgsize($url) ← width/height الحقيقيين للصورة (منع تنطيط الصفحة وهي بتحمّل)
+        \Illuminate\Support\Facades\Blade::directive('imgsize', fn ($e) => "<?php echo \\Modules\\System\\Support\\ImageSlim::attrs({$e}); ?>");
+
+        // FIX-91: ->slim(عرض, ارتفاع) على أي رفع صورة واجهة ← بتتصغّر وتتحوّل WebP قبل ما تتحفظ
+        \Filament\Forms\Components\FileUpload::macro('slim', function (int $maxW, int $maxH) {
+            /** @var \Filament\Forms\Components\FileUpload $this */
+            return $this->saveUploadedFileUsing(
+                fn (\Filament\Forms\Components\FileUpload $component, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile $file) => \Modules\System\Support\ImageSlim::shrink($component->getDisk(), $component->saveUploadedFile($file), $maxW, $maxH)
+            );
+        });
         // D-4: ⓘ جنب عنوان كل عمود في الجداول (الشرح بيظهر بالوقوف أو الضغط)
         \Filament\Tables\Columns\Column::configureUsing(fn (\Filament\Tables\Columns\Column $c) => $c
             ->headerTooltip(fn (\Filament\Tables\Columns\Column $column) => \Modules\System\Support\HelpAuto::columnTooltip($column))

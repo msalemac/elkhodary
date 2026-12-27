@@ -4,7 +4,7 @@
         @php
             $avail = ($sold ?? false) ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock';
             $prod = array_filter([
-                '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $item->title, 'sku' => $code, 'mpn' => $supplierCode ?? null,
+                '@' . 'context' => 'https://schema.org', '@type' => 'Product', 'name' => $item->title, 'sku' => $code, 'mpn' => $supplierCode ?? null,
                 'url' => $url, 'image' => array_values(array_filter(array_map(fn ($g) => $g['large'] ?? ($g['web'] ?? null), array_slice($gallery ?? [], 0, 5)))) ?: null,
                 'description' => \Illuminate\Support\Str::limit(strip_tags((string) ($item->summary ?: $item->description)), 300) ?: null,
                 'brand' => $item->brand ? ['@type' => 'Brand', 'name' => $item->brand->name] : null,

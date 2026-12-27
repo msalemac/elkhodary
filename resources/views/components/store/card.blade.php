@@ -4,7 +4,7 @@
     <div class="media">
         <a href="{{ $card['url'] }}" aria-label="{{ $card['title'] }}">
             @if ($card['image'])
-                <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy">
+                <img src="{{ $card['image'] }}" @imgsize($card['image']) alt="{{ $card['title'] }}" loading="lazy">
             @else
                 <span class="ph"><x-site-icon name="tire" /></span>
             @endif

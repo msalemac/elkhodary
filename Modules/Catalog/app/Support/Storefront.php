@@ -58,7 +58,7 @@ final class Storefront
         $insp = $item->relationLoaded('inspection') ? $item->inspection : null;
         $badges = [];
         if ($item->status !== 'sold' && ($offer = \Modules\Catalog\Models\Offer::bestFor($item))) {   // O-1
-            $badges[] = ['label' => $offer->label(), 'color' => $offer->badge_color ?: '#E31E24', 'class' => 'offer'];
+            $badges[] = ['label' => $offer->label(), 'color' => \Modules\System\Support\Brand::forWhiteText($offer->badge_color), 'class' => 'offer'];
         }
         if ($item->status === 'reserved') {
             $badges[] = ['label' => t('store.badge.reserved', 'محجوز'), 'class' => 'res'];
@@ -67,7 +67,7 @@ final class Storefront
             $badges[] = ['label' => t('store.badge.checked', 'تم الفحص'), 'class' => 'chk'];
         }
         if ($item->condition) {
-            $badges[] = ['label' => $item->condition->name, 'color' => $item->condition->color];
+            $badges[] = ['label' => $item->condition->name, 'color' => $item->condition->color ? \Modules\System\Support\Brand::forWhiteText($item->condition->color) : null];
         }
 
         return [

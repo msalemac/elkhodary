@@ -7,7 +7,7 @@
 @endphp
 @if ($fwData)
     @if ($fwMode === 'float')
-        <button type="button" class="fw-fab" data-fw-open aria-haspopup="dialog" style="--fw-ic:{{ $fwData['icon'] }}px">
+        <button type="button" class="fw-fab" data-fw-open aria-haspopup="dialog" aria-label="{{ t('fit.box.title', 'اختار لعربيتك') }}" style="--fw-ic:{{ $fwData['icon'] }}px">
             <x-site-icon name="steering-wheel" weight="fill" /><span>{{ t('fit.box.title', 'اختار لعربيتك') }}</span>
         </button>
         <dialog class="fw-dialog" data-fw-dialog aria-label="{{ t('fit.box.title', 'اختار لعربيتك') }}">

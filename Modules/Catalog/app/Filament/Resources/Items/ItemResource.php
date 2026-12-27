@@ -272,7 +272,7 @@ class ItemResource extends Resource
             RichEditor::make('description')->label('الوصف')->toolbarButtons([
                 'bold', 'italic', 'underline', 'bulletList', 'orderedList', 'h2', 'h3', 'link', 'undo', 'redo',
             ]),
-            TextInput::make('warranty')->label('الضمان')->maxLength(300)->placeholder('مثلًا: ضمان 6 شهور ضد عيوب الصناعة'),
+            TextInput::make('warranty')->label('الضمان')->maxLength(300)->placeholder('مثلًا: ضمان 6 شهور ضد عيوب الصناعة')->withHelp('catalog.item.warranty'),   // FIX-89
         ];
     }
 
@@ -312,7 +312,8 @@ class ItemResource extends Resource
                 ->withHelp('catalog.item.sale_mode'),
             TextInput::make('set_size')->label('عدد القطع في الطقم')->numeric()->minValue(1)->maxValue(10)
                 ->visible(fn (Get $get) => $get('sale_mode') === 'set_only')
-                ->required(fn (Get $get) => $get('sale_mode') === 'set_only'),
+                ->required(fn (Get $get) => $get('sale_mode') === 'set_only')
+                ->withHelp('catalog.item.set_size'),   // FIX-89
         ];
     }
 
@@ -388,7 +389,7 @@ class ItemResource extends Resource
                         Select::make('status')->label('حالة الصنف')->native(false)->required()->default('draft')
                             ->options(fn (?Item $record) => Item::statusOptionsFor($record?->status))
                             ->withHelp('catalog.item.status'),
-                        Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)'),
+                        Toggle::make('is_featured')->label('مميز (يظهر في الرئيسية)')->withHelp('catalog.item.is_featured'),   // FIX-89
                         Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')->helperText('فاضي = زي الماركة أو القسم أو الإعداد العام'),   // PV-1
                         Select::make('show_supplier_code')->label('كود التاجر في صفحة الصنف')->native(false)->placeholder('زي الإعداد العام')
                             ->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_supplier_code'),
@@ -398,7 +399,7 @@ class ItemResource extends Resource
                     ]),
                 Section::make('طريقة البيع')->schema(static::saleFields()),
                 Section::make('داخلي')->description('ما بيظهرش للعميل')->collapsible()
-                    ->schema([Textarea::make('internal_notes')->label('ملاحظات داخلية')->rows(3)]),
+                    ->schema([Textarea::make('internal_notes')->label('ملاحظات داخلية')->rows(3)->withHelp('catalog.item.internal_notes')]),   // FIX-89
             ]),
         ]);
     }

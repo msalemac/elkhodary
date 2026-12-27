@@ -10,6 +10,8 @@ class ContactSettings extends Settings
 
     public bool $whatsapp_button_enabled;
 
+    public string $whatsapp_float_side = 'start';   // FIX-89
+
     public array $whatsapp_numbers;
 
     public array $emails;

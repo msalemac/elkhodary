@@ -132,6 +132,7 @@ final class Site
                 'phones' => $visible($c?->phones ?? [], 'number'),
                 'whatsapp' => $whatsapp,
                 'whatsapp_float' => (bool) ($c?->whatsapp_button_enabled ?? false) && $whatsapp !== [],
+                'whatsapp_side' => ($c?->whatsapp_float_side ?? 'start') === 'end' ? 'end' : 'start',   // FIX-89
                 'emails' => $visible($c?->emails ?? [], 'email'),
                 'address' => $c?->address,
                 'map_url' => $c?->map_url,

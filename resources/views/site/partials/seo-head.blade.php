@@ -3,7 +3,7 @@
 @if ($description)
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
 @endif
-<link rel="canonical" href="{{ url()->current() }}">
+<link rel="canonical" href="{{ \Modules\System\Support\Canonical::url() }}">   {{-- FIX-92 --}}
 @unless ($site['indexable'] && ! View::hasSection('noindex'))
     <meta name="robots" content="noindex, nofollow">
 @endunless
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="{{ $site['name'] }}">
 <meta property="og:title" content="{{ $title }}">
 @if ($description)<meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">@endif
-<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:url" content="{{ \Modules\System\Support\Canonical::url() }}">
 @if (View::hasSection('og_image') || $site['og_image'])
     <meta property="og:image" content="{{ View::hasSection('og_image') ? trim(View::yieldContent('og_image')) : $site['og_image'] }}">
     <meta name="twitter:card" content="summary_large_image">

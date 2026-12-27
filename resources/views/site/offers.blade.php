@@ -29,7 +29,7 @@
                                 </div>
                                 <div class="offer-val">{{ $o->label() }}</div>
                             </div>
-                            @if ($o->image_url)<img class="offer-img" src="{{ $o->image_url }}" alt="{{ $o->title }}" loading="lazy">@endif
+                            @if ($o->image_url)<img class="offer-img" src="{{ $o->image_url }}" @imgsize($o->image_url) alt="{{ $o->title }}" loading="lazy">@endif
                             @if ($x['cards'])
                                 <div class="offer-body"><div class="grid">
                                     @foreach ($x['cards'] as $card)<x-store.card :card="$card" />@endforeach

@@ -28,7 +28,7 @@
                     <div class="svc-grid">
                         @foreach ($c->services as $s)
                             <a class="svc-card" href="{{ $s->url() }}">
-                                @if ($s->image)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($s->image) }}" alt="{{ $s->name }}" loading="lazy">
+                                @if ($s->image)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($s->image) }}" @imgsize(\Modules\Content\Support\Blocks::storageUrl($s->image)) alt="{{ $s->name }}" loading="lazy">
                                 @elseif ($s->icon)<span class="svc-ic"><x-site-icon :name="$s->icon" weight="duotone" /></span>@endif
                                 <b>{{ $s->name }}</b>
                                 @if ($s->summary)<span class="note">{{ \Illuminate\Support\Str::limit($s->summary, 90) }}</span>@endif

@@ -8,7 +8,7 @@
         @if ($ad->url)<a href="{{ route('ad.go', $ad->key) }}" target="_blank" rel="sponsored noopener">@endif
             <picture>
                 @if ($ad->image_mobile)<source media="(max-width: 640px)" srcset="{{ \Modules\Content\Support\Blocks::storageUrl($ad->image_mobile) }}">@endif
-                <img src="{{ \Modules\Content\Support\Blocks::storageUrl($ad->image) }}" alt="{{ $ad->alt ?: t('ads.label', 'إعلان') }}" loading="lazy">
+                <img src="{{ \Modules\Content\Support\Blocks::storageUrl($ad->image) }}" @imgsize(\Modules\Content\Support\Blocks::storageUrl($ad->image)) alt="{{ $ad->alt ?: t('ads.label', 'إعلان') }}" loading="lazy">
             </picture>
         @if ($ad->url)</a>@endif
     </aside>

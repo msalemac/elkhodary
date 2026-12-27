@@ -4,7 +4,7 @@
 
     @if ($insp['dot'] || $insp['dot_photo'])
         <div class="dot-photo">
-            @if ($insp['dot_photo'])<img src="{{ $insp['dot_photo'] }}" alt="DOT" data-zoom="{{ json_encode([$insp['dot_photo']]) }}" style="cursor:zoom-in">@else<span></span>@endif
+            @if ($insp['dot_photo'])<img src="{{ $insp['dot_photo'] }}" @imgsize($insp['dot_photo']) alt="DOT" data-zoom="{{ json_encode([$insp['dot_photo']]) }}" style="cursor:zoom-in">@else<span></span>@endif
             <div>
                 @if ($insp['dot'])<b class="ltr">DOT {{ $insp['dot'] }}</b> <x-store.help key="site.inspection.dot" />@endif
                 @if ($insp['year'])<p class="note" style="margin:4px 0 0">{{ t('store.insp.year', 'سنة الإنتاج: :y', ['y' => $insp['year']]) }}</p>@endif

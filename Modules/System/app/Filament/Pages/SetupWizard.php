@@ -125,7 +125,7 @@ class SetupWizard extends Page
                 Step::make('الهوية والتواصل')->icon('heroicon-o-identification')->schema([
                     Section::make('الهوية')->columns(['default' => 1, 'md' => 2])->schema([
                         TextInput::make('site_name')->label('اسم الموقع')->required()->maxLength(80)->withHelp('system.setup'),
-                        FileUpload::make('logo_light')->label('اللوجو')->image()->disk('public')->directory('branding')->visibility('public')
+                        FileUpload::make('logo_light')->label('اللوجو')->image()->slim(600, 300)->disk('public')->directory('branding')->visibility('public')
                             ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])->maxSize(2048),
                         ColorPicker::make('primary_color')->label('اللون الأساسي')->required(),
                         ColorPicker::make('secondary_color')->label('اللون التاني')->required(),

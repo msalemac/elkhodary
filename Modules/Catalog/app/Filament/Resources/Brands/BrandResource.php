@@ -63,7 +63,7 @@ class BrandResource extends Resource
             TextInput::make('country')->label('البلد')->maxLength(60),
             FileUpload::make('logo')->label('اللوجو')->image()
                 ->disk('public')->directory('brands')->visibility('public')
-                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])->maxSize(1024),
+                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])->maxSize(1024)->slim(400, 200),   // FIX-91 (SVG ما بيتلمسش)
             Toggle::make('is_visible')->label('ظاهرة')->default(true)->inline(false),
             Select::make('show_price')->label('السعر للعميل')->native(false)->placeholder('زي اللي فوقه')->options(['1' => 'يظهر', '0' => 'مستخبي'])->withHelp('store.show_price')->helperText('فاضي = زي القسم، أو الإعداد العام'),   // PV-1
         ]);

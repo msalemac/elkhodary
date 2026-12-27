@@ -68,7 +68,7 @@ class ManageContact extends SettingsPage
                     Repeater::make('phones')
                         ->hiddenLabel()
                         ->schema([
-                            TextInput::make('label')->label('اسم الرقم')->placeholder('مثال: المركز')->required()->maxLength(50),
+                            TextInput::make('label')->label('اسم الرقم')->placeholder('مثال: المركز')->required()->maxLength(50)->helperText('بيظهر للعميل في الموقع — مش اسم الموظف'),   // FIX-92
                             TextInput::make('number')->label('الرقم')->tel()->required()->regex('/^[0-9+\s\-]{6,20}$/'),
                             Toggle::make('visible')->label('يظهر في الموقع')->default(true)->inline(false),
                         ])
@@ -81,11 +81,15 @@ class ManageContact extends SettingsPage
             Section::make('واتساب')
                 ->collapsible()
                 ->schema([
-                    Toggle::make('whatsapp_button_enabled')->label('زرار واتساب العائم في الموقع'),
+                    Toggle::make('whatsapp_button_enabled')->label('زرار واتساب العائم في الموقع')->live(),
+                    \Filament\Forms\Components\Radio::make('whatsapp_float_side')->label('مكان الزرار العائم')   // FIX-89
+                        ->options(['start' => 'يمين الشاشة (أول السطر)', 'end' => 'شمال الشاشة — فوق زرار "اختار لعربيتك"'])
+                        ->default('start')->inline()
+                        ->visible(fn ($get) => (bool) $get('whatsapp_button_enabled')),
                     Repeater::make('whatsapp_numbers')
                         ->hiddenLabel()
                         ->schema([
-                            TextInput::make('label')->label('اسم الرقم')->placeholder('مثال: الاستفسارات')->required()->maxLength(50),
+                            TextInput::make('label')->label('اسم الرقم')->placeholder('مثال: الاستفسارات')->required()->maxLength(50)->helperText('بيظهر للعميل في الموقع — مش اسم الموظف'),   // FIX-92
                             TextInput::make('number')->label('الرقم')->tel()->required()
                                 ->regex('/^\d{10,15}$/')
                                 ->dehydrateStateUsing(fn (?string $state) => preg_match('/^0(1\d{9})$/', (string) $state, $m) ? '20' . $m[1] : $state)

@@ -24,7 +24,7 @@
     <div class="wrap">
         <div class="f-about">
             @if ($site['logo_dark'] ?: $site['logo'])
-                <img src="{{ $site['logo_dark'] ?: $site['logo'] }}" alt="{{ $site['name'] }}">
+                <img src="{{ $site['logo_dark'] ?: $site['logo'] }}" @imgsize($site['logo_dark'] ?: $site['logo']) alt="{{ $site['name'] }}">
             @else
                 <h4 style="font-size:22px">{{ $site['name'] }}</h4>
             @endif

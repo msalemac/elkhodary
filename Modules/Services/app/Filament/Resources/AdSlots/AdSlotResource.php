@@ -69,8 +69,8 @@ class AdSlotResource extends Resource
             Section::make()->columns(['default' => 1, 'md' => 2])->schema([
                 Toggle::make('is_active')->label('شغال')->inline(false)->withHelp('services.ads'),
                 TextInput::make('advertiser')->label('المعلن (داخلي)')->maxLength(100),
-                $img('image', 'الصورة (كمبيوتر)')->withHelp('services.ads.size')->required(fn ($get) => (bool) $get('is_active')),
-                $img('image_mobile', 'صورة الموبايل (اختياري)'),
+                $img('image', 'الصورة (كمبيوتر)')->slim(1600, 800)->withHelp('services.ads.size')->required(fn ($get) => (bool) $get('is_active')),
+                $img('image_mobile', 'صورة الموبايل (اختياري)')->slim(900, 900),   // FIX-91
                 TextInput::make('url')->label('الرابط')->url()->maxLength(300)->placeholder('https://…'),
                 TextInput::make('alt')->label('وصف الصورة')->maxLength(150),
                 DateTimePicker::make('starts_at')->label('يبدأ (اختياري)')->native(false),

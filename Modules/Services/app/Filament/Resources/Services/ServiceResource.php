@@ -76,7 +76,7 @@ class ServiceResource extends Resource
                     Textarea::make('summary')->withHelp('svc.summary')->label('وصف قصير')->rows(2)->maxLength(400)->columnSpanFull(),
                     IconPicker::make('icon'),
                     FileUpload::make('image')->withHelp('svc.image')->label('صورة')->image()->disk('public')->directory('services')->visibility('public')
-                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(4096),
+                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(4096)->slim(1600, 1200),   // FIX-91
                     Toggle::make('is_visible')->withHelp('svc.visible')->label('ظاهرة في الموقع')->default(true),
                     Toggle::make('is_featured')->withHelp('svc.featured')->label('مميزة (في الرئيسية)'),
                 ]),

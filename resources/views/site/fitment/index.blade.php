@@ -10,7 +10,7 @@
     <section class="band">
         <div class="wrap fit">
             <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('fit.title', 'اختار لعربيتك') }}</span></nav>
-            @include('site.fitment.box', ['makes' => $makes, 'tabs' => $tabs])
+            @include('site.fitment.box', ['makes' => $makes, 'tabs' => $tabs, 'h1' => true])
 
             @if ($result)
                 <div class="fit-summary" style="margin-top:20px">{{ $result['summary'] }}</div>

@@ -42,6 +42,9 @@
                     @endforeach
                 </nav>
             @endif
+            @if (\Modules\Catalog\Support\Fitment\Widget::line('categories'))
+                @include('site.fitment.line')
+            @endif
 
             <div class="cwrap">
                 {{-- FIX-41: على الموبايل الفلاتر بتفتح من تحت بزرار ⚙️ (01 §7 · 02 §7) --}}
@@ -115,8 +118,8 @@
                 <div>
                     <div class="rbar">
                         <b>{{ t('store.cat.count', ':n صنف', ['n' => $page->total()]) }}@if ($summary) <small class="note">— {{ $summary }}</small>@endif</b>
-                        <label style="display:flex;gap:8px;align-items:center;font-weight:700">{{ t('store.cat.sort', 'ترتيب') }}
-                            <select name="sort" form="filters" data-autosubmit>
+                        <label for="cat-sort" style="display:flex;gap:8px;align-items:center;font-weight:700">{{ t('store.cat.sort', 'ترتيب') }} <x-store.help key="site.cat.sort" />
+                            <select id="cat-sort" name="sort" form="filters" data-autosubmit>
                                 <option value="new" @selected($sort === 'new')>{{ t('store.cat.sort_new', 'الأحدث') }}</option>
                                 @if ($canSortSize)<option value="size" @selected($sort === 'size')>{{ t('store.cat.sort_size', 'المقاس') }}</option>@endif
                                 <option value="old" @selected($sort === 'old')>{{ t('store.cat.sort_old', 'الأقدم') }}</option>

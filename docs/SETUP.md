@@ -612,6 +612,13 @@ Require valid-user
 | 34 | F-85 (أيقوناتي) | `migrate --force` · `shield:generate --all --panel=admin --option=permissions -n` · `db:seed --class=…RolesSeeder --force` · `help:sync` · `optimize:clear` |
 | 35 | D-4 (ⓘ في كل حتة + شرح الصفحات + تجريبي + الأدلة) | `help:sync` · `optimize:clear` · `bash scripts/check-docs.sh` |
 | 36 | FIX-86 (صور الأصناف 404 في الموقع) | `optimize:clear` · `media:to-public --yes` · `media-library:regenerate --only-missing --force` |
+| 37 | F-87 (فلتر بأكتر من مقاس + أصناف تجريبية) | `help:sync` · `optimize:clear` · `optimize` · `filament:optimize` · (اختياري) `demo:seed --only=items --force` |
+| 38 | FIX-88 (www → elkhodary.net · https · هيدرز أمان · H1 /fitment) | `view:clear` · `optimize` · افحص بـ `curl -sI` — وبعد أسبوع HSTS لسنة |
+| 39 | FIX-89 (ضغط/كاش · contact · تباين · مساحات ضغط · label · RTL · ⓘ · مكان زرار واتساب) | `migrate --force` · `help:sync` · `optimize:clear` · `optimize` · `filament:optimize` |
+| 40 | FIX-90 (الجداول كروت على الموبايل) | `view:clear` · `optimize` |
+| 41 | FIX-91 (تصغير صور الواجهة WebP + `media:slim`) | `migrate --force` · `help:sync` · `optimize:clear` · `optimize` · `filament:optimize` · `media:slim` ثم `media:slim --yes` |
+| 42 | FIX-92 (BreadcrumbList · كانونيكال · /index.php · مقاسات الصور · سطر اختار لعربيتك) | `migrate --force` · `help:sync` · `optimize:clear` · `optimize` · `filament:optimize` |
+| 43 | FIX-93 (كل JSON-LD آمن من @context) | `optimize:clear` · `optimize` · `filament:optimize` |
 
 > بعد آخر خطوة: النقل للدومين الرئيسي في [`DEPLOY-MAIN.md`](DEPLOY-MAIN.md).
 

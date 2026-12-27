@@ -89,7 +89,7 @@
     @include('site.fitment.widget', ['mode' => 'float'])   {{-- FIX-69 --}}
 
     @if ($site['contact']['whatsapp_float'])
-        <a class="fab" href="{{ \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')) }}"
+        <a class="fab {{ ($site['contact']['whatsapp_side'] ?? 'start') === 'end' ? 'fab-end' : '' }}" href="{{ \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')) }}"
            target="_blank" rel="noopener" aria-label="{{ t('store.fab.label', 'تواصل على واتساب') }}"><x-site-icon name="whatsapp-logo" weight="fill" /></a>
     @endif
 

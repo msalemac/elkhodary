@@ -7,7 +7,7 @@
 @push('head')
     @php
         $all = $cats->flatMap->faqs->concat($loose);
-        $ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $all->map(fn ($f) => ['@type' => 'Question', 'name' => $f->question,
+        $ld = ['@' . 'context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $all->map(fn ($f) => ['@type' => 'Question', 'name' => $f->question,
             'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags($f->answer)]])->values()->all()];
     @endphp
     <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>

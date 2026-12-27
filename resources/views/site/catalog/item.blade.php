@@ -39,7 +39,7 @@
                 <div class="gal {{ $sold ? 'sold' : '' }}" data-gallery="{{ json_encode($gallery) }}">
                     <div class="main" data-main role="button" tabindex="0" aria-label="{{ t('store.item.zoom', 'كبّر الصورة') }}">
                         @if ($gallery)
-                            <img src="{{ $gallery[0]['web'] }}" alt="{{ $item->title }}" fetchpriority="high">
+                            <img src="{{ $gallery[0]['web'] }}" @imgsize($gallery[0]['web']) alt="{{ $item->title }}" fetchpriority="high">
                         @else
                             <div class="ph" style="display:grid;place-items:center;height:100%;color:var(--mute)"><x-site-icon name="image" /></div>
                         @endif

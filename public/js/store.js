@@ -466,3 +466,34 @@
     if (!foot || !('IntersectionObserver' in window) || !document.querySelector('.fw-fab')) return;
     new IntersectionObserver(([e]) => document.body.classList.toggle('at-foot', e.isIntersecting), { rootMargin: '0px 0px -40px 0px' }).observe(foot);
 })();
+
+/* FIX-90: الجداول على الموبايل كارت لكل صف — اسم العمود بيتحط في data-th لكل خانة (حتى الصفوف اللي بتتبني بالـ JS) */
+(() => {
+    const label = (table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => {
+            const c = th.cloneNode(true);
+            c.querySelectorAll('.qh').forEach((q) => q.remove());   // من غير زرار ⓘ
+            return c.textContent.trim();
+        });
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+            let col = 0;
+            [...tr.children].forEach((td) => {
+                const span = td.colSpan || 1;
+                if (!td.hasAttribute('data-th')) td.setAttribute('data-th', span > 1 ? '' : (heads[col] || ''));
+                // الأرقام اللاتيني (205/55 R16) جوه span ltr — عشان الكارت نفسه يفضل يمين وشمال صح
+                if (td.classList.contains('ltr') && !td.querySelector(':scope > .ltr-in')) {
+                    const w = document.createElement('span');
+                    w.className = 'ltr-in'; w.dir = 'ltr';
+                    while (td.firstChild) w.appendChild(td.firstChild);
+                    td.appendChild(w);
+                }
+                col += span;
+            });
+        });
+    };
+    document.querySelectorAll('table.fit-table.stack').forEach((t) => {
+        label(t);
+        const body = t.tBodies[0];
+        if (body) new MutationObserver(() => label(t)).observe(body, { childList: true });
+    });
+})();

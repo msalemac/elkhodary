@@ -16,7 +16,7 @@
         $hours = collect($c['hours']['list'] ?? [])->filter(fn ($d) => $d['open'] && isset($days[$d['day']]))
             ->map(fn ($d) => ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => $days[$d['day']], 'opens' => $to24($d['from']), 'closes' => $to24($d['to'])])->values()->all();
         $schema = array_filter([
-            '@context' => 'https://schema.org',
+            '@' . 'context' => 'https://schema.org',
             '@type' => $seo->business_type ?: 'TireShop',
             '@id' => url('/') . '#business',
             'name' => $site['name'],

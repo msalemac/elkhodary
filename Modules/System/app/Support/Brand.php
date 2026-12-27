@@ -54,6 +54,26 @@ final class Brand
     }
 
     /**
+     * FIX-89: لون خلفية لكلام أبيض — لو اللون اللي اتختار في اللوحة فاتح (أخضر/برتقالي)
+     * بيتغمّق درجة درجة لحد ما الأبيض يتقري (تباين 4.5:1 على الأقل). اللون الأصلي في اللوحة ما بيتغيّرش.
+     */
+    public static function forWhiteText(?string $value, string $fallback = '#E31E24'): string
+    {
+        $hex = self::hex($value, $fallback);
+        [$r, $g, $b] = array_map('hexdec', str_split(substr($hex, 1), 2));
+        $lum = function (float $r, float $g, float $b): float {
+            $f = fn ($v) => ($v /= 255) <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+
+            return 0.2126 * $f($r) + 0.7152 * $f($g) + 0.0722 * $f($b);
+        };
+        for ($i = 0; $i < 20 && 1.05 / ($lum($r, $g, $b) + 0.05) < 4.5; $i++) {
+            [$r, $g, $b] = [$r * 0.92, $g * 0.92, $b * 0.92];
+        }
+
+        return sprintf('#%02X%02X%02X', (int) round($r), (int) round($g), (int) round($b));
+    }
+
+    /**
      * UI-1: لون اللوحة الأساسي اللي Filament بيحسب منه شكل الزراير (خلفية غامقة وكلام أبيض للألوان الغامقة).
      * لو اتسجّل لون فاتح (Amber) والـ CSS قلبه أحمر ← الزراير كانت بتطلع سلمون وكلامها بني (مقروءة بالعافية).
      */

@@ -12,7 +12,7 @@
 
 @push('head')
     @php
-        $ld = ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s->name, 'serviceType' => $s->category?->name,
+        $ld = ['@' . 'context' => 'https://schema.org', '@type' => 'Service', 'name' => $s->name, 'serviceType' => $s->category?->name,
             'description' => $s->summary, 'url' => $s->url(), 'areaServed' => 'الإسماعيلية',
             'provider' => ['@type' => 'AutoRepair', 'name' => $site['identity']['name'] ?? 'مركز الخضري', 'url' => url('/')]];
         $faqs = \Modules\Content\Support\Blocks::faqs($s->blocks);
@@ -25,7 +25,7 @@
     @endphp
     <script type="application/ld+json">{!! json_encode(array_filter($ld), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @if ($faqs)
-        <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faqs)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        <script type="application/ld+json">{!! json_encode(['@' . 'context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faqs)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endif
 @endpush
 
@@ -36,7 +36,7 @@
             <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span>
                 <a href="{{ route('services.index') }}">{{ t('services.title', 'خدماتنا') }}</a><span>›</span><span>{{ $s->name }}</span></nav>
             <div class="svc-hero">
-                @if ($s->image)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($s->image) }}" alt="{{ $s->name }}">@endif
+                @if ($s->image)<img src="{{ \Modules\Content\Support\Blocks::storageUrl($s->image) }}" @imgsize(\Modules\Content\Support\Blocks::storageUrl($s->image)) alt="{{ $s->name }}">@endif
                 <div>
                     <span class="note">{{ $s->category?->name }}</span>
                     <h1 class="pt">{{ $s->name }}</h1>

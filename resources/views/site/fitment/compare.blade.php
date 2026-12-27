@@ -19,7 +19,7 @@
             <div class="box fit-visual"><div class="cmp-key" id="cmpKey"></div><svg viewBox="0 0 400 260" class="cmp-svg" id="cmpSvg" aria-hidden="true"></svg></div>
         </div>
         <div class="box" style="margin-top:16px">
-            <div class="fit-table-wrap"><table class="fit-table"><thead><tr><th></th><th>{{ t('fit.cmp.a', 'الكاوتش الحالي') }}</th><th>{{ t('fit.cmp.b', 'الكاوتش الجديد') }}</th><th>{{ t('fit.diff', 'الفرق') }}</th></tr></thead><tbody id="cmpTable"></tbody></table></div>
+            <div class="fit-table-wrap"><table class="fit-table stack"><thead><tr><th></th><th>{{ t('fit.cmp.a', 'الكاوتش الحالي') }}</th><th>{{ t('fit.cmp.b', 'الكاوتش الجديد') }}</th><th>{{ t('fit.diff', 'الفرق') }}</th></tr></thead><tbody id="cmpTable"></tbody></table></div>
         </div>
     </x-fitment.frame>
 @endsection

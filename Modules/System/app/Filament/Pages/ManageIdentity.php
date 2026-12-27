@@ -67,11 +67,11 @@ class ManageIdentity extends SettingsPage
                     FileUpload::make('logo_light')->label('اللوجو (الوضع الفاتح)')
                         ->image()->disk('public')->directory('branding')->visibility('public')
                         ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])
-                        ->maxSize(2048),
+                        ->maxSize(2048)->slim(600, 300),
                     FileUpload::make('logo_dark')->label('اللوجو (الوضع الغامق)')
                         ->image()->disk('public')->directory('branding')->visibility('public')
                         ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])
-                        ->maxSize(2048)
+                        ->maxSize(2048)->slim(600, 300)
                         ->helperText('لو فاضي، بيتستخدم لوجو الوضع الفاتح'),
                     FileUpload::make('favicon')->label('أيقونة المتصفح (favicon)')
                         ->image()->disk('public')->directory('branding')->visibility('public')

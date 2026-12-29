@@ -116,17 +116,18 @@ class ManageBackup extends SettingsPage
             Section::make('مراقبة الموقع (UptimeRobot)')->collapsible()
                 ->description('حط الرابط ده في uptimerobot.com (مجاني) كـ HTTP(s) monitor كل 5 دقايق — بيبعتلك لو الموقع أو القاعدة أو الـ cron أو النسخة وقعوا.')
                 ->schema([
-                    Placeholder::make('health_url')->label('رابط المراقبة (سري)')->withHelp('backup.monitor')
-                        ->content(fn () => new HtmlString('<code dir="ltr" style="word-break:break-all">' . e(\Modules\System\Support\Maintenance::healthUrl()) . '</code>')),
+                    // FIX-127: Placeholder مالوش withHelp ← خانة للقراية بس (بتتنسخ بسهولة ومش بتتحفظ)
+                    TextInput::make('health_url_view')->label('رابط المراقبة (سري)')->withHelp('backup.monitor')->readOnly()->dehydrated(false)
+                        ->extraInputAttributes(['dir' => 'ltr'])->afterStateHydrated(fn (TextInput $c) => $c->state(\Modules\System\Support\Maintenance::healthUrl())),
                     Placeholder::make('health_now')->label('الحالة دلوقتي')
                         ->content(fn () => collect(\Modules\System\Support\Maintenance::health())->map(fn ($ok, $k) => ($ok ? '✔ ' : '✘ ') . ['database' => 'القاعدة', 'cron' => 'الـ cron', 'backup' => 'النسخة على السيرفر', 'disk' => 'المساحة', 'drive' => 'Google Drive'][$k])->implode(' · ')),
                 ]),
             Section::make('ربط Google (مرة واحدة)')->columns(2)->collapsible()->collapsed(fn () => filled(app(BackupSettings::class)->google_refresh_token))
                 ->description(new HtmlString('من <b>console.cloud.google.com</b>: اعمل مشروع ← فعّل <b>Google Drive API</b> ← OAuth consent (External) ← Credentials ← OAuth client ID نوعه <b>Web application</b> ← في Authorized redirect URIs حط الرابط اللي تحت ← انسخ Client ID وSecret هنا واحفظ ← دوس "اربط Google Drive".'))
                 ->schema([
-                    Placeholder::make('gd_redirect')->label('Authorized redirect URI')->columnSpanFull()->withHelp('backup.google')
+                    Placeholder::make('gd_redirect')->label('Authorized redirect URI')->columnSpanFull()
                         ->content(fn () => new HtmlString('<code dir="ltr">' . e(DriveBackup::redirectUri()) . '</code>')),
-                    TextInput::make('google_client_id')->label('Client ID')->maxLength(200)->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('google_client_id')->label('Client ID')->maxLength(200)->withHelp('backup.google')->extraInputAttributes(['dir' => 'ltr']),
                     TextInput::make('google_client_secret')->label('Client secret')->password()->revealable()->maxLength(200)->extraInputAttributes(['dir' => 'ltr']),
                 ]),
         ]);

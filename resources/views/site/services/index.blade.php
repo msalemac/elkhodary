@@ -7,7 +7,7 @@
 @section('description', $single?->summary ?: t('services.description', 'ضبط زوايا Hunter وعفشة وترصيص وتجديد جنوط وحساسات — مركز الخضري، الإسماعيلية.'))
 
 @section('content')
-    <section class="band">
+    <section class="band svcpage">{{-- FIX-102 --}}
         <div class="wrap">
             @if ($single)
                 <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><a href="{{ url('services') }}">{{ t('services.title', 'خدماتنا') }}</a><span>›</span><span>{{ $single->name }}</span></nav>
@@ -17,6 +17,15 @@
                 <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('services.title', 'خدماتنا') }}</span></nav>
                 <h1 class="pt">{{ t('services.title', 'خدماتنا') }}</h1>
                 <p class="lead">{{ t('services.lead', 'كل اللي عربيتك محتاجاه في مكان واحد — اختار الخدمة وكلّمنا.') }}</p>
+            @endif
+
+            @if (! $single && $cats->count() > 1)
+                {{-- FIX-102: أقسام الخدمات كأزرار تنط لمكانها --}}
+                <nav class="svc-jump" aria-label="{{ t('services.jump', 'أقسام الخدمات') }}">
+                    @foreach ($cats as $c)
+                        <a href="#{{ $c->slug }}">@if ($c->icon)<x-site-icon :name="$c->icon" weight="duotone" />@endif{{ $c->name }} <small>{{ $c->services->count() }}</small></a>
+                    @endforeach
+                </nav>
             @endif
 
             @foreach ($cats as $c)
@@ -33,6 +42,7 @@
                                 <b>{{ $s->name }}</b>
                                 @if ($s->summary)<span class="note">{{ \Illuminate\Support\Str::limit($s->summary, 90) }}</span>@endif
                                 @if ($s->duration)<span class="pill">⏱ {{ $s->duration }}</span>@endif
+                                <span class="svc-go" aria-hidden="true">←</span>
                             </a>
                         @endforeach
                     </div>

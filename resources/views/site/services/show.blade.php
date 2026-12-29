@@ -31,7 +31,7 @@
 
 @section('content')
     @php($wa = $site['contact']['whatsapp'][0]['link'] ?? null)
-    <section class="band">
+    <section class="band svcpage">{{-- FIX-102 --}}
         <div class="wrap" style="max-width:920px">
             <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span>
                 <a href="{{ route('services.index') }}">{{ t('services.title', 'خدماتنا') }}</a><span>›</span><span>{{ $s->name }}</span></nav>

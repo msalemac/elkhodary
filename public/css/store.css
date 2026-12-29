@@ -690,8 +690,8 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
 .home2 .sbox{transition:transform .25s ease,border-color .25s ease}.home2 a.sbox:hover{transform:translateY(-3px)}
 .home2 .why-ic{background:color-mix(in srgb,var(--red) 12%,var(--card));transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
 .home2 .why-i:hover .why-ic{transform:translateY(-3px) rotate(-6deg)}
-@media(min-width:1025px){.home2 .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1024px){.home2 .cats{grid-template-columns:repeat(3,minmax(0,1fr))}.home2 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home2 .hero .wheel{max-width:260px}}
+@media(min-width:1025px){.home2 .grid{grid-template-columns:repeat(var(--g-d,4),minmax(0,1fr))}}
+@media(max-width:1024px){.home2 .cats{grid-template-columns:repeat(3,minmax(0,1fr))}.home2 .grid{grid-template-columns:repeat(var(--g-t,3),minmax(0,1fr))}.home2 .hero .wheel{max-width:260px}}
 @media(min-width:641px) and (max-width:1024px){.home2 .cats:has(>.cat:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){
   .home2 .band{padding:26px 0}
@@ -706,7 +706,7 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
   .home2 .cats>.cat:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;min-height:56px}
   .home2 .cats>.cat:last-child:nth-child(odd) .ic{grid-row:span 2}.home2 .cats>.cat:last-child:nth-child(odd) .go{top:50%;translate:0 -50%}
   .home2 .grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px);scrollbar-width:thin}
-  .home2 .grid>*{flex:0 0 min(46%,200px);scroll-snap-align:start}.home2 .grid>.adslot{flex-basis:86%}
+  .home2 .grid>*{flex:0 0 calc(92% / var(--g-m,2) - 5px);scroll-snap-align:start}.home2 .grid>.adslot{flex-basis:86%}
   .home2 .fitbox .fit-steps{display:none}
   .home2 .sbox{padding:16px}.home2 .why{grid-template-columns:1fr 1fr;gap:10px}.home2 .why-i{padding:14px}.home2 .why-i p{font-size:13px}
 }
@@ -751,17 +751,18 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 .catpage .subtabs a:not(.on):hover{border-color:var(--red);color:var(--red-t)}
 .catpage .rbar{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .catpage .filt{box-shadow:0 8px 24px rgba(0,0,0,.05)}
-.catpage .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.catpage .grid{grid-template-columns:repeat(var(--g-d,4),minmax(0,1fr))}.catpage .cwrap .grid{grid-template-columns:repeat(var(--g-df,4),minmax(0,1fr))}
+@media(min-width:861px) and (max-width:1100px){.catpage .cwrap .grid{grid-template-columns:repeat(var(--g-df2,3),minmax(0,1fr))}}
 .catpage .grid>.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .catpage .grid>.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
 .catpage .pager a{transition:background-color .2s ease,color .2s ease}.catpage .pager a:hover{background:var(--red);color:#fff}
-@media(min-width:641px) and (max-width:860px){.catpage .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:641px) and (max-width:860px){.catpage .grid{grid-template-columns:repeat(var(--g-t,3),minmax(0,1fr))}}
 @media(max-width:640px){
   main:has(.catpage) .ftools-wrap .ftools{gap:6px;margin-top:8px}
   main:has(.catpage) .ftools-wrap .ft-card{flex-direction:row;text-align:start;padding:6px 8px;gap:6px}
   main:has(.catpage) .ftools-wrap .ft-i{width:30px;height:30px;border-radius:9px}main:has(.catpage) .ftools-wrap .ft-i svg{width:18px;height:18px}
   main:has(.catpage) .ftools-wrap .ft-t b{font-size:12px;line-height:1.3}
-  .catpage .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .catpage .grid{grid-template-columns:repeat(var(--g-m,2),minmax(0,1fr));gap:10px}
   .catpage .grid .card .btn{font-size:13px;padding-inline:8px}
   .catpage .rbar{padding:6px 10px}.catpage .rbar b{font-size:14px}
   .catpage .head .lead{font-size:14px}
@@ -846,6 +847,8 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
   .filt-foot .btn{flex:1;justify-content:center;min-height:48px}.filt-foot .b-line{flex:0 0 auto}
   .filt .fchips a,.filt select{min-height:44px}
   .filt .fgrid{grid-template-columns:1fr 1fr;gap:10px}
+  /* FIX-109: no inner scroll per filter group in the drawer; the drawer itself scrolls */
+  .filt .fchips .chips{max-height:none;overflow:visible}
 }
 @media(max-width:380px){.filt .fgrid{grid-template-columns:1fr}}
 @media(min-width:641px) and (max-width:860px){.filt{max-width:720px;margin-inline:auto;inset-inline:0}}

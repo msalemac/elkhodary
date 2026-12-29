@@ -31,6 +31,9 @@ class StoreSettings extends Settings
     /** شريط التنقّل تحت على الموبايل (01 §25.1) — العناصر من المظهر ← القوائم ← "شريط الموبايل" */
     public bool $mobile_nav_enabled;
 
+    /** FIX-119: قايمة الهيدر (الرئيسية · الجنوط · الكاوتش…) تفضل ظاهرة على الموبايل في كل الصفحات */
+    public bool $header_tabs_mobile = true;
+
     /** ⭐ قيّمنا على جوجل (01 §1) */
     public ?string $review_url;
 

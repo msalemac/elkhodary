@@ -68,6 +68,8 @@ class ManageStore extends SettingsPage
                     Toggle::make('mobile_nav_enabled')->label('شريط التنقّل تحت (زي التطبيقات)')->inline(false)
                         ->helperText('العناصر من المظهر ← القوائم ← "شريط الموبايل" (لحد 5). لو فاضية: الرئيسية · المعرض · واتساب · اتصل · المزيد')
                         ->withHelp('store.mobile_nav'),
+                    Toggle::make('header_tabs_mobile')->label('قايمة الهيدر ظاهرة على الموبايل')->inline(false)   // FIX-119
+                        ->helperText('الرئيسية · الجنوط · الكاوتش… فوق تحت اللوجو في كل الصفحات. مقفولة = بتستخبى لما شريط التنقّل تحت يكون شغّال.'),
                     TextInput::make('review_url')->label('⭐ لينك تقييم جوجل')->url()->maxLength(300)
                         ->helperText('بيظهر في الفوتر "قيّمنا على جوجل" — فاضي = مش ظاهر'),
                 ]),

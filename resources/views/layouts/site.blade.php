@@ -66,7 +66,7 @@
     @include('site.partials.tracking-head')
     @stack('head')
 </head>
-<body class="store min-h-screen flex flex-col {{ $mobileNav ? 'has-mnav' : '' }}"
+<body class="store min-h-screen flex flex-col {{ $mobileNav ? 'has-mnav' : '' }} {{ ($gridS->header_tabs_mobile ?? true) ? '' : 'no-mtabs' }}"
       @if (($store?->pwa_enabled ?? false) && Route::has('pwa.sw')) data-sw="{{ route('pwa.sw') }}" data-install="{{ $store->pwa_install_prompt ? 1 : 0 }}" @endif>
     @include('site.partials.tracking-body')
 

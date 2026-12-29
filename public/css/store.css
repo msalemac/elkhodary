@@ -40,7 +40,7 @@ h1.pt{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.35;margin:0 0
 .open{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:#163a24;color:#86efac}
 .open.closed{background:#3a1616;color:#fca5a5}
 @media(max-width:940px){.bar{flex-wrap:wrap;padding-block:8px;gap:8px}.tabs{order:3;width:100%;margin:0;flex-wrap:wrap;justify-content:center;overflow:visible}.bar .hicons{margin-inline-start:auto}}
-@media(max-width:860px){body.has-mnav:not(.has-cta) .bar .tabs{display:none}}
+@media(max-width:860px){body.has-mnav.no-mtabs:not(.has-cta) .bar .tabs{display:none}}   /* FIX-119: بتستخبى بس لو اتقفلت من اللوحة */
 
 /* hero */
 .hero{background:radial-gradient(70% 90% at 15% 50%,color-mix(in srgb,var(--red) 22%,var(--dark)) 0,transparent 60%),var(--dark);color:#fff;overflow:hidden}

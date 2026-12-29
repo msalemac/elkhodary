@@ -878,3 +878,6 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 /* FIX-113: contact social icons in one wrapping line (".row" made them a 2-column grid) */
 .info2 .c-social{display:flex;flex-wrap:wrap;gap:8px}
 .info2 .c-social .ic2{width:44px;height:44px;transition:transform .2s ease}.info2 .c-social .ic2:hover{transform:translateY(-2px)}
+
+/* FIX-114: services 2-col on large phones — the row-layout flex-wrap/basis made cards spill sideways in column mode */
+@media(min-width:420px) and (max-width:640px){.svcpage .svc-card{flex-wrap:nowrap;min-width:0}.svcpage .svc-card b,.svcpage .svc-card .note{flex:none;min-width:0;overflow-wrap:anywhere}}

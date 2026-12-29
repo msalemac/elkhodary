@@ -212,31 +212,41 @@
     document.addEventListener('click', (e) => {
         const v = e.target.closest('[data-qh-vote]');
         if (!v) return;
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault(); e.stopImmediatePropagation();   // FIX-112: الزرار بيتشال من الصفحة، فما يقفلش الشرح
         const fb = v.closest('.qh-fb');
-        helpFb(v.closest('.qh'), v.dataset.qhVote);
+        helpFb(v.closest('.qh-pop').qhHome, v.dataset.qhVote);
         fb.innerHTML = `<small>${fb.dataset.thanks || 'شكرًا ✓'}</small>`;
     }, true);
-    const closeQh = (except) => document.querySelectorAll('.qh.open').forEach((q) => {
+    // FIX-112: الشرح بيتنقل لآخر الصفحة وهو مفتوح (position:fixed) — كان بيتقص جوه الجداول والكروت (overflow:hidden)
+    const qhPop = (q) => q.qhPop || (q.qhPop = Object.assign(q.querySelector('.qh-pop'), { qhHome: q }));
+    const closeQh = (except) => document.querySelectorAll('.qh.is-open').forEach((q) => {
         if (q === except) return;
-        q.classList.remove('open'); q.querySelector('.qh-pop').hidden = true;
+        const pop = qhPop(q);
+        q.classList.remove('is-open'); pop.hidden = true; pop.classList.remove('qh-float'); q.appendChild(pop);
         q.querySelector('[data-qh-toggle]')?.setAttribute('aria-expanded', 'false');
     });
+    const placeQh = (b, pop) => {
+        const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 16);
+        pop.style.width = w + 'px';
+        const left = Math.max(8, Math.min(innerWidth - 8 - w, (document.dir === 'rtl' ? r.right - w + 10 : r.left - 10)));
+        const h = pop.offsetHeight, below = r.bottom + 8 + h <= innerHeight - 8;
+        pop.style.left = left + 'px';
+        pop.style.top = Math.max(8, below ? r.bottom + 8 : r.top - 8 - h) + 'px';
+    };
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-qh-toggle]');
         if (!b) { if (!e.target.closest('.qh-pop')) closeQh(); return; }
         e.preventDefault(); e.stopPropagation();
-        const q = b.closest('.qh'), pop = q.querySelector('.qh-pop'), opening = pop.hidden;
-        closeQh(q);
-        pop.hidden = !opening; q.classList.toggle('open', opening); b.setAttribute('aria-expanded', String(opening));
-        if (opening) helpFb(q, 'view');   // CLOSE-4: عدّ الفتح
-        if (opening) {   // ما يطلعش برّه الشاشة
-            pop.style.transform = '';
-            const r = pop.getBoundingClientRect();
-            const shift = r.left < 8 ? 8 - r.left : (r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0);
-            if (shift) pop.style.transform = `translateX(${shift}px)`;
-        }
+        const q = b.closest('.qh'), pop = qhPop(q), opening = pop.hidden;
+        closeQh(opening ? q : null);
+        if (!opening) { closeQh(); return; }
+        document.body.appendChild(pop); pop.classList.add('qh-float'); pop.hidden = false;
+        q.classList.add('is-open'); b.setAttribute('aria-expanded', 'true');
+        placeQh(b, pop);
+        helpFb(q, 'view');   // CLOSE-4: عدّ الفتح
     }, true);
+    addEventListener('scroll', () => closeQh(), { passive: true });
+    addEventListener('resize', () => closeQh());
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQh(); });
 
     // ── الفلاتر من تحت على الموبايل (FIX-41)

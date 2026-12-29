@@ -117,7 +117,10 @@ final class ItemAttributes
     {
         $n = (float) $value;
         $decimals = $attr?->decimals ?? 0;
-        $s = rtrim(rtrim(number_format($n, max($decimals, 0), '.', ''), '0'), '.');
+        $s = number_format($n, max($decimals, 0), '.', '');
+        if (str_contains($s, '.')) {   // FIX-94: الأصفار بتتشال من الكسور بس — كانت بتشيلها من الرقم الصحيح (60 ← 6 · ET30 ← 3)
+            $s = rtrim(rtrim($s, '0'), '.');
+        }
 
         return $s === '' ? '0' : $s;
     }

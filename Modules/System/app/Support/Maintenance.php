@@ -150,6 +150,15 @@ final class Maintenance
             'value' => $last ? Carbon::createFromTimestamp($last)->diffForHumans() : 'مفيش نسخ في ~/backups/' . basename(base_path()),
             'hint' => $last ? null : 'سطر cron النسخ (STEP 21) + ملف ~/.elkhodary-backup.cnf'];
 
+        // FIX-124: النسخة على Google Drive (لو مفعّلة)
+        $bs = rescue(fn () => app(\Modules\System\Settings\BackupSettings::class), null, false);
+        if ($bs?->drive_enabled) {
+            $okDrive = $bs->last_at && str_starts_with((string) $bs->last_status, '✔') && Carbon::parse($bs->last_at)->gt(now()->subHours(36));
+            $rows[] = ['label' => 'النسخة على Google Drive', 'ok' => $okDrive,
+                'value' => $bs->last_at ? Carbon::parse($bs->last_at)->diffForHumans() . ' · ' . $bs->last_status : 'لسه ما اترفعتش',
+                'hint' => $okDrive ? null : 'النظام ← النسخ الاحتياطي ← "ارفع آخر نسخة دلوقتي" وشوف السبب'];
+        }
+
         // الحماية (ModSecurity) — بتتعرف من آخر طلب Livewire اتمنع (حالة 404 من صايد الروابط)
         $blocked = Cache::get('system:livewire_blocked_at');
         $rows[] = ['label' => 'جدار الحماية (ModSecurity)', 'ok' => $blocked ? (Carbon::parse($blocked)->lt(now()->subDay()) ? true : false) : true,
@@ -193,7 +202,36 @@ final class Maintenance
                 'code' => 'chmod 600 .env', 'lang' => 'bash',
                 'why' => 'فيه باسوردات القاعدة والإيميل والمفاتيح — صاحب الحساب بس يقراه. وما يترفعش على GitHub أبدًا.',
                 'ok' => $checks->get('صلاحيات .env')['ok'] ?? null],
+            ['title' => '⑥ مراقبة الموقع (UptimeRobot) — FIX-124', 'where' => 'uptimerobot.com (مجاني) ← Add New Monitor ← النوع HTTP(s) ← كل 5 دقايق ← الرابط ده ← Alert: إيميلك أو تليجرام',
+                'code' => self::healthUrl(), 'lang' => 'text',
+                'why' => 'بيبعتلك رسالة لو الموقع وقع، أو القاعدة وقفت، أو الـ cron وقف، أو النسخة الاحتياطية اتأخرت (الرابط بيرجّع 503). الرابط فيه مفتاح سري — ما تنشروش.',
+                'ok' => null],
         ];
+    }
+
+    // ───────────────────────────── FIX-124: رابط المراقبة
+
+    public static function healthUrl(): string
+    {
+        $k = rescue(fn () => app(\Modules\System\Settings\BackupSettings::class)->health_key, null, false) ?: 'اعمل-migrate-الأول';
+
+        return rtrim((string) config('app.url'), '/') . '/_health/' . $k;
+    }
+
+    /** الفحوصات المهمة للمراقبة: [label => ok] — null = مش معروف (مش فشل) */
+    public static function health(): array
+    {
+        $db = rescue(fn () => \Illuminate\Support\Facades\DB::select('select 1') !== [], false, false);
+        $c = collect(self::checks())->keyBy('label');
+        $pick = fn (string $l) => $c->has($l) ? $c[$l]['ok'] : null;
+
+        return array_filter([
+            'database' => $db,
+            'cron' => $pick('الـ cron (schedule:run)'),
+            'backup' => $pick('آخر نسخة احتياطية'),
+            'disk' => $pick('المساحة الفاضية'),
+            'drive' => $pick('النسخة على Google Drive'),
+        ], fn ($v) => $v !== null);
     }
 
     // ───────────────────────────── مفتاح GitHub (Deploy key)

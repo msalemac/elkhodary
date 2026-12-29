@@ -29,6 +29,9 @@ class BackupSettings extends Settings
 
     public ?string $last_status = null;
 
+    /** FIX-124: مفتاح رابط المراقبة (UptimeRobot) */
+    public ?string $health_key = null;
+
     public static function group(): string
     {
         return 'backup';

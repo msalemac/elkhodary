@@ -72,6 +72,14 @@ class ManageBackup extends SettingsPage
                     $m = DriveBackup::run();
                     Notification::make()->title($m)->{str_starts_with($m, '✔') ? 'success' : 'danger'}()->persistent()->send();
                 }),
+            Action::make('health_rekey')->label('مفتاح مراقبة جديد')->icon('heroicon-o-key')->color('gray')->requiresConfirmation()   // FIX-124
+                ->modalDescription('الرابط القديم هيبطّل — لازم تحدّثه في UptimeRobot.')
+                ->action(function () {
+                    $s = app(BackupSettings::class);
+                    $s->health_key = \Illuminate\Support\Str::random(32);
+                    $s->save();
+                    Notification::make()->title('✔ اتعمل مفتاح جديد — انسخ الرابط الجديد لـ UptimeRobot')->success()->send();
+                }),
             Action::make('gd_off')->label('فك الربط')->icon('heroicon-o-x-mark')->color('danger')->visible($linked)->requiresConfirmation()
                 ->modalDescription('النسخ اللي على Drive هتفضل زي ما هي — بس الموقع مش هيرفع تاني لحد ما تربط.')
                 ->action(function () {
@@ -98,16 +106,25 @@ class ManageBackup extends SettingsPage
             Section::make('الإعدادات')->columns(2)
                 ->schema([
                     Toggle::make('drive_enabled')->label('ارفع لوحده كل يوم 4:00 الصبح')->inline(false)->withHelp('backup.drive'),
-                    Toggle::make('drive_files')->label('ارفع نسخة الصور والملفات كمان')->inline(false)
+                    Toggle::make('drive_files')->label('ارفع نسخة الصور والملفات كمان')->inline(false)->withHelp('backup.files')
                         ->helperText('بتتعمل يوم الجمعة — حجمها أكبر من القاعدة'),
-                    TextInput::make('drive_folder_name')->label('اسم الفولدر في Drive')->required()->maxLength(80),
-                    TextInput::make('drive_keep')->label('كام نسخة تفضل على Drive')->numeric()->minValue(1)->maxValue(60)->required()
+                    TextInput::make('drive_folder_name')->label('اسم الفولدر في Drive')->required()->maxLength(80)->withHelp('backup.folder'),
+                    TextInput::make('drive_keep')->label('كام نسخة تفضل على Drive')->numeric()->minValue(1)->maxValue(60)->required()->withHelp('backup.keep')
                         ->helperText('من كل نوع. الأقدم بيتمسح لوحده'),
+                ]),
+            // FIX-124: رابط المراقبة
+            Section::make('مراقبة الموقع (UptimeRobot)')->collapsible()
+                ->description('حط الرابط ده في uptimerobot.com (مجاني) كـ HTTP(s) monitor كل 5 دقايق — بيبعتلك لو الموقع أو القاعدة أو الـ cron أو النسخة وقعوا.')
+                ->schema([
+                    Placeholder::make('health_url')->label('رابط المراقبة (سري)')->withHelp('backup.monitor')
+                        ->content(fn () => new HtmlString('<code dir="ltr" style="word-break:break-all">' . e(\Modules\System\Support\Maintenance::healthUrl()) . '</code>')),
+                    Placeholder::make('health_now')->label('الحالة دلوقتي')
+                        ->content(fn () => collect(\Modules\System\Support\Maintenance::health())->map(fn ($ok, $k) => ($ok ? '✔ ' : '✘ ') . ['database' => 'القاعدة', 'cron' => 'الـ cron', 'backup' => 'النسخة على السيرفر', 'disk' => 'المساحة', 'drive' => 'Google Drive'][$k])->implode(' · ')),
                 ]),
             Section::make('ربط Google (مرة واحدة)')->columns(2)->collapsible()->collapsed(fn () => filled(app(BackupSettings::class)->google_refresh_token))
                 ->description(new HtmlString('من <b>console.cloud.google.com</b>: اعمل مشروع ← فعّل <b>Google Drive API</b> ← OAuth consent (External) ← Credentials ← OAuth client ID نوعه <b>Web application</b> ← في Authorized redirect URIs حط الرابط اللي تحت ← انسخ Client ID وSecret هنا واحفظ ← دوس "اربط Google Drive".'))
                 ->schema([
-                    Placeholder::make('gd_redirect')->label('Authorized redirect URI')->columnSpanFull()
+                    Placeholder::make('gd_redirect')->label('Authorized redirect URI')->columnSpanFull()->withHelp('backup.google')
                         ->content(fn () => new HtmlString('<code dir="ltr">' . e(DriveBackup::redirectUri()) . '</code>')),
                     TextInput::make('google_client_id')->label('Client ID')->maxLength(200)->extraInputAttributes(['dir' => 'ltr']),
                     TextInput::make('google_client_secret')->label('Client secret')->password()->revealable()->maxLength(200)->extraInputAttributes(['dir' => 'ltr']),

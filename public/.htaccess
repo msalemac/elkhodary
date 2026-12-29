@@ -45,13 +45,13 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# FIX-88: هيدرز أمان — HSTS بيبدأ 5 دقايق بس (max-age=300)، بعد ما نتأكد نرفعه لسنة (31536000)
+# FIX-88: هيدرز أمان · FIX-126: HSTS اترفع لسنة بعد ما HTTPS اشتغل من غير مشاكل (من غير includeSubDomains/preload)
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-    Header always set Strict-Transport-Security "max-age=300" "expr=%{HTTPS} == 'on'"
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
 </IfModule>
 
 # FIX-89: ضغط الملفات النصية (حوالي 70% أصغر)

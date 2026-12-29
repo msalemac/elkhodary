@@ -15,4 +15,7 @@ Route::middleware(['web', 'throttle:40,1'])->get('/help/f', [HelpFeedbackControl
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/_system/tiktok/connect', [\Modules\System\Http\Controllers\TikTokConnectController::class, 'start'])->name('system.tiktok.connect');
     Route::get('/_system/tiktok/callback', [\Modules\System\Http\Controllers\TikTokConnectController::class, 'callback'])->name('system.tiktok.callback');
+    // FIX-123: ربط Google Drive للنسخ الاحتياطية
+    Route::get('/_system/google-drive/connect', [\Modules\System\Http\Controllers\GoogleDriveConnectController::class, 'start'])->name('system.gdrive.connect');
+    Route::get('/_system/google-drive/callback', [\Modules\System\Http\Controllers\GoogleDriveConnectController::class, 'callback'])->name('system.gdrive.callback');
 });

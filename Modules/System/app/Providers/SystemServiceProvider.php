@@ -53,6 +53,7 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\YouTubeSyncCommand::class,   // H-1
                 \Modules\System\Console\PreLaunchCommand::class,   // PRE-1
                 \Modules\System\Console\HomeNewDesignCommand::class,   // FIX-97
+                \Modules\System\Console\BackupDriveCommand::class,   // FIX-123
                 \Modules\System\Console\ApplyLookCommand::class,   // LOOK-1
                 \Modules\System\Console\GenerateSiteCommand::class,   // W-1
                 \Modules\System\Console\CreateAdminCommand::class,   // W-3
@@ -69,6 +70,8 @@ class SystemServiceProvider extends ServiceProvider
             $schedule->call(fn () => rescue(fn () => \Illuminate\Support\Facades\DB::table('not_found_logs')
                 ->where(fn ($q) => $q->where('status', 'ignored')->orWhere('last_seen_at', '<', now()->subDays(90)))->delete(), report: false))
                 ->name('seo:prune-404')->dailyAt('03:50');
+            // FIX-123: نسخة برّه السيرفر — بعد نسخة 3:15
+            $schedule->command('backup:drive')->dailyAt('04:00')->withoutOverlapping();
         });
 
         // 🧪 مجموعة "help" للبيانات التجريبية (CLOSE-4): فتحات وتقييمات للشروحات

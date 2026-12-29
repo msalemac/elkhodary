@@ -82,25 +82,44 @@ class StoreController
     }
 
     /** 🏷️ /offers (O-1) — العروض الشغالة + أصناف كل عرض */
-    /** 🏬 FIX-103: المعرض — كل الأصناف المعروضة · ?c=قسم رئيسي (بفروعه) · ?sort=old */
+    /** 🏬 FIX-103/105: المعرض — كل الأصناف · ?cat=قسم رئيسي ← نفس فلاتر صفحة القسم (المقاس والمواصفات والحالة) */
     public function shop(Request $request)
     {
         $tops = Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->get();
-        $cur = $tops->firstWhere('slug', (string) $request->query('c'));
-        $q = Storefront::query();
-        if ($cur) {
-            $ids = Category::query()->where('parent_id', $cur->id)->pluck('id')->push($cur->id);
-            $q->whereIn('primary_category_id', $ids);
+        $only = array_map('intval', (array) rescue(fn () => app(\Modules\System\Settings\StoreSettings::class)->shop_categories, [], false));
+        if ($only) {
+            $tops = $tops->whereIn('id', $only)->values();   // FIX-106: الأقسام اللي تظهر في المعرض
         }
-        $page = ($request->query('sort') === 'old' ? $q->oldest('published_at') : $q->latest('published_at'))
-            ->paginate(24)->withQueryString();
+        $cur = $tops->firstWhere('slug', (string) $request->query('cat'));
+        if ($cur) {
+            $data = \Modules\Catalog\Support\CategoryListing::build($request, $cur);
+
+            return view('site.catalog.shop', array_merge($data, [
+                'tops' => $tops, 'cur' => $cur, 'listing' => true, 'noSeo' => true, 'keep' => ['cat' => $cur->slug],
+                'url' => route('store.shop', ['cat' => $cur->slug]),
+            ]));
+        }
+        // FIX-106: "الكل" ليه فلاتر كمان — القسم + الحالة + بتقرير فحص (المقاسات بتظهر لما تختار قسم)
+        $q = Storefront::query();
+        $conditions = \Modules\Catalog\Models\Condition::query()->where('is_visible', true)
+            ->whereIn('id', Storefront::query()->select('condition_id'))->orderBy('sort_order')->get();
+        $cond = $conditions->firstWhere('key', (string) $request->query('c'));
+        if ($cond) {
+            $q->where('condition_id', $cond->id);
+        }
+        $hasInspected = Storefront::query()->whereHas('inspection', fn ($i) => $i->where('skipped', false))->exists();
+        $checked = $hasInspected && $request->boolean('checked');
+        if ($checked) {
+            $q->whereHas('inspection', fn ($i) => $i->where('skipped', false));
+        }
+        $sort = $request->query('sort') === 'old' ? 'old' : 'new';
+        $page = ($sort === 'old' ? $q->oldest('published_at') : $q->latest('published_at'))->paginate(24)->withQueryString();
 
         return view('site.catalog.shop', [
             'page' => $page,
             'cards' => $page->getCollection()->map(fn ($i) => Storefront::card($i))->all(),
-            'tops' => $tops,
-            'cur' => $cur,
-            'sort' => $request->query('sort') === 'old' ? 'old' : 'new',
+            'tops' => $tops, 'cur' => null, 'listing' => false, 'sort' => $sort,
+            'conditions' => $conditions, 'conditionKey' => $cond?->key ?? '', 'hasInspected' => $hasInspected, 'checked' => $checked,
         ]);
     }
 

@@ -72,6 +72,15 @@ class ManageStore extends SettingsPage
                         ->helperText('بيظهر في الفوتر "قيّمنا على جوجل" — فاضي = مش ظاهر'),
                 ]),
 
+            Section::make('المعرض — كل المنتجات (/shop)')->columns(2)->collapsible()   // FIX-106
+                ->schema([
+                    Toggle::make('shop_tiles')->label('أيقونات الأقسام فوق المعرض')->inline(false)->withHelp('store.shop')
+                        ->helperText('مقفولة = الأقسام بتظهر كأزرار صغيرة بدل الأيقونات'),
+                    \Filament\Forms\Components\CheckboxList::make('shop_categories')->label('الأقسام اللي تظهر في المعرض')->columns(2)
+                        ->options(fn () => \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->pluck('name', 'id')->all())
+                        ->helperText('مفيش ولا واحد متعلّم = كل الأقسام. الأيقونة والصورة والترتيب من شاشة الأقسام.'),
+                ]),
+
             Section::make('الأصناف والاستفسار')->columns(2)->collapsible()
                 ->schema([
                     Radio::make('sold_mode')->label('الطقم المباع')->required()->withHelp('store.sold_mode')

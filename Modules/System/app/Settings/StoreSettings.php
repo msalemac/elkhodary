@@ -57,6 +57,12 @@ class StoreSettings extends Settings
     /** رسالة "سطّب التطبيق" بعد تاني زيارة (ومش بتتكرر لو رفض) */
     public bool $pwa_install_prompt;
 
+    /** FIX-106: المعرض (/shop) — أيقونات الأقسام فوق وأي أقسام تظهر فيها (فاضي = كل الأقسام الظاهرة) */
+    public bool $shop_tiles = true;
+
+    /** @var array<int, int> */
+    public array $shop_categories = [];
+
     public static function group(): string
     {
         return 'store';

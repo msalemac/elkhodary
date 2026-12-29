@@ -26,12 +26,12 @@ class Fix103ShopTest extends TestCase
         $this->assertGreaterThan(0, $total);
 
         $top = Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->first();
-        $one = $this->get('/shop?c=' . $top->slug)->assertOk()->getContent();
+        $one = $this->get('/shop?cat=' . $top->slug)->assertOk()->getContent();
         $this->assertLessThanOrEqual($total, substr_count($one, '<article class="card">'));
-        $this->assertStringContainsString('class="on">' . e($top->name), $one);
+        $this->assertStringContainsString('<b>' . e($top->name) . '</b>', substr($one, strpos($one, '<b>', strpos($one, 'aria-current="page"')), strlen(e($top->name)) + 7));   // FIX-106: القسم المختار في أيقونات الأقسام
 
         $this->get('/shop?sort=old')->assertOk()->assertSee('<meta name="robots" content="noindex', false);
-        $this->get('/shop?c=no-such-cat')->assertOk();
+        $this->get('/shop?cat=no-such-cat')->assertOk();
 
         $this->assertStringContainsString(route('store.shop'), $this->get('/')->getContent());   // شريط الموبايل ← المعرض
         $this->assertStringContainsString('/shop', $this->get('/sitemap.xml')->getContent());

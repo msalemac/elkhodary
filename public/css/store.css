@@ -833,3 +833,32 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 }
 @media(min-width:641px) and (max-width:1024px){.workpage .job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.workpage .job,.contactpage .info2 a.row{transition:none}.workpage .job:hover,.contactpage .info2 a.row:hover{transform:none}}
+/* FIX-104: عناوين الكروت الطويلة (فيها مقاسات وكودات إنجليزي) كانت بتخرج برّه الكارت في الموبايل */
+.card{min-width:0}.card .body{min-width:0;grid-template-columns:minmax(0,1fr)}.card .body h3{overflow-wrap:anywhere}
+
+/* ───────── FIX-105: الفلاتر على الموبايل والتابلت + المعرض ───────── */
+.filt-foot{display:none}
+.shop-hint{display:flex;align-items:center;gap:8px;margin:12px 0 0}.shop-hint svg{width:18px;height:18px;color:var(--red-t)}
+@media(max-width:860px){
+  .ftoggle{position:sticky;top:76px;z-index:30;min-height:46px;padding:0 18px;box-shadow:0 8px 20px rgba(0,0,0,.12);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+  .ftoggle:has(.fcount){background:color-mix(in srgb,var(--red) 10%,var(--card))}
+  .filt-foot{display:flex;gap:8px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:6px -16px calc(-16px - env(safe-area-inset-bottom));padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+  .filt-foot .btn{flex:1;justify-content:center;min-height:48px}.filt-foot .b-line{flex:0 0 auto}
+  .filt .fchips a,.filt select{min-height:44px}
+  .filt .fgrid{grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(max-width:380px){.filt .fgrid{grid-template-columns:1fr}}
+@media(min-width:641px) and (max-width:860px){.filt{max-width:720px;margin-inline:auto;inset-inline:0}}
+
+/* ───────── FIX-106: أقسام المعرض كأيقونات + فلاتر "الكل" ───────── */
+.shop-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 4px}
+.shop-cats a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.shop-cats a:hover{border-color:var(--red);transform:translateY(-2px)}
+.shop-cats a.on{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--card))}
+.sc-i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--red-t);overflow:hidden}
+.sc-i svg{width:22px;height:22px}.sc-i img{width:100%;height:100%;object-fit:cover}
+.shop-cats a.on .sc-i{background:var(--red);color:#fff}
+.shop-cats b{font-size:15px;line-height:1.3}
+@media(max-width:640px){.shop-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-cats a{min-height:50px;padding:6px 10px;gap:8px}.sc-i{width:32px;height:32px}.sc-i svg{width:18px;height:18px}.shop-cats b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.shop-cats a{transition:none}.shop-cats a:hover{transform:none}}
+.shop-cats.no-ic{display:flex;flex-wrap:wrap;gap:8px}.shop-cats.no-ic a{min-height:42px;padding:0 16px;border-radius:999px}.shop-cats.no-ic .sc-i{display:none}

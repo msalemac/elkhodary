@@ -33,6 +33,7 @@
         <div class="topbar" style="background:#1d4ed8">{{ t('home.preview', 'معاينة') }}: {{ $layout->name }}</div>
     @endif
 
+    <div class="home2">{{-- FIX-96: شكل الرئيسية الجديد — الستايل كله تحت .home2 في store.css --}}
     @forelse ($rows as $r)
         @php
             $row = $r['row'];
@@ -59,4 +60,5 @@
     @empty
         @include('site.home-classic')
     @endforelse
+    </div>
 @endsection

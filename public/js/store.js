@@ -497,3 +497,24 @@
         if (body) new MutationObserver(() => label(t)).observe(body, { childList: true });
     });
 })();
+
+// FIX-96: الكروت في الرئيسية بتظهر بنعومة وإنت نازل — اللي باين أول ما الصفحة تفتح ما بيتخبّاش، ومفيش حركة مع "تقليل الحركة"
+(() => {
+    const home = document.querySelector('.home2');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!home || !('IntersectionObserver' in window) || still.matches) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('rv-in');
+        io.unobserve(e.target);
+        e.target.addEventListener('transitionend', () => e.target.classList.remove('rv', 'rv-in'), { once: true });
+    }), { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    const els = [...home.querySelectorAll('.head, .cat, .grid > .card, .sbox, .why-i, .vis')];
+    els.forEach((el, i) => {
+        if (el.getBoundingClientRect().top < innerHeight) return;
+        el.classList.add('rv');
+        el.style.setProperty('--rv-d', (i % 4) * 70 + 'ms');
+        io.observe(el);
+    });
+    still.addEventListener('change', () => { if (still.matches) els.forEach((el) => el.classList.remove('rv', 'rv-in')); });
+})();

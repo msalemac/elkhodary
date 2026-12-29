@@ -104,6 +104,22 @@ class CategoryResource extends Resource
                     Textarea::make('description')->label('وصف القسم')->rows(3)->maxLength(1000)->columnSpanFull()
                         ->helperText('بيظهر فوق المنتجات في صفحة القسم، وبيفيد في جوجل'),
                 ]),
+            // FIX-128: أزرار المقاسات فوق صفحة القسم
+            Section::make('أزرار "اختار مقاسك"')->columns(2)->collapsible()
+                ->description('أزرار كبيرة ملوّنة بالمقاس فوق المنتجات — العميل يدوس المقاس تظهر النتايج. القسم الفرعي بياخد إعداد اللي فوقه لو ملوش.')
+                ->schema([
+                        Toggle::make('size_bar.enabled')->label('الأزرار شغالة')->inline(false)->live()->withHelp('catalog.size_bar'),
+                        Select::make('size_bar.style')->label('الألوان')->native(false)->selectablePlaceholder(false)->default('gradient')->withHelp('catalog.size_bar.style')
+                            ->options(['gradient' => 'متدرّجة (أحمر ← برتقالي)', 'brand' => 'لون البراند', 'rainbow' => 'لون مختلف لكل مقاس']),
+                        Select::make('size_bar.primary')->label('الخطوة 1 — المقاس الأساسي')->native(false)->options(fn (?Category $record) => $record ? $record->effectiveAttributes()->filter(fn ($a) => $a->show_in_filter)->pluck('name', 'key')->all() : [])->withHelp('catalog.size_bar.primary')
+                            ->required(fn (Get $get) => (bool) $get('size_bar.enabled'))->helperText('غالبًا القطر'),
+                        Select::make('size_bar.secondary')->label('الخطوة 2 (بعد ما يختار)')->native(false)->multiple()->maxItems(2)->options(fn (?Category $record) => $record ? $record->effectiveAttributes()->filter(fn ($a) => $a->show_in_filter)->pluck('name', 'key')->all() : [])->withHelp('catalog.size_bar.secondary')
+                            ->helperText('الجنوط: PCD · الكاوتش: العرض + النسبة (بيظهروا 195/65)'),
+                        Toggle::make('size_bar.show_secondary')->label('اعرض الخطوة 2')->inline(false)->withHelp('catalog.size_bar.show_secondary'),
+                        Toggle::make('size_bar.counts')->label('عدد الأصناف على كل زرار')->inline(false)->default(true)->withHelp('catalog.size_bar.counts'),
+                ])
+                ->visible(fn (?Category $record) => (bool) $record),
+
             Section::make('السيو (جوجل)')->columns(2)->collapsible()->collapsed()
                 ->description('اختياري — لو فاضي بيتكتب أوتوماتيك من اسم القسم ووصفه.')
                 ->schema([

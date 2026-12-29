@@ -99,6 +99,7 @@ final class CategoryListing
             'url' => Storefront::categoryUrl($category),
             'tabs' => $tabs,
             'filters' => $filters,
+            'sizeBar' => SizeBar::build($request, $category, $filters, $itemIds),   // FIX-128
             'selected' => $selected,
             'conditions' => $conditions,
             'conditionKey' => $conditionKey,

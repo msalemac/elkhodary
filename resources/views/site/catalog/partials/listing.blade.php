@@ -1,4 +1,5 @@
 {{-- FIX-105: الفلاتر (عمود على الكمبيوتر · درج من تحت على الموبايل والتابلت) + النتايج — صفحة القسم والمعرض --}}
+@include('site.catalog.partials.size-bar')   {{-- FIX-128 --}}
 <div class="cwrap">
     {{-- FIX-41: على الموبايل الفلاتر بتفتح من تحت بزرار ⚙️ (01 §7 · 02 §7) --}}
     <button type="button" class="ftoggle" data-filt-open>

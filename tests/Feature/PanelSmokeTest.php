@@ -53,6 +53,9 @@ class PanelSmokeTest extends TestCase
                 $other[] = "$code /$uri";
             }
         }
+        // FIX-128: شاشة تعديل القسم (فيها أزرار المقاسات)
+        $cat = \Modules\Catalog\Models\Category::where('key', 'rims')->first();
+        $this->get(\Modules\Catalog\Filament\Resources\Categories\CategoryResource::getUrl('edit', ['record' => $cat]))->assertOk()->assertSee('اختار مقاسك');
         $this->assertGreaterThan(20, $n);
         $this->assertSame([], $bad, implode("\n", $bad));
         $this->assertGreaterThan(90, $codes[200] ?? 0, implode("\n", $other));   // FIX-127: لازم الشاشات تفتح فعلًا (مش 302/403 من تسجيل الدخول)

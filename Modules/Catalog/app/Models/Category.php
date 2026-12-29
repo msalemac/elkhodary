@@ -26,11 +26,11 @@ class Category extends Model
 
     protected static array $logHidden = ['description', 'tree_path'];
 
-    protected $fillable = ['parent_id', 'key', 'name', 'slug', 'icon', 'image', 'description', 'meta_title', 'meta_description', 'seo_text', 'is_visible', 'sort_order', 'show_price', 'max_discount'];
+    protected $fillable = ['parent_id', 'key', 'name', 'slug', 'icon', 'image', 'description', 'meta_title', 'meta_description', 'seo_text', 'is_visible', 'sort_order', 'show_price', 'max_discount', 'size_bar'];
 
     protected function casts(): array
     {
-        return ['is_visible' => 'boolean', 'sort_order' => 'integer', 'depth' => 'integer', 'max_discount' => 'float'];
+        return ['is_visible' => 'boolean', 'sort_order' => 'integer', 'depth' => 'integer', 'max_discount' => 'float', 'size_bar' => 'array'];
     }
 
     public function parent(): BelongsTo
@@ -68,6 +68,18 @@ class Category extends Model
     }
 
     /** الأقسام اللي فوقه (من الجذر للأب) */
+    /** FIX-128: إعداد أزرار المقاسات — بتاع القسم نفسه، ولو مالوش ← أقرب قسم فوقه عنده */
+    public function sizeBarConfig(): ?array
+    {
+        foreach (array_reverse(array_merge($this->ancestors(), [$this])) as $c) {
+            if (is_array($c->size_bar) && array_key_exists('enabled', $c->size_bar)) {
+                return $c->size_bar['enabled'] ? $c->size_bar : null;
+            }
+        }
+
+        return null;
+    }
+
     public function ancestors(): array
     {
         $chain = [];

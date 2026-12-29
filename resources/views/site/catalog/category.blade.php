@@ -146,7 +146,7 @@
                         </nav>
                     @endif
 
-                    @if ($category->seo_text && ! $filtered && $page->onFirstPage())
+                    @if (\Modules\Catalog\Support\Storefront::hasHtml($category->seo_text) && ! $filtered && $page->onFirstPage())
                         <div class="box page-content" style="margin-top:24px">{!! \Modules\Catalog\Support\Storefront::safeHtml($category->seo_text) !!}</div>
                     @endif
 

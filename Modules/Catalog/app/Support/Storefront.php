@@ -121,6 +121,14 @@ final class Storefront
         })->filter(fn ($r) => $r['value'] !== '')->sortBy('sort')->values();
     }
 
+    /** FIX-95: المحرر بيسيب <p></p> أو &nbsp; لما الخانة تتمسح — نعتبرها فاضية عشان الصندوق ما يظهرش */
+    public static function hasHtml(?string $html): bool
+    {
+        $text = html_entity_decode(strip_tags((string) $html, '<img><iframe><video>'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(str_replace("\u{00A0}", ' ', $text)) !== '';
+    }
+
     /** HTML من المحرر (وصف الصنف، نص السيو للقسم) بعد التنضيف — مفيش سكريبت ولا أحداث (STEP 20) */
     public static function safeHtml(?string $html): string
     {

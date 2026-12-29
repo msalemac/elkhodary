@@ -130,7 +130,7 @@
                         <div class="box"><h3><x-site-icon name="shield-check" weight="fill" />{{ t('store.item.warranty', 'الضمان') }} <x-store.help key="site.item.warranty" /></h3><p style="margin:0">{{ $item->warranty }}</p></div>
                     @endif
 
-                    @if ($item->description)
+                    @if (\Modules\Catalog\Support\Storefront::hasHtml($item->description))
                         <div class="box"><h3>{{ t('store.item.details', 'التفاصيل') }}</h3><div class="page-content">{!! \Modules\Catalog\Support\Storefront::safeHtml($item->description) !!}</div></div>
                     @endif
 

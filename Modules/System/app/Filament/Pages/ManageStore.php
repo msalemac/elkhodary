@@ -72,6 +72,29 @@ class ManageStore extends SettingsPage
                         ->helperText('بيظهر في الفوتر "قيّمنا على جوجل" — فاضي = مش ظاهر'),
                 ]),
 
+            Section::make('عدد كروت الأصناف في الصف')->columns(['default' => 1, 'md' => 3])->collapsible()   // FIX-107
+                ->description('في الرئيسية (وصل حديثًا) وصفحات الأقسام والمعرض.')
+                ->schema([
+                    \Filament\Forms\Components\Select::make('grid_mobile')->label('📱 موبايل')->native(false)->selectablePlaceholder(false)->required()
+                        ->options([1 => 'كارت واحد', 2 => '2 جنب بعض'])->withHelp('store.grid'),
+                    \Filament\Forms\Components\Select::make('grid_tablet')->label('تابلت')->native(false)->selectablePlaceholder(false)->required()
+                        ->options([2 => '2', 3 => '3', 4 => '4']),
+                    \Filament\Forms\Components\Select::make('grid_desktop')->label('🖥 كمبيوتر')->native(false)->selectablePlaceholder(false)->required()
+                        ->options([3 => '3', 4 => '4', 5 => '5', 6 => '6'])
+                        ->helperText('في صفحات الأقسام والمعرض (جنب الفلاتر) بحد أقصى 4 عشان الكارت ما يضيقش. الـ 5 والـ 6 بيبانوا في الرئيسية.'),
+                ]),
+
+            Section::make('شريط أيقونات الأقسام')->columns(2)->collapsible()   // FIX-115
+                ->description('مربعات بأيقونة كل قسم فوق الصفحات اللي تختارها — العميل يوصل لأي قسم بضغطة.')
+                ->schema([
+                    \Filament\Forms\Components\CheckboxList::make('cat_bar_places')->label('يظهر في')->columns(2)->withHelp('store.cat_bar')
+                        ->options(\Modules\System\Support\CatBar::PLACES)
+                        ->helperText('مفيش ولا واحدة متعلّمة = الشريط مقفول. المعرض ليه أيقوناته الخاصة تحت.'),
+                    \Filament\Forms\Components\CheckboxList::make('cat_bar_categories')->label('الأقسام اللي تظهر')->columns(2)
+                        ->options(fn () => \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->pluck('name', 'id')->all())
+                        ->helperText('مفيش ولا واحد متعلّم = كل الأقسام. الأيقونة والصورة والترتيب من شاشة الأقسام.'),
+                ]),
+
             Section::make('المعرض — كل المنتجات (/shop)')->columns(2)->collapsible()   // FIX-106
                 ->schema([
                     Toggle::make('shop_tiles')->label('أيقونات الأقسام فوق المعرض')->inline(false)->withHelp('store.shop')

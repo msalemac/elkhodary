@@ -50,6 +50,12 @@
             --site-rl: {{ $look['radius'][1] ?? '1.5rem' }};
             --site-shadow: {{ $look['shadow'][0] ?? 'none' }};
             --site-shadow-lg: {{ $look['shadow'][1] ?? 'none' }};
+            @php($gridS = rescue(fn () => app(\Modules\System\Settings\StoreSettings::class), null, false))
+            --g-m: {{ max(1, min(2, (int) ($gridS->grid_mobile ?? 2))) }};   /* FIX-107: عدد الكروت في الصف — من الموقع والتطبيق */
+            --g-t: {{ max(2, min(4, (int) ($gridS->grid_tablet ?? 3))) }};
+            --g-d: {{ max(3, min(6, (int) ($gridS->grid_desktop ?? 4))) }};
+            --g-df: {{ min(4, max(3, (int) ($gridS->grid_desktop ?? 4))) }};   /* جنب الفلاتر: 4 بالكتير عشان الكارت ما يبقاش ضيق */
+            --g-df2: {{ min(4, max(3, (int) ($gridS->grid_desktop ?? 4))) - 1 }};
         }
         html { font-size: {{ $look['font_size'] ?? 16 }}px; }
     </style>
@@ -81,6 +87,7 @@
         @if (\Modules\Catalog\Support\Fitment\Widget::toolsAlone(trim($__env->yieldContent('fw_place'))))
             <div class="wrap ftools-wrap">@include('site.fitment.tools-bar')</div>   {{-- FIX-70 --}}
         @endif
+        @include('site.partials.cat-bar', ['place' => trim($__env->yieldContent('fw_place'))])   {{-- FIX-115 --}}
         @yield('content')
     </main>
 

@@ -57,6 +57,18 @@ class StoreSettings extends Settings
     /** رسالة "سطّب التطبيق" بعد تاني زيارة (ومش بتتكرر لو رفض) */
     public bool $pwa_install_prompt;
 
+    /** FIX-107: عدد كروت الأصناف في الصف (الرئيسية · الأقسام · المعرض) */
+    public int $grid_mobile = 2;
+
+    public int $grid_tablet = 3;
+
+    public int $grid_desktop = 4;
+
+    /** FIX-115: شريط أيقونات الأقسام — الصفحات اللي يظهر فيها (فاضي = مقفول) والأقسام (فاضي = كلها) */
+    public array $cat_bar_places = [];
+
+    public array $cat_bar_categories = [];
+
     /** FIX-106: المعرض (/shop) — أيقونات الأقسام فوق وأي أقسام تظهر فيها (فاضي = كل الأقسام الظاهرة) */
     public bool $shop_tiles = true;
 

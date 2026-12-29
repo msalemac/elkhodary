@@ -705,8 +705,11 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
   .home2 .cat .ic{width:calc(var(--ci,30px) + 12px);height:calc(var(--ci,30px) + 12px)}
   .home2 .cats>.cat:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;min-height:56px}
   .home2 .cats>.cat:last-child:nth-child(odd) .ic{grid-row:span 2}.home2 .cats>.cat:last-child:nth-child(odd) .go{top:50%;translate:0 -50%}
-  .home2 .grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px);scrollbar-width:thin}
-  .home2 .grid>*{flex:0 0 calc(92% / var(--g-m,2) - 5px);scroll-snap-align:start}.home2 .grid>.adslot{flex-basis:86%}
+  /* FIX-116: الكروت تحت بعض (عدد الصف من اللوحة) + ترقيم 4 في الصفحة بدل السحب بالعرض */
+  .home2 .grid{grid-template-columns:repeat(var(--g-m,2),minmax(0,1fr));gap:10px}.home2 .grid>.adslot{grid-column:1/-1}
+  .home2 .grid>.card.hp-off{display:none}.home2 .grid{scroll-margin-top:90px}
+  .home2 .hpager{margin-top:14px}.home2 .hpager button{min-width:42px;height:42px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+  .home2 .hpager button[aria-current="page"]{background:var(--red);color:#fff}
   .home2 .fitbox .fit-steps{display:none}
   .home2 .sbox{padding:16px}.home2 .why{grid-template-columns:1fr 1fr;gap:10px}.home2 .why-i{padding:14px}.home2 .why-i p{font-size:13px}
 }

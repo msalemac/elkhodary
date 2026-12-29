@@ -539,3 +539,28 @@
     addEventListener('scroll', tick, { passive: true });
     tick();
 })();
+
+// FIX-116: "وصل حديثًا" على الموبايل — 4 أصناف في الصفحة وترقيم تحتها (بدل السحب بالعرض)
+(() => {
+    const mq = matchMedia('(max-width: 640px)'), PER = 4;
+    const grids = [...document.querySelectorAll('.home2 .grid')].filter((g) => g.querySelectorAll(':scope > .card').length > PER);
+    const show = (g, p) => {
+        const cards = [...g.querySelectorAll(':scope > .card')];
+        cards.forEach((c, i) => c.classList.toggle('hp-off', mq.matches && (i < p * PER || i >= (p + 1) * PER)));
+        g.nextElementSibling?.querySelectorAll('button').forEach((b, i) => (i === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    };
+    grids.forEach((g) => {
+        const pages = Math.ceil(g.querySelectorAll(':scope > .card').length / PER);
+        const nav = document.createElement('nav');
+        nav.className = 'pager hpager'; nav.setAttribute('aria-label', 'الصفحات');
+        for (let i = 0; i < pages; i++) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = String(i + 1); b.setAttribute('aria-label', `صفحة ${i + 1}`);
+            b.addEventListener('click', () => { show(g, i); g.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+            nav.appendChild(b);
+        }
+        g.after(nav);
+        const sync = () => { nav.hidden = !mq.matches; show(g, 0); };
+        sync(); mq.addEventListener('change', sync);
+    });
+})();

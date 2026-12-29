@@ -903,3 +903,10 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 .bk-faq details[open] summary::after{transform:rotate(180deg)}
 .bk-faq details>.page-content,.bk-faq details>p{margin:0;padding:0 16px 14px;color:var(--mute);animation:fw-in .3s ease both}
 @media(prefers-reduced-motion:reduce){.bk-faq details,.bk-faq summary::after{transition:none}.bk-faq details>.page-content,.bk-faq details>p{animation:none}}
+
+/* FIX-120: footer mini map — small and responsive (phone full width · tablet half · desktop under the contact column) */
+.s-footer .f-mapbox{margin-top:14px;max-width:360px;display:grid;gap:8px}
+.s-footer .f-mapbox iframe{display:block;width:100%;height:170px;border:1px solid #2a2d31;border-radius:14px;background:#111;filter:saturate(.9)}
+.s-footer .f-mapbox .f-map{margin-top:0;justify-self:start}
+@media(min-width:641px) and (max-width:1024px){.s-footer .f-mapbox iframe{height:190px}}
+@media(max-width:640px){.s-footer .f-mapbox{max-width:none}.s-footer .f-mapbox iframe{height:160px}}

@@ -42,6 +42,17 @@ final class Site
         'linkedin' => 'linkedin-logo', 'other' => 'link',
     ];
 
+    /** FIX-120: رابط iframe للخريطة — embed من اللوحة لو https على جوجل، وإلا بحث بالاسم + العنوان */
+    public static function mapFrame(?string $embed, ?string $name, ?string $address): ?string
+    {
+        if ($embed && preg_match('#^https://(www\.)?google\.[a-z.]+/maps/embed#i', $embed)) {
+            return $embed;
+        }
+        $q = trim(($name ?? '') . ' ' . ($address ?? ''));
+
+        return filled($address) ? 'https://maps.google.com/maps?q=' . rawurlencode($q) . '&z=15&output=embed' : null;
+    }
+
     /** FIX-113: "أخرى" بتاخد أيقونة من الرابط (واتساب · خرايط جوجل · جوجل) بدل أيقونة الرابط العامة */
     public static function socialIcon(string $platform, string $url): string
     {
@@ -156,8 +167,11 @@ final class Site
                 'whatsapp_side' => ($c?->whatsapp_float_side ?? 'start') === 'end' ? 'end' : 'start',   // FIX-89
                 'emails' => $visible($c?->emails ?? [], 'email'),
                 'address' => $c?->address,
-                'map_url' => $c?->map_url,
+                // FIX-120: لو رابط الخريطة فاضي في التواصل ← ناخده من لينك الخريطة في السوشيال
+                'map_url' => ($c?->map_url ?: collect($so?->visibleLinks() ?? [])->first(fn ($l) => self::socialIcon($l['platform'] ?? '', (string) ($l['url'] ?? '')) === 'map-pin')['url'] ?? null),
                 'map_embed' => $c?->map_embed_url,
+                // خريطة صغيرة في الفوتر: رابط التضمين لو موجود، وإلا بحث بالاسم والعنوان (تقريبي)
+                'map_frame' => self::mapFrame($c?->map_embed_url, $g?->site_name ?: config('app.name'), $c?->address),
                 'hours' => self::hours($c?->working_hours ?? []),
                 'hours_note' => $c?->hours_note,
             ],

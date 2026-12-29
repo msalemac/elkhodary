@@ -70,8 +70,12 @@
                     <a @if ($contact['map_url']) href="{{ $contact['map_url'] }}" target="_blank" rel="noopener" @endif><i><x-site-icon name="map-pin" /></i><span>{{ $contact['address'] }}</span></a>
                 @endif
             </div>
-            @if (($look['footer_map'] ?? false) && $contact['map_url'])
-                <a class="f-map" href="{{ $contact['map_url'] }}" target="_blank" rel="noopener"><x-site-icon name="map-trifold" /> {{ t('footer.map', 'افتح الموقع على الخريطة') }}</a>
+            @if (($look['footer_map'] ?? false) && ($contact['map_frame'] || $contact['map_url']))
+                {{-- FIX-120: خريطة صغيرة متجاوبة + زرار يفتحها في تطبيق الخرايط --}}
+                <div class="f-mapbox">
+                    @if ($contact['map_frame'])<iframe src="{{ $contact['map_frame'] }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{{ t('home.map', 'موقعنا على الخريطة') }}"></iframe>@endif
+                    @if ($contact['map_url'])<a class="f-map" href="{{ $contact['map_url'] }}" target="_blank" rel="noopener"><x-site-icon name="map-trifold" /> {{ t('footer.map', 'افتح الموقع على الخريطة') }}</a>@endif
+                </div>
             @endif
             @if ($look['footer_hours'] && $hours['list'])
                 <div class="f-hours">

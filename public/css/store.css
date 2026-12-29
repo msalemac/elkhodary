@@ -714,3 +714,5 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
 .home2 .rv{opacity:0;transform:translateY(18px)}
 .home2 .rv.rv-in{opacity:1;transform:none;transition:opacity .5s ease var(--rv-d,0ms),transform .6s cubic-bezier(.2,1,.3,1) var(--rv-d,0ms)}
 @media(prefers-reduced-motion:reduce){.home2 .rv{opacity:1;transform:none}.home2 .cat,.home2 .cat .ic,.home2 .cat .go,.home2 .grid>.card,.home2 .sbox,.home2 .why-ic{transition:none}.home2 .cat:hover,.home2 .grid>.card:hover,.home2 a.sbox:hover,.home2 .cat:hover .ic,.home2 .why-i:hover .why-ic{transform:none}}
+/* FIX-98: "اختار لعربيتك" لما ييجي بعد صف عادي (مش بعد الواجهة) ما يطلعش فوقه — الطلعة -34px للواجهة بس */
+.home2 .band + div > .wrap[style*="margin-top:-34px"]{margin-top:0!important}

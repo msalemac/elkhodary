@@ -43,7 +43,7 @@
                             </span></div>
                     @endif
                     @if ($site['social'])
-                        <div class="row" style="gap:8px;flex-wrap:wrap">
+                        <div class="row c-social">
                             @foreach ($site['social'] as $l)
                                 <a href="{{ $l['url'] }}" target="_blank" rel="noopener" class="ic2" title="{{ $l['name'] }}" aria-label="{{ $l['name'] }}"><x-site-icon :name="$l['icon']" weight="fill" /></a>
                             @endforeach

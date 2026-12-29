@@ -42,6 +42,27 @@ final class Site
         'linkedin' => 'linkedin-logo', 'other' => 'link',
     ];
 
+    /** FIX-113: "أخرى" بتاخد أيقونة من الرابط (واتساب · خرايط جوجل · جوجل) بدل أيقونة الرابط العامة */
+    public static function socialIcon(string $platform, string $url): string
+    {
+        if ($platform !== 'other' && isset(self::SOCIAL_ICONS[$platform])) {
+            return self::SOCIAL_ICONS[$platform];
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = strtolower((string) parse_url($url, PHP_URL_PATH));
+
+        return match (true) {
+            str_contains($host, 'wa.me'), str_contains($host, 'whatsapp') => 'whatsapp-logo',
+            str_starts_with($host, 'maps.'), str_contains($host, 'goo.gl') && str_starts_with($path, '/maps'), str_contains($path, '/maps') && str_contains($host, 'google') => 'map-pin',
+            str_contains($host, 'g.page'), str_contains($host, 'share.google'), str_contains($host, 'google.') => 'google-logo',
+            str_contains($host, 'facebook.com'), str_contains($host, 'fb.com') => 'facebook-logo',
+            str_contains($host, 'instagram.com') => 'instagram-logo',
+            str_contains($host, 'tiktok.com') => 'tiktok-logo',
+            str_contains($host, 'youtube.com'), str_contains($host, 'youtu.be') => 'youtube-logo',
+            default => 'link',
+        };
+    }
+
     public static function data(): array
     {
         return self::$data ??= self::build();
@@ -142,7 +163,7 @@ final class Site
             ],
 
             'social' => array_map(fn ($l) => $l + [
-                'icon' => self::SOCIAL_ICONS[$l['platform'] ?? ''] ?? 'link',
+                'icon' => self::socialIcon($l['platform'] ?? '', (string) ($l['url'] ?? '')),
                 'name' => ($l['label'] ?? null) ?: (SocialSettings::platforms()[$l['platform'] ?? ''] ?? $l['url']),
             ], $so?->visibleLinks() ?? []),
 

@@ -24,6 +24,9 @@ class AttributesRelationManager extends RelationManager
 {
     protected static string $relationship = 'catalogAttributes';
 
+    protected static ?string $modelLabel = 'خاصية';   // FIX-130: كان "تعديل attribute"
+
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return 'الخصائص';

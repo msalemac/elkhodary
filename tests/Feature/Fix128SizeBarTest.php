@@ -31,6 +31,10 @@ class Fix128SizeBarTest extends TestCase
         $filtered = $this->get(substr($url, strpos($url, '/rims')))->assertOk()->getContent();
         $this->assertStringContainsString('class="sz on"', $filtered);
         $this->assertStringNotContainsString('class="sz-step2"', $filtered);   // الخطوة 2 مقفولة
+        // FIX-130: القطر ما يتكررش في الفلتر الجانبي، بس قيمته محفوظة في الفورم · PCD يفضل جنب لما الخطوة 2 مقفولة
+        $this->assertStringNotContainsString('id="f-rim_diameter"', $filtered);
+        $this->assertStringNotContainsString('name="f[rim_diameter][]" value="', str_replace('type="hidden" name="f[rim_diameter][]"', '', $filtered));
+        $this->assertStringContainsString('type="hidden" name="f[rim_diameter][]"', $filtered);
 
         $rims->update(['size_bar' => array_merge($rims->size_bar, ['show_secondary' => true])]);
         $this->assertStringContainsString('class="sz-step2"', $this->get(substr($url, strpos($url, '/rims')))->getContent());

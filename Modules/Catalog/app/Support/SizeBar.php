@@ -74,7 +74,10 @@ class SizeBar
             }
         }
 
-        return ['title' => $pAttr->name, 'primary' => $primary, 'secondary' => $secondary, 'chosen' => $chosen,
+        // FIX-130: الخصائص اللي الأزرار بتغطيها — بتستخبى من الفلتر الجانبي عشان ما تتكررش
+        $keys = array_merge([$pKey], ! empty($cfg['show_secondary']) ? $sKeys : []);
+
+        return ['keys' => $keys, 'title' => $pAttr->name, 'primary' => $primary, 'secondary' => $secondary, 'chosen' => $chosen,
             'secondaryTitle' => implode(' / ', array_map(fn ($k) => $filters[$k]['attr']->name, $sKeys)),
             'clear' => $chosen !== null ? $link([]) : null, 'style' => in_array($cfg['style'] ?? '', ['gradient', 'brand', 'rainbow'], true) ? $cfg['style'] : 'gradient'];
     }

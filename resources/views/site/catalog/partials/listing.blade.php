@@ -37,6 +37,14 @@
             @foreach (($keep ?? []) as $kk => $kv)<input type="hidden" name="{{ $kk }}" value="{{ $kv }}">@endforeach
 
             @php
+                // FIX-130: اللي في أزرار "اختار مقاسك" ما يتكررش جنب — بس قيمته المختارة تفضل مع أي فلتر تاني
+                $inBar = $sizeBar['keys'] ?? [];
+                $filters = array_diff_key($filters, array_flip($inBar));
+            @endphp
+            @foreach ($inBar as $bk)
+                @foreach (($selected[$bk] ?? []) as $bv)<input type="hidden" name="f[{{ $bk }}][]" value="{{ $bv }}">@endforeach
+            @endforeach
+            @php
                 // الأساسية = اللي بتظهر في الكارت (المقاس) · الباقي تحت "فلاتر أكتر" (بيتفتح لوحده لو فيه حاجة مختارة منه)
                 $main = collect($filters)->filter(fn ($f) => $f['attr']->show_in_card);
                 if ($main->isEmpty()) {

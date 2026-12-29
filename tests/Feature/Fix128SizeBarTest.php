@@ -35,6 +35,14 @@ class Fix128SizeBarTest extends TestCase
         $rims->update(['size_bar' => array_merge($rims->size_bar, ['show_secondary' => true])]);
         $this->assertStringContainsString('class="sz-step2"', $this->get(substr($url, strpos($url, '/rims')))->getContent());
 
+        // FIX-129: تاب فرعي فيه مقاس واحد بس (الفلتر الجانبي بيختفي) — الأزرار تفضل
+        $sub = Category::where('parent_id', $rims->id)->where('is_visible', true)->firstOrFail();
+        $item = \Modules\Catalog\Models\Item::whereHas('attributeValues', fn ($q) => $q->whereHas('attribute', fn ($a) => $a->where('key', 'rim_diameter')))->firstOrFail();
+        \Modules\Catalog\Models\Item::where('primary_category_id', $sub->id)->whereKeyNot($item->id)->update(['primary_category_id' => $rims->id]);
+        $item->update(['primary_category_id' => $sub->id]);
+        $item->extraCategories()->detach();
+        $this->assertStringContainsString('class="szbar', $this->get(\Modules\Catalog\Support\Storefront::categoryUrl($sub))->assertOk()->getContent());
+
         $rims->update(['size_bar' => ['enabled' => false]]);
         $this->assertStringNotContainsString('szbar', $this->get('/rims')->getContent());
     }

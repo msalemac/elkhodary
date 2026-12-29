@@ -37,9 +37,12 @@ final class CategoryListing
         // ── الفلاتر المتاحة
         $attrs = $category->effectiveAttributes()->filter(fn (Attribute $a) => $a->show_in_filter)->values();
         $itemIds = $base()->pluck('items.id')->all();
-        $filters = [];
+        $filters = $sizeOpts = [];
         foreach ($attrs as $a) {
             $options = self::options($a, $itemIds);
+            if ($options) {
+                $sizeOpts[$a->key] = ['attr' => $a, 'label' => $a->name, 'options' => $options];   // FIX-129: أزرار المقاس تظهر حتى لو مقاس واحد
+            }
             if (count($options) > 1 || filled($request->input("f.{$a->key}"))) {
                 $filters[$a->key] = ['attr' => $a, 'label' => $a->name, 'options' => $options];
             }
@@ -99,7 +102,7 @@ final class CategoryListing
             'url' => Storefront::categoryUrl($category),
             'tabs' => $tabs,
             'filters' => $filters,
-            'sizeBar' => SizeBar::build($request, $category, $filters, $itemIds),   // FIX-128
+            'sizeBar' => SizeBar::build($request, $category, $sizeOpts, $itemIds),   // FIX-128
             'selected' => $selected,
             'conditions' => $conditions,
             'conditionKey' => $conditionKey,

@@ -716,3 +716,26 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
 @media(prefers-reduced-motion:reduce){.home2 .rv{opacity:1;transform:none}.home2 .cat,.home2 .cat .ic,.home2 .cat .go,.home2 .grid>.card,.home2 .sbox,.home2 .why-ic{transition:none}.home2 .cat:hover,.home2 .grid>.card:hover,.home2 a.sbox:hover,.home2 .cat:hover .ic,.home2 .why-i:hover .why-ic{transform:none}}
 /* FIX-98: "اختار لعربيتك" لما ييجي بعد صف عادي (مش بعد الواجهة) ما يطلعش فوقه — الطلعة -34px للواجهة بس */
 .home2 .band + div > .wrap[style*="margin-top:-34px"]{margin-top:0!important}
+
+/* ───────── FIX-99: الهيدر والفوتر وشريط الموبايل — على مستوى الموقع كله ───────── */
+.s-header{transition:box-shadow .25s ease,background-color .25s ease}
+.s-header.is-scrolled{box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--dark) 95%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.tabs a{position:relative;transition:background-color .2s ease,color .2s ease}
+.tabs a:not(.on)::after{content:"";position:absolute;inset-inline:14px;bottom:4px;height:2px;border-radius:2px;background:var(--red);transform:scaleX(0);transition:transform .25s ease}
+.tabs a:not(.on):hover{background:rgba(255,255,255,.06);color:#fff}.tabs a:not(.on):hover::after{transform:scaleX(1)}
+.hbtn{transition:background-color .2s ease,transform .2s ease}.hbtn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.helpbar{font-size:13px}.helpbar .wrap{padding-block:4px}
+.adslot{margin-block:10px}
+.s-footer{position:relative}
+.s-footer::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--red) 30%,var(--red) 70%,transparent)}
+.s-footer .soc a{transition:transform .2s ease,background-color .2s ease}.s-footer .soc a:hover{transform:translateY(-3px);background:var(--red)}
+@media(max-width:860px){
+  body.has-mnav .mnav{background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-radius:18px 18px 0 0}
+  .mnav a,.mnav button{position:relative;transition:color .2s ease,transform .15s ease}
+  .mnav a:active,.mnav button:active{transform:scale(.92)}
+  .mnav .on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--red)}
+  .mnav .on svg{animation:mnav-pop .4s cubic-bezier(.2,1.6,.4,1)}
+}
+@keyframes mnav-pop{from{transform:scale(.7)}to{transform:none}}
+@media(max-width:640px){.helpbar{font-size:12px}.helpbar .wrap{gap:8px}.adslot{margin-block:8px;padding-inline:12px}.s-footer{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.s-header,.tabs a,.tabs a::after,.hbtn,.s-footer .soc a,.mnav a,.mnav button{transition:none}.mnav .on svg{animation:none}.hbtn:hover,.s-footer .soc a:hover{transform:none}}

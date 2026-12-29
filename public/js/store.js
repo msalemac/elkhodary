@@ -518,3 +518,13 @@
     });
     still.addEventListener('change', () => { if (still.matches) els.forEach((el) => el.classList.remove('rv', 'rv-in')); });
 })();
+
+// FIX-99: الهيدر بيبان أوضح (ظل وتغبيش) لما تنزل في الصفحة
+(() => {
+    const h = document.querySelector('.s-header');
+    if (!h) return;
+    let on = null;
+    const tick = () => { const v = scrollY > 8; if (v !== on) { on = v; h.classList.toggle('is-scrolled', v); } };
+    addEventListener('scroll', tick, { passive: true });
+    tick();
+})();

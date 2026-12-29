@@ -52,6 +52,7 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\HelpCheckCommand::class,   // CLOSE-4
                 \Modules\System\Console\YouTubeSyncCommand::class,   // H-1
                 \Modules\System\Console\PreLaunchCommand::class,   // PRE-1
+                \Modules\System\Console\HomeNewDesignCommand::class,   // FIX-97
                 \Modules\System\Console\ApplyLookCommand::class,   // LOOK-1
                 \Modules\System\Console\GenerateSiteCommand::class,   // W-1
                 \Modules\System\Console\CreateAdminCommand::class,   // W-3

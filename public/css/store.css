@@ -885,7 +885,9 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 /* FIX-114: services 2-col on large phones — the row-layout flex-wrap/basis made cards spill sideways in column mode */
 @media(min-width:420px) and (max-width:640px){.svcpage .svc-card{flex-wrap:nowrap;min-width:0}.svcpage .svc-card b,.svcpage .svc-card .note{flex:none;min-width:0;overflow-wrap:anywhere}}
 
-/* FIX-115: category icon bar above pages — reuses the shop tiles; compact, stacked, several rows on mobile */
+/* FIX-115/117: category bar in the tools-bar look (.ftools/.ft-card); photo inside the icon box; more than 3 → wraps into rows */
 .cat-bar{margin:14px 0 6px}
-@media(max-width:640px){.cat-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.cat-bar a{flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:84px;padding:10px 6px}.cat-bar .sc-i{width:40px;height:40px}.cat-bar .sc-i svg{width:22px;height:22px}.cat-bar b{font-size:13px;overflow-wrap:anywhere}}
-@media(max-width:340px){.cat-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cat-bar .ft-i{overflow:hidden}.cat-bar .ft-i img{width:100%;height:100%;object-fit:cover}
+.cat-bar .ft-card:nth-child(n+4){animation-delay:.24s}
+@media(max-width:640px){.cat-bar .ft-t b{overflow-wrap:anywhere}}
+@media(max-width:340px){.cat-bar{grid-template-columns:repeat(2,1fr)}}

@@ -69,6 +69,9 @@ class StoreSettings extends Settings
 
     public array $cat_bar_categories = [];
 
+    /** FIX-117: مربعات إضافية في الشريط (الخدمات · شغلنا · أي رابط): icon · title · url · color · visible */
+    public array $cat_bar_extra = [];
+
     /** FIX-106: المعرض (/shop) — أيقونات الأقسام فوق وأي أقسام تظهر فيها (فاضي = كل الأقسام الظاهرة) */
     public bool $shop_tiles = true;
 

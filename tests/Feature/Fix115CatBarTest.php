@@ -32,21 +32,27 @@ class Fix115CatBarTest extends TestCase
         $s->cat_bar_places = ['contact', 'categories'];
         $s->save();
         $contact = $this->get('/contact')->assertOk()->getContent();
-        $this->assertStringContainsString('class="shop-cats cat-bar"', $contact);
+        $this->assertStringContainsString('class="ftools cat-bar"', $contact);
         foreach ($tops as $c) {
             $this->assertStringContainsString('<b>' . e($c->name) . '</b>', $contact);
         }
         $this->get('/our-work')->assertDontSee('cat-bar', false);   // مش متعلّمة
+        $this->assertStringContainsString('<b>الخدمات</b>', $contact);   // FIX-117: المربعات الإضافية الجاهزة
+        $this->assertStringContainsString('<b>شغلنا</b>', $contact);
 
         $cat = $this->get(rawurldecode($catUrl))->assertOk()->getContent();
         $bar = substr($cat, strpos($cat, 'cat-bar'), 3000);
-        $this->assertMatchesRegularExpression('#<a href="[^"]*' . preg_quote($catUrl, '#') . '" class="on"\s+aria-current="page"#u', rawurldecode($bar));   // القسم الحالي
+        $this->assertMatchesRegularExpression('#<a href="[^"]*' . preg_quote($catUrl, '#') . '" class="ft-card on" style="[^"]*"\s+aria-current="page"#u', rawurldecode($bar));   // القسم الحالي
 
         $s->cat_bar_categories = [$first->id];
         $s->save();
         $one = $this->get('/contact')->getContent();
         $bar = substr($one, strpos($one, 'cat-bar'), 2000);
         $this->assertStringContainsString('<b>' . e($first->name) . '</b>', $bar);
-        $this->assertSame(1, substr_count(substr($bar, 0, strpos($bar, '</nav>')), '<a '));
+        $s->cat_bar_extra = [['icon' => 'wrench', 'title' => 'الخدمات', 'url' => '/services', 'color' => 'bad', 'visible' => false]];
+        $s->save();
+        $one = $this->get('/contact')->getContent();
+        $bar = substr($one, strpos($one, 'cat-bar'), 4000);
+        $this->assertSame(1, substr_count(substr($bar, 0, strpos($bar, '</nav>')), '<a '));   // قسم واحد · المربع المخفي مش ظاهر
     }
 }

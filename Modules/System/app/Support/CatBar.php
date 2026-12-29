@@ -21,6 +21,9 @@ class CatBar
         'pages' => 'باقي الصفحات (من نحن، الشروط…)',
     ];
 
+    /** FIX-117: ألوان الأقسام بالترتيب (المربعات الإضافية ليها لونها من اللوحة) */
+    public const COLORS = ['#E31E24', '#2563EB', '#16A34A', '#7C3AED', '#D97706', '#0284C7', '#DB2777', '#0D9488'];
+
     /** المكان من الصفحة (fw_place) أو من اسم المسار — المعرض ليه أيقوناته الخاصة */
     public static function place(?string $declared): ?string
     {
@@ -55,18 +58,29 @@ class CatBar
             $tops = $tops->whereIn('id', $only)->values();
         }
         $here = rtrim(urldecode(request()->url()), '/');
+        $on = fn (string $url) => ($u = rtrim(urldecode(url($url)), '/')) !== rtrim(url('/'), '/') && ($here === $u || str_starts_with($here, $u . '/'));
+        $out = $tops->values()->map(fn (Category $c, int $i) => [
+            'name' => $c->name,
+            'text' => $c->description,
+            'url' => $url = Storefront::categoryUrl($c),
+            'image' => $c->image ? \Modules\Content\Support\Blocks::storageUrl($c->image) : null,
+            'icon' => $c->icon ?: 'squares-four',
+            'color' => self::COLORS[$i % count(self::COLORS)],
+            'on' => $on($url),
+        ])->all();
+        foreach ((array) $s->cat_bar_extra as $x) {   // FIX-117
+            if (($x['visible'] ?? true) && filled($x['title'] ?? null) && filled($x['url'] ?? null)) {
+                $out[] = ['name' => $x['title'], 'text' => $x['text'] ?? null, 'url' => $x['url'], 'image' => null,
+                    'icon' => ($x['icon'] ?? null) ?: 'link', 'color' => self::color($x['color'] ?? null), 'on' => $on($x['url'])];
+            }
+        }
 
-        return $tops->map(function (Category $c) use ($here) {
-            $url = Storefront::categoryUrl($c);
-            $u = rtrim(urldecode($url), '/');
+        return $out;
+    }
 
-            return [
-                'name' => $c->name,
-                'url' => $url,
-                'image' => $c->image ? \Modules\Content\Support\Blocks::storageUrl($c->image) : null,
-                'icon' => $c->icon ?: 'squares-four',
-                'on' => $here === $u || str_starts_with($here, $u . '/'),
-            ];
-        })->all();
+    /** لون من اللوحة (#RRGGBB) وإلا الأحمر */
+    private static function color(?string $c): string
+    {
+        return is_string($c) && preg_match('/^#[0-9a-f]{6}$/i', $c) ? $c : self::COLORS[0];
     }
 }

@@ -93,6 +93,15 @@ class ManageStore extends SettingsPage
                     \Filament\Forms\Components\CheckboxList::make('cat_bar_categories')->label('الأقسام اللي تظهر')->columns(2)
                         ->options(fn () => \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->pluck('name', 'id')->all())
                         ->helperText('مفيش ولا واحد متعلّم = كل الأقسام. الأيقونة والصورة والترتيب من شاشة الأقسام.'),
+                    \Filament\Forms\Components\Repeater::make('cat_bar_extra')->label('مربعات إضافية (الخدمات · شغلنا · أي رابط)')->columnSpanFull()   // FIX-117
+                        ->schema([
+                            \Modules\System\Filament\Forms\IconPicker::make('icon'),
+                            TextInput::make('title')->label('الاسم')->required()->maxLength(30),
+                            TextInput::make('url')->label('الرابط')->required()->maxLength(300)->placeholder('/services'),
+                            ColorPicker::make('color')->label('اللون')->default('#D97706'),
+                            Toggle::make('visible')->label('ظاهر')->default(true)->inline(false),
+                        ])->columns(['default' => 1, 'md' => 2])->reorderable()->collapsible()->defaultItems(0)->maxItems(8)
+                        ->itemLabel(fn (array $state) => ($state['title'] ?? null) . (($state['visible'] ?? true) ? '' : ' (مخفي)'))->addActionLabel('مربع'),
                 ]),
 
             Section::make('المعرض — كل المنتجات (/shop)')->columns(2)->collapsible()   // FIX-106

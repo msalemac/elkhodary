@@ -289,6 +289,7 @@
                          set: (v) => { try { v ? localStorage.setItem('fit_car', JSON.stringify(v)) : localStorage.removeItem('fit_car'); } catch (x) {} } };
         const runCheck = async (carId) => {
             if (!out) return;
+            const acc = wrap.querySelector('[data-fit-acc]'); if (acc) acc.open = true;   // FIX-101
             out.hidden = false; out.innerHTML = '…';
             const r = await fetch(`${check}?${new URLSearchParams({ item: f.dataset.item, car: carId })}`, { headers: { Accept: 'application/json' } }).then((x) => x.ok ? x.json() : null).catch(() => null);
             if (!r) { out.innerHTML = '⚠'; return; }

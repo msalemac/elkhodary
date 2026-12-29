@@ -767,3 +767,21 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
   .catpage .head .lead{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.catpage .grid>.card,.catpage .subtabs a,.catpage .pager a{transition:none}.catpage .grid>.card:hover{transform:none}}
+
+/* ───────── FIX-101: صفحة المنتج ───────── */
+.fit-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:44px}
+.fit-acc>summary::-webkit-details-marker{display:none}
+.fit-acc>summary h3{margin:0}
+.fit-acc-go{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--red-t);padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--red) 10%,transparent);transition:background-color .2s ease}
+.fit-acc-go::after{content:"⌄";font-size:16px;line-height:1;transition:transform .25s ease}
+.fit-acc[open] .fit-acc-go::after{transform:rotate(180deg)}
+.fit-acc>summary:hover .fit-acc-go{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.fit-acc[open]>summary{margin-bottom:10px}.fit-acc[open]>*:not(summary){animation:fw-in .35s ease both}
+.fit-acc-help{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.fit-check .fit-fits{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
+.item .spec{border:1px solid var(--line);border-radius:var(--r);border-collapse:separate;border-spacing:0;overflow:hidden}
+.item .spec td{padding:10px 14px}.item .spec tr:nth-child(odd) td{background:var(--soft)}.item .spec tr:last-child td{border-bottom:0}
+.gal .main{border:1px solid var(--line)}
+.gal .thumbs button{transition:transform .2s ease,border-color .2s ease}.gal .thumbs button:hover{transform:translateY(-2px)}
+@media(max-width:640px){.item h1{font-size:22px;line-height:1.45}.item .spec{font-size:14px}.item .spec td{padding:9px 12px}.fit-acc-go{font-size:13px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.fit-acc-go::after,.gal .thumbs button{transition:none}.fit-acc[open]>*:not(summary){animation:none}}

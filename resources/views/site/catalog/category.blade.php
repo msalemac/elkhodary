@@ -20,7 +20,7 @@
 
 @section('fw_place', 'categories')   {{-- FIX-69: صندوق اختار لعربيتك (لو مفعّل للمكان ده) --}}
 @section('content')
-    <section class="band">
+    <section class="band catpage">{{-- FIX-100: شكل صفحة القسم الجديد (store.css ← .catpage) --}}
         <div class="wrap">
             <nav class="crumbs" aria-label="{{ t('store.crumbs', 'مسار') }}">
                 @foreach ($crumbs as [$label, $href])

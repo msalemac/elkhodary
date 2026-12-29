@@ -739,3 +739,31 @@ body.has-mnav .fab.fab-end{bottom:146px}body.has-cta .fab.fab-end{bottom:152px}
 @keyframes mnav-pop{from{transform:scale(.7)}to{transform:none}}
 @media(max-width:640px){.helpbar{font-size:12px}.helpbar .wrap{gap:8px}.adslot{margin-block:8px;padding-inline:12px}.s-footer{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.s-header,.tabs a,.tabs a::after,.hbtn,.s-footer .soc a,.mnav a,.mnav button{transition:none}.mnav .on svg{animation:none}.hbtn:hover,.s-footer .soc a:hover{transform:none}}
+
+/* ───────── FIX-100: صفحات الأقسام (الجنوط · الكاوتش · الإكسسوارات) ───────── */
+main:has(.catpage) .ftools-wrap .ftools{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+main:has(.catpage) .ftools-wrap .ft-card{padding:8px 12px;border-width:1px;border-radius:14px;gap:10px;animation:none}
+main:has(.catpage) .ftools-wrap .ft-i{width:38px;height:38px;border-radius:11px}main:has(.catpage) .ftools-wrap .ft-i svg{width:22px;height:22px}
+main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftools-wrap .ft-t small{font-size:12px}
+.catpage{padding-top:clamp(18px,3vw,32px)}
+.catpage .head{margin-bottom:14px}.catpage .pt{font-size:clamp(26px,3.4vw,38px)}
+.catpage .subtabs a{border:1px solid var(--line);transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.catpage .subtabs a:not(.on):hover{border-color:var(--red);color:var(--red-t)}
+.catpage .rbar{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.catpage .filt{box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.catpage .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.catpage .grid>.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.catpage .grid>.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.catpage .pager a{transition:background-color .2s ease,color .2s ease}.catpage .pager a:hover{background:var(--red);color:#fff}
+@media(min-width:641px) and (max-width:860px){.catpage .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+  main:has(.catpage) .ftools-wrap .ftools{gap:6px;margin-top:8px}
+  main:has(.catpage) .ftools-wrap .ft-card{flex-direction:row;text-align:start;padding:6px 8px;gap:6px}
+  main:has(.catpage) .ftools-wrap .ft-i{width:30px;height:30px;border-radius:9px}main:has(.catpage) .ftools-wrap .ft-i svg{width:18px;height:18px}
+  main:has(.catpage) .ftools-wrap .ft-t b{font-size:12px;line-height:1.3}
+  .catpage .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .catpage .grid .card .btn{font-size:13px;padding-inline:8px}
+  .catpage .rbar{padding:6px 10px}.catpage .rbar b{font-size:14px}
+  .catpage .head .lead{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.catpage .grid>.card,.catpage .subtabs a,.catpage .pager a{transition:none}.catpage .grid>.card:hover{transform:none}}

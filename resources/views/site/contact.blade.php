@@ -12,7 +12,7 @@
 @endphp
 
 @section('content')
-    <section class="band visit">
+    <section class="band visit contactpage">{{-- FIX-103 --}}
         <div class="wrap">
             <div class="head"><div>
                 <h1 class="pt" style="color:#fff">{{ t('contact.title', 'تواصل معنا') }}</h1>

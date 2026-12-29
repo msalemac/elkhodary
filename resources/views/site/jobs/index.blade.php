@@ -8,7 +8,7 @@
 @endif
 
 @section('content')
-    <section class="band">
+    <section class="band workpage">{{-- FIX-103 --}}
         <div class="wrap">
             <nav class="crumbs"><a href="{{ url('/') }}">{{ t('nav.home', 'الرئيسية') }}</a><span>›</span><span>{{ t('jobs.title', 'شغل ركّبناه') }}</span></nav>
             <h1 class="pt">{{ t('jobs.title', 'شغل ركّبناه') }}</h1>

@@ -16,6 +16,7 @@ Route::middleware('web')->group(function () {
     Route::get('/contact', [StoreController::class, 'contact'])->name('store.contact');
     Route::get('/payments', [StoreController::class, 'payments'])->name('store.payments');
     Route::get('/offers', [StoreController::class, 'offers'])->name('store.offers');   // O-1
+    Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');   // FIX-103: المعرض — كل المنتجات
     Route::post('/inquiry', [StoreController::class, 'inquiry'])->name('store.inquiry')->middleware('throttle:5,1');
     // 🛞 اختار لعربيتك (STEP 25) — الأدوات قبل الـ {make} عشان ما تتلخبطش
     Route::get('/fitment', [FitmentController::class, 'index'])->name('fitment');

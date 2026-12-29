@@ -14,7 +14,7 @@
         $first = rescue(fn () => class_exists(\Modules\Catalog\Models\Category::class)
             ? \Modules\Catalog\Models\Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->first() : null, null, false);
         if ($first) {
-            $bar[] = ['label' => t('mobile.gallery', 'المعرض'), 'url' => \Modules\Catalog\Support\Storefront::categoryUrl($first), 'icon' => 'squares-four', 'new_tab' => false];
+            $bar[] = ['label' => t('mobile.gallery', 'المعرض'), 'url' => Route::has('store.shop') ? route('store.shop') : \Modules\Catalog\Support\Storefront::categoryUrl($first), 'icon' => 'squares-four', 'new_tab' => false];
         }
         if ($c['whatsapp']) {
             $bar[] = ['label' => t('mobile.whatsapp', 'واتساب'), 'url' => \Modules\System\Support\Site::whatsapp(t('store.fab.message', 'السلام عليكم، عندي استفسار من الموقع')), 'icon' => 'whatsapp-logo', 'new_tab' => true, 'main' => true];

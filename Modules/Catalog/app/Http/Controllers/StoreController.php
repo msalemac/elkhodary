@@ -82,6 +82,28 @@ class StoreController
     }
 
     /** 🏷️ /offers (O-1) — العروض الشغالة + أصناف كل عرض */
+    /** 🏬 FIX-103: المعرض — كل الأصناف المعروضة · ?c=قسم رئيسي (بفروعه) · ?sort=old */
+    public function shop(Request $request)
+    {
+        $tops = Category::query()->whereNull('parent_id')->where('is_visible', true)->orderBy('sort_order')->get();
+        $cur = $tops->firstWhere('slug', (string) $request->query('c'));
+        $q = Storefront::query();
+        if ($cur) {
+            $ids = Category::query()->where('parent_id', $cur->id)->pluck('id')->push($cur->id);
+            $q->whereIn('primary_category_id', $ids);
+        }
+        $page = ($request->query('sort') === 'old' ? $q->oldest('published_at') : $q->latest('published_at'))
+            ->paginate(24)->withQueryString();
+
+        return view('site.catalog.shop', [
+            'page' => $page,
+            'cards' => $page->getCollection()->map(fn ($i) => Storefront::card($i))->all(),
+            'tops' => $tops,
+            'cur' => $cur,
+            'sort' => $request->query('sort') === 'old' ? 'old' : 'new',
+        ]);
+    }
+
     public function offers()
     {
         $offers = \Modules\Catalog\Models\Offer::live()->where('show_on_page', true)->values()->map(fn ($o) => [

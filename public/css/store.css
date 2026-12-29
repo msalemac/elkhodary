@@ -816,3 +816,20 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 }
 @media(min-width:420px) and (max-width:640px){.svcpage .svc-grid{grid-template-columns:1fr 1fr}.svcpage .svc-card{flex-direction:column;align-items:flex-start}.svcpage .svc-card img{width:100%;aspect-ratio:16/10}}
 @media(prefers-reduced-motion:reduce){.svc-jump a,.svc-go,.svcpage .svc-opt{transition:none}}
+
+/* ───────── FIX-103: المعرض (/shop) · شغلنا · التواصل ───────── */
+.shop-sort{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.shop-sort a{min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+.shop-sort a.on{background:var(--red);color:#fff}
+.workpage .pt,.contactpage .pt{font-size:clamp(26px,3.4vw,38px)}
+.workpage .job{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.workpage .job:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.contactpage .info2 a.row{transition:transform .2s ease,outline-color .2s ease}.contactpage .info2 a.row:hover{transform:translateX(-3px)}
+.contactpage .mapcard{box-shadow:0 14px 34px rgba(0,0,0,.25)}
+@media(max-width:640px){
+  .workpage .job-grid{grid-template-columns:1fr;gap:12px}
+  .contactpage .two2{gap:14px}.contactpage .mapcard{min-height:240px}
+  .shop-sort a{min-height:34px;padding:0 12px;font-size:13px}
+}
+@media(min-width:641px) and (max-width:1024px){.workpage .job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.workpage .job,.contactpage .info2 a.row{transition:none}.workpage .job:hover,.contactpage .info2 a.row:hover{transform:none}}

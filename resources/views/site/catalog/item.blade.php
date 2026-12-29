@@ -22,7 +22,7 @@
 
 @section('fw_place', 'item')   {{-- FIX-69: صندوق اختار لعربيتك (لو مفعّل للمكان ده) --}}
 @section('content')
-    <section class="band">
+    <section class="band itempage">
         <div class="wrap">
             @unless ($public || $sold)
                 <div class="res-warn" style="margin-bottom:12px">{{ t('store.item.staff_preview', 'معاينة للموظفين — الصنف ده مش ظاهر للعملاء (الحالة: :status)', ['status' => $item->status]) }}</div>

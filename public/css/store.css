@@ -754,8 +754,8 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 .catpage .grid{grid-template-columns:repeat(var(--g-d,4),minmax(0,1fr))}/* FIX-110: beside-filters cap only on desktop; it outranked the tablet/mobile rules */
 @media(min-width:861px){.catpage .cwrap .grid{grid-template-columns:repeat(var(--g-df,4),minmax(0,1fr))}}
 @media(min-width:861px) and (max-width:1100px){.catpage .cwrap .grid{grid-template-columns:repeat(var(--g-df2,3),minmax(0,1fr))}}
-.catpage .grid>.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-.catpage .grid>.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.catpage .grid>.card,.itempage .grid>.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.catpage .grid>.card:hover,.itempage .grid>.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
 .catpage .pager a{transition:background-color .2s ease,color .2s ease}.catpage .pager a:hover{background:var(--red);color:#fff}
 @media(min-width:641px) and (max-width:860px){.catpage .grid{grid-template-columns:repeat(var(--g-t,3),minmax(0,1fr))}}
 @media(max-width:640px){
@@ -764,7 +764,7 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
   main:has(.catpage) .ftools-wrap .ft-i{width:30px;height:30px;border-radius:9px}main:has(.catpage) .ftools-wrap .ft-i svg{width:18px;height:18px}
   main:has(.catpage) .ftools-wrap .ft-t b{font-size:12px;line-height:1.3}
   .catpage .grid{grid-template-columns:repeat(var(--g-m,2),minmax(0,1fr));gap:10px}
-  .catpage .grid .card .btn{font-size:13px;padding-inline:8px}
+  .catpage .grid .card .btn,.itempage .grid .card .btn{font-size:13px;padding-inline:8px}
   .catpage .rbar{padding:6px 10px}.catpage .rbar b{font-size:14px}
   .catpage .head .lead{font-size:14px}
 }
@@ -866,3 +866,8 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 @media(max-width:640px){.shop-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-cats a{min-height:50px;padding:6px 10px;gap:8px}.sc-i{width:32px;height:32px}.sc-i svg{width:18px;height:18px}.shop-cats b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.shop-cats a{transition:none}.shop-cats a:hover{transform:none}}
 .shop-cats.no-ic{display:flex;flex-wrap:wrap;gap:8px}.shop-cats.no-ic a{min-height:42px;padding:0 16px;border-radius:999px}.shop-cats.no-ic .sc-i{display:none}
+
+/* FIX-111: item page — "you may also like" follows the panel's cards-per-row (was 1 big card per row on mobile) */
+.itempage .grid{grid-template-columns:repeat(var(--g-d,4),minmax(0,1fr))}
+@media(min-width:641px) and (max-width:1024px){.itempage .grid{grid-template-columns:repeat(var(--g-t,3),minmax(0,1fr))}}
+@media(max-width:640px){.itempage .grid{grid-template-columns:repeat(var(--g-m,2),minmax(0,1fr));gap:10px}}

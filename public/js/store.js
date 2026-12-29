@@ -520,7 +520,7 @@
         io.unobserve(e.target);
         e.target.addEventListener('transitionend', () => e.target.classList.remove('rv', 'rv-in'), { once: true });
     }), { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-    const els = [...home.querySelectorAll('.head, .cat, .grid > .card, .sbox, .why-i, .vis')];
+    const els = [...home.querySelectorAll('.head, .cat, .grid > .card, .sbox, .why-i, .rvw, .vis')];
     els.forEach((el, i) => {
         if (el.getBoundingClientRect().top < innerHeight) return;
         el.classList.add('rv');

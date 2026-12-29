@@ -43,6 +43,7 @@ final class HomeGrid
         'social' => ['label' => 'تابعنا (السوشيال)', 'bleed' => false],
         'jobs' => ['label' => '📸 شغل ركّبناه (موديول الخدمات)', 'bleed' => false],
         'why' => ['label' => '⭐ ليه الخضري (مميزات)', 'bleed' => false],
+        'reviews' => ['label' => '💬 آراء العملاء', 'bleed' => false],   // FIX-125
     ];
 
     // ───────────────────────────── الموقع
@@ -73,6 +74,8 @@ final class HomeGrid
             'payments' => ($g = array_values(array_filter((array) $box->opt('groups', []), fn ($x) => filled($x['title'] ?? null)))) ? ['groups' => $g] : null,
             'videos' => self::videos($box),
             'why' => ($w = array_values(array_filter((array) $box->opt('items', []), fn ($x) => filled($x['title'] ?? null)))) ? ['items' => $w] : null,
+            // FIX-125: آراء العملاء — المخفي (visible=false) مش بيظهر · زرار جوجل من الموقع والتطبيق ← لينك التقييم
+            'reviews' => ($rv = array_values(array_filter((array) $box->opt('reviews', []), fn ($x) => filled($x['text'] ?? null) && filled($x['name'] ?? null) && ($x['visible'] ?? true)))) ? ['items' => $rv, 'google' => $box->opt('google', true) ? (Site::data()['store']?->review_url ?? null) : null] : null,
             'tip' => filled($box->opt('text')) ? [] : null,
             'contact' => ['contact' => Site::data()['contact']],
             'text' => filled($box->opt('content')) ? [] : null,
@@ -280,15 +283,15 @@ final class HomeGrid
         $by = fn (array $map, mixed $else = null) => fn (Get $get) => $map[$get('type')] ?? $else;
 
         return [
-            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'fitment', 'hero', 'banner', 'jobs', 'tip'))->schema([
+            Grid::make(2)->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'reviews', 'fitment', 'hero', 'banner', 'jobs', 'tip'))->schema([
                 TextInput::make('settings.title')
-                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'fitment', 'hero', 'banner'))
+                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'reviews', 'fitment', 'hero', 'banner'))
                     ->label($by(['hero' => 'العنوان الكبير'], 'العنوان'))
                     ->maxLength($by(['fitment' => 80, 'hero' => 150, 'banner' => 150], 120))
                     ->placeholder($by(['fitment' => 'اختار لعربيتك']))
                     ->required(fn (Get $get) => $type($get) === 'hero'),
                 TextInput::make('settings.lead')->label('سطر تحت العنوان')->maxLength(250)
-                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why')),
+                    ->visible($is('categories', 'items', 'services', 'videos', 'payments', 'text', 'contact', 'social', 'why', 'reviews')),
                 TextInput::make('settings.tag')->label('سطر صغير فوق')->maxLength(100)->placeholder('الخضري بتاع الزوايا · الإسماعيلية')->visible($is('hero')),
                 TextInput::make('settings.highlight')->label('كلمة ملوّنة في العنوان')->maxLength(60)->helperText('لازم تكون مكتوبة جوه العنوان')->visible($is('hero')),
                 Textarea::make('settings.sub')->label($by(['banner' => 'سطر'], 'الوصف'))->rows(2)->maxLength($by(['banner' => 250], 300))
@@ -333,6 +336,20 @@ final class HomeGrid
                     ])->columns(2)->reorderable()->collapsible()->defaultItems(0)->maxItems(8)
                     ->itemLabel(fn (array $state) => $state['title'] ?? null)->addActionLabel('مربع'),
             ]),
+
+            // FIX-125: آراء العملاء
+            Repeater::make('settings.reviews')->label('الآراء')->visible($is('reviews'))->withHelp('home.reviews')
+                ->schema([
+                    TextInput::make('name')->label('اسم العميل')->required()->maxLength(60),
+                    TextInput::make('car')->label('العربية / الخدمة')->maxLength(60)->placeholder('مثال: هيونداي توسان · ضبط زوايا'),
+                    Select::make('rating')->label('التقييم')->native(false)->selectablePlaceholder(false)->default(5)
+                        ->options([5 => '★★★★★', 4 => '★★★★', 3 => '★★★']),
+                    Toggle::make('visible')->label('ظاهر')->default(true)->inline(false),
+                    Textarea::make('text')->label('الرأي')->rows(3)->required()->maxLength(400)->columnSpanFull(),
+                ])->columns(2)->reorderable()->collapsible()->maxItems(12)->defaultItems(0)->addActionLabel('رأي')
+                ->itemLabel(fn (array $state) => ($state['name'] ?? null) . (($state['visible'] ?? true) ? '' : ' (مخفي)')),
+            Toggle::make('settings.google')->label('زرار "قيّمنا على جوجل" تحت الآراء')->visible($is('reviews'))->default(true)->inline(false)
+                ->helperText('اللينك من الموقع والتطبيق ← لينك تقييم جوجل'),
 
             // H-1: ليه الخضري
             Repeater::make('settings.items')->label('المميزات')->visible($is('why'))->withHelp('home.why')

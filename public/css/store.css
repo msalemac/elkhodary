@@ -910,3 +910,20 @@ main:has(.catpage) .ftools-wrap .ft-t b{font-size:14px}main:has(.catpage) .ftool
 .s-footer .f-mapbox .f-map{margin-top:0;justify-self:start}
 @media(min-width:641px) and (max-width:1024px){.s-footer .f-mapbox iframe{height:190px}}
 @media(max-width:640px){.s-footer .f-mapbox{max-width:none}.s-footer .f-mapbox iframe{height:160px}}
+
+/* FIX-121: desktop/tablet — "استفسر / تواصل معنا" in one line on narrow cards (beside filters, related, home) */
+.grid .card .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,1.05vw,15px);padding-inline:10px}
+
+/* FIX-125: customer reviews box — cards on desktop/tablet, swipe row on phones */
+.rvws{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.rvw{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:18px;display:grid;gap:10px;align-content:start;position:relative;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.rvw::before{content:'”';position:absolute;inset-inline-end:16px;top:4px;font:900 54px/1 Georgia,serif;color:color-mix(in srgb,var(--red) 18%,transparent)}
+.rvw:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--red) 45%,transparent);box-shadow:0 14px 28px color-mix(in srgb,var(--red) 14%,transparent)}
+.rvw-stars{color:#f59e0b;font-size:17px;letter-spacing:2px}.rvw-stars span{color:var(--line)}
+.rvw blockquote{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}
+.rvw figcaption{display:flex;align-items:center;gap:10px}
+.rvw-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--red) 70%,#fff),var(--red))}
+.rvw figcaption b{display:block;font-size:15px}.rvw figcaption small{color:var(--mute);font-size:13px}
+.rvw-g{margin-top:14px;text-align:center}.rvw-g .btn svg{width:18px;height:18px}
+@media(max-width:640px){.rvws{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px);scrollbar-width:none}.rvw{flex:0 0 84%;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.rvw{transition:none}.rvw:hover{transform:none}}

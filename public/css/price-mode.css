@@ -21,3 +21,8 @@
 .pm-lockbtn svg{width:15px;height:15px}
 .pm-lockbtn:hover,.pm-lockbtn:focus-visible{opacity:1;color:var(--red-t,#dc2626)}
 body.pm-on .pm-lockbtn{display:none}
+
+/* FIX-138: 🔒 فوق الرئيسية — صغير في الركن عشان العميل ما يركزش معاه */
+.pm-home{display:flex;justify-content:flex-end;padding-top:10px;margin-bottom:-6px}
+.pm-home .pm-lockbtn{margin:0}
+body.pm-on .pm-home{display:none}

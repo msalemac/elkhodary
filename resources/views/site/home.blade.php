@@ -34,6 +34,10 @@
     @endif
 
     <div class="home2">{{-- FIX-96: شكل الرئيسية الجديد — الستايل كله تحت .home2 في store.css --}}
+    @php
+        $pmLock = trim(view('site.partials.pm-lock-button')->render());
+    @endphp
+    @if ($pmLock)<div class="wrap pm-home">{!! $pmLock !!}</div>@endif{{-- FIX-138: 🔒 وضع الأسعار فوق الرئيسية --}}
     @forelse ($rows as $r)
         @php
             $row = $r['row'];

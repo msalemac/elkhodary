@@ -24,4 +24,21 @@ class Fix134LastErrorsTest extends TestCase
         $this->assertArrayHasKey('errors', \Modules\System\Support\Maintenance::COMMANDS);
         $this->artisan('log:errors')->assertSuccessful();
     }
+
+    /** FIX-135: كل أمر من الموديولات في أزرار الصيانة ليه كلاس متسجل (من اللوحة مش بيتسجل لوحده) */
+    public function test_panel_commands_are_mapped(): void
+    {
+        $m = \Modules\System\Support\Maintenance::class;
+        foreach ($m::CLASSES as $name => $class) {
+            if (class_exists($class)) {
+                $this->assertSame($name, app($class)->getName());
+            }
+        }
+        $vendor = ['optimize:clear', 'migrate', 'shield:generate', 'db:seed', 'queue:work', 'queue:retry', 'storage:link'];
+        foreach ($m::COMMANDS as $c) {
+            foreach ($c['run'] as [$name]) {
+                $this->assertTrue(in_array($name, $vendor, true) || isset($m::CLASSES[$name]), "$name مش متسجل للوحة");
+            }
+        }
+    }
 }

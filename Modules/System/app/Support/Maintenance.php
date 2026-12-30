@@ -50,6 +50,24 @@ final class Maintenance
             'run' => [['storage:link', ['--force' => true]]], 'confirm' => true],
     ];
 
+    /** FIX-135: أوامر الموديولات متسجلة في الترمينال بس — من اللوحة لازم تتسجل قبل التشغيل وإلا "does not exist" */
+    public const CLASSES = [
+        'log:errors' => \Modules\System\Console\LastErrorsCommand::class,
+        'help:sync' => \Modules\System\Console\SyncHelpCommand::class,
+        'texts:sync' => \Modules\System\Console\SyncTextsCommand::class,
+        'help:check' => \Modules\System\Console\HelpCheckCommand::class,
+        'stock:selftest' => 'Modules\\Stock\\Console\\StockSelftestCommand',
+        'stock:rebuild' => 'Modules\\Stock\\Console\\StockRebuildCommand',
+    ];
+
+    private static function ensureRegistered(string $name): void
+    {
+        $class = self::CLASSES[$name] ?? null;
+        if ($class && class_exists($class) && ! array_key_exists($name, Artisan::all())) {
+            app(\Illuminate\Contracts\Console\Kernel::class)->registerCommand(app($class));
+        }
+    }
+
     /** تشغيل مجموعة أوامر ← [ok, output] */
     public static function run(string $key): array
     {
@@ -62,6 +80,7 @@ final class Maintenance
                 if ($name === 'storage:link') {
                     self::relinkStorage();
                 }
+                self::ensureRegistered($name);
                 $code = Artisan::call($name, $args);
                 $out[] = '$ ' . $name . "\n" . trim(Artisan::output());
                 $ok = $ok && $code === 0;

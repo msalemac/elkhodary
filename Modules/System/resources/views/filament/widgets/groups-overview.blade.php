@@ -38,6 +38,17 @@
         .elk-steps a{display:flex;align-items:center;gap:.4rem}
         .elk-steps .ok{color:rgb(22 163 74);font-weight:800}
         .elk-steps .no{color:rgb(156 163 175)}
+        /* FIX-136: أزرار الدخول السريع */
+        .elk-quick{display:grid;gap:.85rem;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}
+        .elk-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-height:8.5rem;padding:1rem .75rem;text-align:center;border-radius:var(--elk-rl,.875rem);border:1px solid color-mix(in srgb,var(--c) 25%,rgb(230 232 238));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 70%);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+        .dark .elk-q{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,rgb(24 24 27)),rgb(24 24 27) 70%);border-color:color-mix(in srgb,var(--c) 35%,rgb(255 255 255/.08))}
+        .elk-q:hover,.elk-q:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 14px 28px color-mix(in srgb,var(--c) 25%,transparent)}
+        .elk-q .elk-tile{width:3.75rem;height:3.75rem}
+        .elk-q:hover .elk-tile{transform:scale(1.08) rotate(-6deg)}
+        .elk-q b{font-size:1.05rem;font-weight:800;line-height:1.3}
+        .elk-q small{font-size:.75rem;color:rgb(107 114 128)}.dark .elk-q small{color:rgb(161 161 170)}
+        @media (max-width:640px){.elk-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.elk-q{min-height:7.25rem}.elk-q .elk-tile{width:3rem;height:3rem}}
+        @media (prefers-reduced-motion:reduce){.elk-q{transition:none!important;transform:none!important}}
     </style>
 
     <div class="elk-dash">
@@ -60,6 +71,18 @@
                 </div>
             @endif
         </div>
+
+        @if ($quick)
+            <div class="elk-quick" role="navigation" aria-label="دخول سريع">
+                @foreach ($quick as $q)
+                    <a href="{{ $q['url'] }}" class="elk-q" style="--c: {{ $q['color'] }}">
+                        <span class="elk-tile">@svg($q['icon'], '', ['aria-hidden' => 'true'])</span>
+                        <b>{{ $q['label'] }}</b>
+                        @if ($q['group'])<small>{{ $q['group'] }}</small>@endif
+                    </a>
+                @endforeach
+            </div>
+        @endif
 
         @if ($stats)
             <div class="elk-dash-stats">

@@ -56,6 +56,7 @@ class GroupsOverview extends Widget
         return [
             'greeting' => ($hour < 12 ? 'صباح الخير' : 'مساء الخير') . ($name !== '' ? ' يا ' . explode(' ', $name)[0] : ''),
             'cards' => array_values($cards),
+            'quick' => \Modules\System\Support\QuickLinks::forUser(),   // FIX-136
             'stats' => array_values(array_filter(Nav::stats(), fn ($s) => isset($cards[$s['group']]))),
             'actions' => array_values(array_filter(Nav::actions(), fn ($a) => ! $a['group'] || isset($cards[$a['group']]))),
         ];

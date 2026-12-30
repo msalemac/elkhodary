@@ -37,6 +37,7 @@ class ServicesServiceProvider extends ServiceProvider
                 ->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at?->toAtomString()])->all(),
             \Modules\Services\Models\Faq::query()->where('is_published', true)->exists() ? [['loc' => url('faq'), 'lastmod' => null]] : [],
             \Modules\Services\Models\InstalledJob::query()->where('is_visible', true)->where('consent', true)->exists() ? [['loc' => url('our-work'), 'lastmod' => null]] : [],
+            \Modules\Services\Models\InstalledJob::query()->visible()->get(['id', 'updated_at'])->map(fn ($j) => ['loc' => $j->url(), 'lastmod' => $j->updated_at?->toAtomString()])->all(),   // FIX-132
         ));
         // 🧪 البيانات التجريبية
         if (method_exists(\Modules\System\Support\Demo::class, 'group')) {

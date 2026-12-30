@@ -123,7 +123,7 @@ class InstalledJobResource extends Resource
                 EditAction::make()->modalWidth('4xl'),
                 \Filament\Actions\ActionGroup::make([
                     Action::make('view')->label('افتح')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
-                    ->url(fn (InstalledJob $r) => route('jobs.index') . '#job' . $r->id, true)->visible(fn (InstalledJob $r) => $r->is_visible),
+                    ->url(fn (InstalledJob $r) => $r->url(), true)->visible(fn (InstalledJob $r) => $r->is_visible),
                     DeleteAction::make(),
                 ])->tooltip('المزيد')->color('gray'),
             ]);

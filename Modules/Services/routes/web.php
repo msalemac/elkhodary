@@ -10,6 +10,7 @@ Route::middleware('web')->group(function () {
     Route::get('/services/{slug}', [ServicesController::class, 'show'])->where('slug', '[^/]+')->name('services.show');
     Route::get('/faq', [\Modules\Services\Http\Controllers\FaqController::class, 'index'])->name('faq');   // S-4
     Route::get('/our-work', [\Modules\Services\Http\Controllers\JobsController::class, 'index'])->name('jobs.index');   // S-5
+    Route::get('/our-work/{job}', [\Modules\Services\Http\Controllers\JobsController::class, 'show'])->whereNumber('job')->name('jobs.show');   // FIX-132
     // H-2: ضغطة إعلان ← يتعد ← يروح للرابط (nofollow)
     Route::get('/ad/{key}', function (string $key) {
         $ad = \Modules\Services\Models\AdSlot::live($key);

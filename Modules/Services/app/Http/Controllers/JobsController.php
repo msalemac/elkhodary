@@ -19,4 +19,14 @@ class JobsController
 
         return view('site.jobs.index', ['jobs' => $jobs, 'services' => $services, 'current' => $current]);
     }
+
+    /** FIX-132: /our-work/{id} — الصور كلها + الفيديو + التفاصيل + شغل شبهه */
+    public function show(int $job)
+    {
+        $job = InstalledJob::query()->visible()->with(['service:id,name,slug', 'item.category', 'car'])->findOrFail($job);
+        $more = InstalledJob::query()->visible()->with(['service:id,name,slug', 'item.category'])->whereKeyNot($job->id)
+            ->reorder()->orderByRaw('service_id <=> ? desc', [$job->service_id])->orderByDesc('done_at')->orderByDesc('id')->limit(3)->get();   // نفس الخدمة الأول
+
+        return view('site.jobs.show', ['job' => $job, 'more' => $more]);
+    }
 }

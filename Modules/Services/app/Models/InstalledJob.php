@@ -41,6 +41,12 @@ class InstalledJob extends Model
         return $first ? \Modules\Content\Support\Blocks::storageUrl($first) : null;
     }
 
+    /** FIX-132: صفحة تفاصيل الشغلانة */
+    public function url(): string
+    {
+        return route('jobs.show', $this->id);
+    }
+
     public function youtubeId(): ?string
     {
         return $this->youtube_url ? \Modules\Services\Support\YouTube::id($this->youtube_url) : null;

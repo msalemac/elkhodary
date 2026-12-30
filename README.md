@@ -6,7 +6,7 @@
 
 مبني على **Laravel 13 + Filament 5 + PHP 8.4** بنظام **موديولات منفصلة** (nwidart/laravel-modules)، وكل حاجة في الموقع — الكلام والقوايم والألوان والأقسام والأسعار والصلاحيات — بتتظبط من اللوحة من غير كود.
 
-> 📘 **التركيب خطوة بخطوة:** [`docs/SETUP.md`](docs/SETUP.md) · 🚀 **النقل من dev للدومين الرئيسي:** [`docs/DEPLOY-MAIN.md`](docs/DEPLOY-MAIN.md) · 📕 **الدليل المصوّر:** [للمدير والموظفين](docs/elkhodary-guide-manager.pdf) · [للمطوّر](docs/elkhodary-guide-developer.pdf) · 📚 الأدلة: [العميل](docs/guides/CUSTOMER.md) · [الموظف](docs/guides/STAFF.md) · [المدير](docs/guides/MANAGER.md) · [المطوّر](docs/guides/DEVELOPER.md) · 📂 تفاصيل كل خطوة اتنفذت: [`docs/steps/`](docs/steps)
+> 📘 **التركيب خطوة بخطوة:** [`docs/SETUP.md`](docs/SETUP.md) · 🚀 **النقل من dev للدومين الرئيسي:** [`docs/DEPLOY-MAIN.md`](docs/DEPLOY-MAIN.md) · 📕 **الدليل المصوّر:** [للمدير والموظفين](docs/elkhodary-guide-manager.pdf) · [للمطوّر](docs/elkhodary-guide-developer.pdf) · 📚 الأدلة: [العميل](docs/guides/CUSTOMER.md) · [الموظف](docs/guides/STAFF.md) · [المدير](docs/guides/MANAGER.md) · [المطوّر](docs/guides/DEVELOPER.md) · 📂 تفاصيل كل خطوة اتنفذت: [`docs/steps/`](docs/steps) · 🆕 آخر التحديثات: [`FIX-94 → 138`](docs/steps/FIX-94-138.md)
 
 ---
 
@@ -209,6 +209,7 @@ elkhodary/
 | تنضيف السجل · الطابور الفاشل · سجل 404 | 3:30 · 3:40 · 3:50 |
 | فحص تحديث بيانات العربيات `fitment:check-update` | الأحد 4:00 |
 | النسخ الاحتياطي `scripts/backup-db.sh` (سطر cron منفصل) | 3:15 كل يوم (الملفات الجمعة) |
+| رفع آخر نسخة على Google Drive `backup:drive` (FIX-123) | 4:00 كل يوم |
 
 ---
 
@@ -232,6 +233,8 @@ elkhodary/
 | `stock:rebuild` · `stock:selftest` · `stock:low-alert` | المخزون |
 | `reports:sync` | صلاحية لكل تقرير |
 | `assets:build` | بناء الواجهة (بيتنفّذ من الـ cron) |
+| `backup:drive [--force]` | رفع آخر نسخة على Google Drive (FIX-123) |
+| `log:errors [--n=5]` | آخر أخطاء الموقع (نفس زرار الصيانة) (FIX-134) |
 
 ---
 
@@ -241,13 +244,15 @@ elkhodary/
 # على قاعدة اسمها لازم يخلص بـ _test (الاختبارات بتمسح القاعدة — فيه حماية في الكود)
 DB_CONNECTION=mysql DB_DATABASE=elkhodary_test CACHE_STORE=array php vendor/bin/phpunit
 ```
-بتغطي: حفظ شاشات اللوحة (الحاجات اللي كانت بتقول "تم الحفظ" ومش بتتحفظ) · مستشار المقاسات · صندوق "اختار لعربيتك" وأماكنه · العروض · السعر للعميل · 2FA · صلاحيات الخانات · إشعارات الموظفين · السوشيال · السيو و404 · المعالج والتوليد · حساب المطوّر · التصدير والاستيراد.
+بتغطي: كل شاشات اللوحة بتفتح من غير 500 (`PanelSmokeTest`) · حفظ شاشات اللوحة (الحاجات اللي كانت بتقول "تم الحفظ" ومش بتتحفظ) · مستشار المقاسات · صندوق "اختار لعربيتك" وأماكنه · العروض · السعر للعميل · 2FA · صلاحيات الخانات · إشعارات الموظفين · السوشيال · السيو و404 · المعالج والتوليد · حساب المطوّر · التصدير والاستيراد.
 
 ---
 
 ## 11. النقل والنسخ الاحتياطي
 
 - **يومي:** `scripts/backup-db.sh` (القاعدة كل يوم، الملفات الجمعة، 14 يوم) — بيانات الدخول في `~/.elkhodary-backup.cnf` (600).
+- **برّه السيرفر (FIX-123):** Google Drive كل يوم 4:00 — النظام ← النسخ الاحتياطي.
+- **المراقبة (FIX-124):** رابط `/_health/{key}` على UptimeRobot كل 5 دقايق (القاعدة · الـ cron · آخر نسخة · المساحة · Drive).
 - **النقل لسيرفر/دومين جديد:** `site:export` ← `server-check.php` على الجديد ← clone + composer ← `site:env` ← `site:import` ← cron وSSL. خطوة خطوة في [`docs/SETUP.md` §12](docs/SETUP.md).
 - **سجل مشاكل السيرفر:** [`docs/05`](docs) — أي مشكلة اتحلّت اتسجلت عشان ما تتكررش في النقل.
 

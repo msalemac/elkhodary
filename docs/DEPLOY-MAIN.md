@@ -240,6 +240,16 @@ git add -A && git commit -m "X" && git push origin main
 ```
 > ما تعدّلش ملفات على الإنتاج بإيدك — `deploy.sh` بيرفض يكمّل لو لقى تعديل مش متسجّل.
 
+**بعد أي zip (من غير deploy.sh) — بالترتيب:**
+1. `unzip -o X-files.zip && rm X-files.zip`
+2. `~/bin/php artisan migrate --force` — **دايمًا** لو الـ zip فيه `database/settings` أو `migrations` (ملف ناقص = حفظ الإعدادات بيترفض، FIX-133).
+3. `grep -c "X" <ملف من الـ zip>` — اتأكد إن التعديل وصل.
+4. `~/bin/php artisan optimize:clear && ~/bin/php artisan optimize`
+5. شاشة جديدة في اللوحة؟ الصيانة ← **تحديث الصلاحيات**.
+6. `git add <الملفات> && git commit -m "X" && git push`
+
+**المراقبة والنسخ (FIX-123/124):** نسخة يومية 3:15 على السيرفر + رفع Google Drive 04:00 (النظام ← النسخ الاحتياطي) · UptimeRobot على رابط المراقبة كل 5 دقايق · أي مشكلة: افتح رابط المراقبة ← البند اللي جنبه ❌.
+
 ---
 
 ## ⑨ أرشفة dev ومسحه (اختياري)

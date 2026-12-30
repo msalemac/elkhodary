@@ -109,6 +109,16 @@
 | fitment:import-ankusi --queued | بيانات العربيات |
 | assets:build | طلب بناء الواجهة (بيتنفّذ من الـ cron) |
 
+## 🆕 إضافات FIX-94 → 138 (للمطوّر)
+> الجدول الكامل: [docs/steps/FIX-94-138.md](../steps/FIX-94-138.md)
+
+- **إعدادات جديدة (spatie):** `DashboardSettings` (group `dashboard`: أزرار صفحة البداية) · `BackupSettings` (group `backup`: Drive + `health_key`) · `FitmentSettings`: `tools_locked`, `tools_password` (bcrypt), `tools_unlock_hours` · `StoreSettings`: `grid_*`, `cat_bar_*`, `header_tabs_mobile` · `Category.size_bar` (json، بيتورث من الأب: `sizeBarConfig()`).
+- **أوامر:** `backup:drive {--force}` (مجدول 04:00) · `log:errors {--n=5}` · زرار الصيانة بيسجّل أوامر الموديولات من `Maintenance::CLASSES`.
+- **Routes:** `/_health/{key}` (throttle 30/min) · `/_system/google-drive/connect|callback` · `/our-work/{job}` · `POST /fitment/tools/unlock` (throttle 6/10).
+- **Support:** `SizeBar` · `CatBar` · `QuickLinks` (الظهور = `canAccess()` + `shouldRegisterNavigation()`) · `DriveBackup` · `Widget::toolsLocked()` (الأدوات مقفولة = `Widget::tools()` فاضية للزائر ← كل اللينكات بتستخبى).
+- **سجل الإعدادات** (`LogsSettingsChanges`) بيخفي أي مفتاح فيه `password|secret|token|_key`.
+- **اختبار اللوحة** `PanelSmokeTest` بيفتح كل الشاشات — شغّله بعد أي شاشة جديدة.
+
 ## 🚀 التحديث والنقل
 
 **تحديث بملف zip (طريقة المشروع)**
@@ -136,7 +146,11 @@
 
 | المشكلة | الحل |
 |---|---|
-| "حدث خطأ أثناء تحميل الصفحة" في اللوحة | ModSecurity: استثناء Livewire من WHM (SETUP §10.1) |
+| "حدث خطأ أثناء تحميل الصفحة" في اللوحة | الصيانة ← **آخر أخطاء الموقع** (`log:errors`) — لو الخطأ مش متسجّل بوقته: ModSecurity، استثناء Livewire من WHM (SETUP §10.1) |
+| `MissingSettings ... properties were missing` | ملف في `database/settings` ما وصلش السيرفر أو `migrate --force` ما اتشغلش (FIX-133) |
+| زرار في الصيانة: `command ... does not exist` | أمر موديول متسجّل للترمينال بس — ضيفه في `Maintenance::CLASSES` (FIX-135) |
+| `Placeholder::withHelp does not exist` | `withHelp` على `Field` بس — استخدم TextInput readOnly (FIX-127) |
+| CheckboxList: "الاختيار ... مش صحيح" وهو مش متعلّم | قيمة قديمة اتشالت من options — نضّفها في `afterStateHydrated` (FIX-131) |
 | الصور مش ظاهرة | storage:link أو الصيانة ← "إصلاح لينك الصور" |
 | الصور المصغّرة مش بتتعمل | سطر الـ cron |
 | "تم الحفظ" ومفيش حاجة اتغيّرت | optimize:clear |

@@ -28,6 +28,7 @@ Route::middleware('web')->group(function () {
     });
     // 🛞 أدوات المقاسات (STEP 22)
     Route::get('/fitment/tools', [FitmentToolsController::class, 'tools'])->name('fitment.tools');   // F-80
+    Route::post('/fitment/tools/unlock', [FitmentToolsController::class, 'unlock'])->middleware('throttle:6,10')->name('fitment.tools.unlock');   // FIX-137
     Route::get('/fitment/read-your-tire', [FitmentToolsController::class, 'read'])->name('fitment.read');
     Route::get('/fitment/calculator', [FitmentToolsController::class, 'calculator'])->name('fitment.calculator');
     Route::get('/fitment/compare', [FitmentToolsController::class, 'compare'])->name('fitment.compare');

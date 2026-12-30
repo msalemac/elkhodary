@@ -90,6 +90,15 @@ class FitmentSettings extends Settings
     /** النتيجة تفتح في تاب جديد */
     public bool $widget_new_tab = false;
 
+    // FIX-137: قفل أدوات المقاسات بباسورد (للموظفين) — مقفولة = الأدوات وكل لينكاتها مستخبية عن العملاء
+    public bool $tools_locked = false;
+
+    /** bcrypt — الباسورد نفسه عمره ما بيتخزن */
+    public ?string $tools_password = null;
+
+    /** تفضل مفتوحة على الجهاز كام ساعة */
+    public int $tools_unlock_hours = 12;
+
     // FIX-70: شريط أدوات المقاسات
     /** read | calculator | compare — بالترتيب، واللي مش موجودة ما بتظهرش في الشريط */
     public array $tools_tabs = ['read', 'calculator', 'compare'];

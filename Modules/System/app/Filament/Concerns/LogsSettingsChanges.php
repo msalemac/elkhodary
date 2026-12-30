@@ -27,7 +27,8 @@ trait LogsSettingsChanges
         foreach ($after as $key => $new) {
             $old = $this->settingsBeforeSave[$key] ?? null;
             if ($old !== $new) {
-                $changes[$key] = ['old' => $old, 'new' => $new];
+                // FIX-137: الباسوردات والمفاتيح السرية ما تتسجلش في السجل — بس إنها اتغيرت
+                $changes[$key] = preg_match('/password|secret|token|_key$/i', $key) ? ['old' => '•••', 'new' => '••• (اتغيّر)'] : ['old' => $old, 'new' => $new];
             }
         }
 

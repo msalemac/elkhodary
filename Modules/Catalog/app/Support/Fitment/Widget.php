@@ -116,11 +116,35 @@ final class Widget
         'services' => 'صفحات الخدمات',
     ];
 
-    /** الأدوات اللي تظهر بالترتيب: [key => [...]] — فاضي لو الأدوات مقفولة */
-    public static function tools(): array
+    /** FIX-137: الأدوات مقفولة بباسورد على الزائر ده؟ (القفل شغال + فيه باسورد + الجهاز ما فتحهاش) */
+    public static function toolsLocked(): bool
     {
         $s = self::settings();
-        if (! $s || ! $s->tools_enabled) {
+        if (! $s || ! $s->tools_locked || blank($s->tools_password)) {
+            return false;
+        }
+        $u = session('tools_unlock');
+
+        return ! (is_array($u) && hash_equals(self::unlockSig($s), (string) ($u['sig'] ?? '')) && (int) ($u['until'] ?? 0) > time());
+    }
+
+    /** بصمة الباسورد الحالي — باسورد جديد = أي جهاز كان فاتح يتقفل تاني */
+    private static function unlockSig(FitmentSettings $s): string
+    {
+        return hash_hmac('sha256', 'tools|' . $s->tools_password, (string) config('app.key'));
+    }
+
+    public static function unlockTools(): void
+    {
+        $s = self::settings();
+        session()->put('tools_unlock', ['sig' => self::unlockSig($s), 'until' => time() + max(1, (int) $s->tools_unlock_hours) * 3600]);
+    }
+
+    /** الأدوات اللي تظهر بالترتيب: [key => [...]] — فاضي لو الأدوات مقفولة (أو مقفولة بباسورد على الزائر ده) */
+    public static function tools(bool $evenIfLocked = false): array
+    {
+        $s = self::settings();
+        if (! $s || ! $s->tools_enabled || (! $evenIfLocked && self::toolsLocked())) {
             return [];
         }
         $out = [];

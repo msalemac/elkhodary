@@ -70,9 +70,39 @@ class FitmentToolsController
         ];
     }
 
+    /** FIX-137: صفحة الباسورد بدل الأداة (لو مقفولة على الجهاز ده) */
+    private function lockScreen()
+    {
+        return \Modules\Catalog\Support\Fitment\Widget::toolsLocked()
+            ? response()->view('site.fitment.locked', ['to' => request()->getRequestUri()], 200)->header('X-Robots-Tag', 'noindex')
+            : null;
+    }
+
+    /** POST /fitment/tools/unlock — محاولات محدودة بالـ throttle */
+    public function unlock(Request $request)
+    {
+        $this->guard();
+        $s = TireMath::settings();
+        $request->validate(['password' => ['required', 'string', 'max:200'], 'to' => ['nullable', 'string', 'max:500']]);
+        $to = (string) $request->input('to');
+        $to = str_starts_with($to, '/fitment/') && ! str_starts_with($to, '//') ? $to : route('fitment.tools', [], false);
+        if (! $s->tools_locked || ! \Illuminate\Support\Facades\Hash::check((string) $request->input('password'), (string) $s->tools_password)) {
+            rescue(fn () => activity('fitment')->withProperties(['ip' => $request->ip()])->log('باسورد غلط لأدوات المقاسات'), report: false);
+
+            return redirect()->to($to)->withErrors(['password' => t('page.lock.wrong', 'الباسورد غلط')]);
+        }
+        $request->session()->regenerate();
+        \Modules\Catalog\Support\Fitment\Widget::unlockTools();
+
+        return redirect()->to($to);
+    }
+
     private function show(string $tool, array $data = [])
     {
         $this->guard();
+        if ($locked = $this->lockScreen()) {
+            return $locked;
+        }
 
         return view('site.fitment.' . $tool, $data + ['tool' => $tool, 'fit' => $this->config()]);
     }
@@ -81,6 +111,9 @@ class FitmentToolsController
     public function tools()
     {
         $this->guard();
+        if ($locked = $this->lockScreen()) {
+            return $locked;
+        }
         abort_unless(\Modules\Catalog\Support\Fitment\Widget::tools(), 404);
 
         return view('site.fitment.tools');

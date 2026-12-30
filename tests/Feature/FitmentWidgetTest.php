@@ -96,6 +96,7 @@ class FitmentWidgetTest extends TestCase
 
         $s = app(FitmentSettings::class);
         $s->tools_enabled = true;
+        $s->tools_locked = false;   // FIX-137: الاختبار ده للأدوات المفتوحة للكل
         $s->finder_enabled = true;
         $s->tools_tabs = ['read', 'compare'];
         $s->tools_places = ['categories'];
@@ -137,6 +138,7 @@ class FitmentWidgetTest extends TestCase
         \Illuminate\Support\Facades\Artisan::call('fitment:import-ankusi', ['--file' => base_path('tests/fixtures/cars-sample.csv'), '--yes' => true]);
         $s = app(FitmentSettings::class);
         $s->tools_enabled = true;
+        $s->tools_locked = false;   // FIX-137: الاختبار ده للأدوات المفتوحة للكل
         $s->finder_enabled = true;
         $s->tools_tabs = [];
         $s->tools_places = [];

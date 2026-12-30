@@ -60,7 +60,8 @@ final class CatalogRoutes
         }
         // F-80: "اختار لعربيتك" وصفحة الأدوات وكل أداة · FIX-89: تواصل معانا وطرق الدفع
         foreach (['store.contact', 'store.payments', 'store.shop', 'fitment', 'fitment.tools', 'fitment.read', 'fitment.calculator', 'fitment.compare'] as $r) {
-            if (\Illuminate\Support\Facades\Route::has($r)) {
+            $lockedTool = str_starts_with($r, 'fitment.') && rescue(fn () => (bool) \Modules\Catalog\Support\TireMath::settings()->tools_locked, false, false);   // FIX-137
+            if (\Illuminate\Support\Facades\Route::has($r) && ! $lockedTool) {
                 $urls[] = ['loc' => route($r), 'lastmod' => null];
             }
         }

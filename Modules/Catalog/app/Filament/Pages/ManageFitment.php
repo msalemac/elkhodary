@@ -91,6 +91,21 @@ class ManageFitment extends SettingsPage
                         ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير']),
                     Toggle::make('widget_new_tab')->label('النتيجة تفتح في تاب جديد')->inline(false)->helperText('مقفولة = نفس الصفحة'),
                 ]),
+                Section::make('قفل أدوات المقاسات بباسورد')->columns(['default' => 1, 'md' => 2])   // FIX-137
+                    ->description('مقفولة = الأدوات للموظفين بس: أي حد يفتحها يطلب منه الباسورد، وكل لينكاتها في الموقع بتستخبى عن العملاء.')
+                    ->schema([
+                        Toggle::make('tools_locked')->label('القفل شغال')->inline(false)->live()->withHelp('fit.tools_lock'),
+                        \Filament\Forms\Components\Select::make('tools_unlock_hours')->label('تفضل مفتوحة على الجهاز')->native(false)->selectablePlaceholder(false)
+                            ->options([1 => 'ساعة', 4 => '4 ساعات', 12 => '12 ساعة', 24 => 'يوم', 168 => 'أسبوع'])
+                            ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => (bool) $get('tools_locked'))->withHelp('fit.tools_hours'),
+                        \Filament\Forms\Components\TextInput::make('tools_password')->label(fn () => filled(app(FitmentSettings::class)->tools_password) ? 'باسورد جديد (فاضي = زي ما هو)' : 'الباسورد')
+                            ->password()->revealable()->minLength(6)->maxLength(100)->autocomplete('new-password')
+                            ->formatStateUsing(fn () => null)
+                            ->dehydrated(fn (?string $state) => filled($state))
+                            ->dehydrateStateUsing(fn (string $state) => \Illuminate\Support\Facades\Hash::make($state))
+                            ->required(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('tools_locked') && blank(app(FitmentSettings::class)->tools_password))
+                            ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => (bool) $get('tools_locked'))->withHelp('fit.tools_password'),
+                    ]),
                 Section::make('شريط أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن مقاسين)')->columns(['default' => 1, 'md' => 2])->schema([   // FIX-70
                     \Filament\Forms\Components\CheckboxList::make('tools_tabs')->label('الأدوات اللي تظهر في الشريط')->columns(['default' => 1, 'sm' => 3])->columnSpanFull()
                         ->options(['read' => 'اقرا كاوتشك', 'calculator' => 'حاسبة المقاسات', 'compare' => 'قارن مقاسين'])->required()->withHelp('fit.tools_bar')

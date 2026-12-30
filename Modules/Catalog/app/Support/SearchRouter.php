@@ -52,7 +52,7 @@ final class SearchRouter
             if (\Illuminate\Support\Facades\Route::has('fitment') && rescue(fn () => TireMath::settings()->finder_enabled, false, false)) {
                 return ['redirect' => route('fitment', ['size' => "{$m[1]}/{$m[2]}R{$m[3]}"]), 'kind' => 'size'];
             }
-            if (\Illuminate\Support\Facades\Route::has('fitment.calculator') && rescue(fn () => TireMath::settings()->tools_enabled, false, false)) {
+            if (\Illuminate\Support\Facades\Route::has('fitment.calculator') && rescue(fn () => TireMath::settings()->tools_enabled, false, false) && ! \Modules\Catalog\Support\Fitment\Widget::toolsLocked()) {   // FIX-137
                 return ['redirect' => route('fitment.calculator', ['size' => "{$m[1]}/{$m[2]}R{$m[3]}"]), 'kind' => 'size'];
             }
             if ($url = self::categoryWith('tires', ['tire_width' => $m[1], 'tire_ratio' => $m[2], 'tire_diameter' => $m[3]])) {

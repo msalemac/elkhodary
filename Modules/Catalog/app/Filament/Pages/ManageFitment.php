@@ -94,9 +94,11 @@ class ManageFitment extends SettingsPage
                 Section::make('شريط أدوات المقاسات (اقرا كاوتشك · الحاسبة · قارن مقاسين)')->columns(['default' => 1, 'md' => 2])->schema([   // FIX-70
                     \Filament\Forms\Components\CheckboxList::make('tools_tabs')->label('الأدوات اللي تظهر في الشريط')->columns(['default' => 1, 'sm' => 3])->columnSpanFull()
                         ->options(['read' => 'اقرا كاوتشك', 'calculator' => 'حاسبة المقاسات', 'compare' => 'قارن مقاسين'])->required()->withHelp('fit.tools_bar')
-                        ->helperText('إخفاء أداة من الشريط مش بيقفل صفحتها. لقفل الأدوات كلها: "الأدوات شغالة في الموقع".'),
+                        ->helperText('إخفاء أداة من الشريط مش بيقفل صفحتها. عشان الشريط ما يظهرش في الموقع: سيب الأدوات وشيل كل العلامات من "الشريط يظهر كمان في" تحت.'),
                     \Filament\Forms\Components\CheckboxList::make('tools_places')->label('الشريط يظهر كمان في')->columns(['default' => 1, 'sm' => 2])->columnSpanFull()
                         ->options(\Modules\Catalog\Support\Fitment\Widget::TOOLS_PLACES)
+                        // FIX-131: قيمة قديمة ("fitbox" اتشالت في F-80) كانت مخبية ومخلية الحفظ يرفض بـ"مش صحيح"
+                        ->afterStateHydrated(fn ($component, $state) => $component->state(array_values(array_intersect((array) $state, array_keys(\Modules\Catalog\Support\Fitment\Widget::TOOLS_PLACES)))))
                         ->helperText('صفحات الأدوات نفسها فيها الشريط دايمًا. "صفحات ممنوع" اللي فوق بتسري هنا كمان.'),
                     \Filament\Forms\Components\Select::make('tools_icon')->label('حجم الأيقونات')->native(false)->selectablePlaceholder(false)->required()
                         ->options(['sm' => 'صغير', 'md' => 'متوسط', 'lg' => 'كبير']),

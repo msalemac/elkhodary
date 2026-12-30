@@ -17,6 +17,9 @@ final class Maintenance
 {
     /** الأوامر المسموحة من اللوحة (مفيش أي أمر برّه القايمة دي) */
     public const COMMANDS = [
+        'errors' => ['label' => 'آخر أخطاء الموقع', 'icon' => 'heroicon-o-bug-ant', 'color' => 'danger',
+            'desc' => 'لو ظهر "حدث خطأ أثناء تحميل الصفحة" — آخر 5 أخطاء من اللوج (الأحدث فوق). لو الخطأ مش هنا يبقى السيرفر نفسه منع الطلب.',
+            'run' => [['log:errors', ['--n' => 5]]]],   // FIX-134
         'clear' => ['label' => 'مسح الكاش', 'icon' => 'heroicon-o-sparkles', 'color' => 'gray',
             'desc' => 'بعد أي zip أو تعديل في الإعدادات — زي optimize:clear',
             'run' => [['optimize:clear', []]]],

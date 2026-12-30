@@ -60,7 +60,8 @@ class SystemServiceProvider extends ServiceProvider
                 \Modules\System\Console\ExportSiteCommand::class,   // T-1
                 \Modules\System\Console\ImportSiteCommand::class,   // T-2
                 \Modules\System\Console\EnvCommand::class,   // T-2
-                \Modules\System\Console\MediaSlimCommand::class]);   // FIX-91
+                \Modules\System\Console\MediaSlimCommand::class,   // FIX-91
+                \Modules\System\Console\LastErrorsCommand::class]);   // FIX-134
         }
 
         // ▶ H-1: آخر فيديوهات يوتيوب كل 6 ساعات
